@@ -302,8 +302,8 @@
         { key: 'steererClamp', label: 'Диаметр штока', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }
       ],
       grips: [
-        { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' },
-        { key: 'type', label: 'Тип', type: 'select', options: ['Lock-on', 'Slide-on'] }
+        { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' },
+              { key: 'type', label: 'Тип', type: 'select', options: ['Lock-on', 'Slide-on'] }
       ],
       headset: [
         { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' },
@@ -331,17 +331,19 @@
     const COCKPIT_PARTS = ['handlebar', 'stem', 'grips', 'headset']
 
     const GROUP_PRESETS = {
-      'shimano-cues-10': { label: 'Shimano CUES 10-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' } ] },
+      'shimano-cues-10': { label: 'Shimano CUES 10-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG', range: '11-39T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' } ] },
       'shimano-hg-12': { label: 'Shimano HG 12-speed (Deore / XT)', parts: [ { type: 'crankset', brand: 'Shimano', model: 'Deore FC-M6100-1', ecosystem: 'Shimano HG', speeds: '12', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'Deore CS-M6100', ecosystem: 'Shimano HG', speeds: '12', freehub: 'Micro Spline' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'Deore RD-M6100-SGS', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'shifter', brand: 'Shimano', model: 'Deore SL-M6100', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'chain', brand: 'Shimano', model: 'CN-M6100', ecosystem: 'Shimano HG', speeds: '12' } ] },
       'sram-eagle-12': { label: 'SRAM Eagle 12-speed (GX / NX / XX1)', parts: [ { type: 'crankset', brand: 'SRAM', model: 'GX Eagle DUB', ecosystem: 'SRAM Eagle', speeds: '12', bbStandard: 'BSA 68/73', spindle: 'DUB' }, { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' }, { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Eagle', ecosystem: 'SRAM Eagle', speeds: '12', freehub: 'XD' }, { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' }, { type: 'shifter', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' }, { type: 'chain', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' } ] }
     }
 
     let items = []
     let builds = []
-    let currentTab = 'frame'
+    let customGroups = []
+    let currentTab = 'compat' // Совместимость теперь первая
     let currentSubTab = 'crankset'
     let currentPresetKey = null
     let editingId = null
+    let libraryCategoryView = null
 
     const main = document.getElementById('main')
     const subTabsEl = document.getElementById('subTabs')
@@ -349,10 +351,12 @@
     async function load() {
       items = (await get('mbtb_items')) || []
       builds = (await get('mbtb_builds')) || []
+      customGroups = (await get('mbtb_customGroups')) || []
       render()
     }
     async function save() { await set('mbtb_items', items) }
     async function saveBuilds() { await set('mbtb_builds', builds) }
+    async function saveCustomGroups() { await set('mbtb_customGroups', customGroups) }
 
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
 
@@ -397,10 +401,13 @@
 
     function renderGroupsetTab() {
       main.innerHTML = `
-        <select id="presetSelect" class="preset-select">
-          <option value="">➕ Добавить готовый группсет…</option>
-          ${Object.entries(GROUP_PRESETS).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join('')}
-        </select>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <select id="presetSelect" class="preset-select" style="margin:0; flex:1;">
+            <option value="">➕ Добавить готовый группсет…</option>
+            ${Object.entries(GROUP_PRESETS).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join('')}
+          </select>
+          <button class="btn-primary" onclick="document.getElementById('groupSaveDialog').showModal()">📦 Сохранить набор</button>
+        </div>
         <div id="listContainer"></div>
       `
       document.getElementById('presetSelect').onchange = (e) => {
@@ -411,7 +418,9 @@
     }
 
     function renderListInto(container, type) {
-      let list = items.filter(i => i.type === type)
+      // Показываем только то, что на рабочем столе (inWorkspace !== false)
+      let list = items.filter(i => i.type === type && i.inWorkspace !== false)
+      
       if (['hub', 'rim', 'tire', 'rotor'].includes(type)) list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
 
       if (!list.length) {
@@ -437,7 +446,6 @@
             specsHtml += `<div><span>${f.label}:</span> <span>${esc(String(val))}</span></div>`
           }
         }
-        const saveBtn = item.isSaved ? '' : `<button class="btn-save" onclick="window.saveToLibrary('${item.id}')">💾 В библиотеку</button>`
         const badge = item.isSaved ? `<span style="color:var(--ok); font-size:12px; margin-left:8px;">(В библиотеке)</span>` : `<span style="color:var(--warn); font-size:12px; margin-left:8px;">(Черновик)</span>`
 
         return `
@@ -446,10 +454,9 @@
             <div class="meta">${TYPE_NAMES[item.type] || item.type} ${item.position ? `(${item.position})` : ''}</div>
             <div class="specs">${specsHtml}</div>
             <div class="actions">
-              ${saveBtn}
               <button class="btn-edit" onclick="window.quickRename('${item.id}')">✏️ Модель</button>
               <button class="btn-edit" onclick="window.editItem('${item.id}')">Редактировать</button>
-              <button class="btn-danger" onclick="window.deleteItem('${item.id}')">Удалить</button>
+              <button class="btn-danger" onclick="window.hideFromWorkspace('${item.id}')">Убрать со стола</button>
             </div>
           </div>
         `
@@ -457,7 +464,7 @@
     }
 
     function renderCompat() {
-      const getItems = type => items.filter(i => i.type === type)
+      const getItems = type => items.filter(i => i.type === type) // Берем ВСЕ детали (и со стола, и из библиотеки)
       const getWheels = (type, pos) => items.filter(i => i.type === type && i.position === pos)
 
       const frames = getItems('frame'), forks = getItems('fork'), cranks = getItems('crankset'), bbs = getItems('bottomBracket')
@@ -472,10 +479,13 @@
       }
 
       const opt = (arr, name, extra = '') => arr.length ? `<select id="sel${name}"><option value="">— ${name.toLowerCase()} —</option>${arr.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} ${extra ? '('+f[extra]+')' : ''}</option>`).join('')}</select>` : ''
+      
+      const customGroupOptions = customGroups.length ? `<select id="selCustomGroup" style="margin-bottom:12px; border-color:var(--accent);"><option value="">📦 Выбрать сохраненный групсет...</option>${customGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>` : ''
 
       main.innerHTML = `
         <div class="compat">
           <h2>Проверка сборки</h2>
+          ${customGroupOptions}
           <div class="check-selects">
             ${opt(frames, 'Frame')} ${opt(forks, 'Fork')} ${opt(cranks, 'Crank')} ${opt(bbs, 'BB')}
             ${opt(cassettes, 'Cassette')} ${opt(rders, 'RDer')} ${opt(shifters, 'Shifter')} ${opt(chains, 'Chain')}
@@ -517,6 +527,21 @@
       ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock'].forEach(id => {
         const el = document.getElementById(id); if (el) el.onchange = update
       })
+
+      // Логика выбора кастомного групсета
+      const selCG = document.getElementById('selCustomGroup')
+      if (selCG) {
+        selCG.onchange = (e) => {
+          const group = customGroups.find(g => g.id === e.target.value)
+          if (!group) return
+          const ids = group.parts
+          const setVal = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val || '' }
+          setVal('selCrank', ids.crankset); setVal('selBB', ids.bottomBracket); setVal('selCassette', ids.cassette)
+          setVal('selRDer', ids.rearDerailleur); setVal('selShifter', ids.shifter); setVal('selChain', ids.chain)
+          setVal('selFBrake', ids.frontBrake); setVal('selRBrake', ids.rearBrake)
+          update()
+        }
+      }
       
       // Weight Calculator Logic
       document.querySelectorAll('.w-input').forEach(input => {
@@ -578,7 +603,7 @@
 
       if (frame && frame.rearAxle && rHub && rHub.axle) push(frame.rearAxle === rHub.axle ? 'ok' : 'fail', 'Задняя втулка ↔ рама (ось)', `Рама: ${frame.rearAxle} / Втулка: ${rHub.axle}`)
       if (fork && fork.axle && fHub && fHub.axle) push(fork.axle === fHub.axle ? 'ok' : 'fail', 'Передняя втулка ↔ вилка (ось)', `Вилка: ${fork.axle} / Втулка: ${fHub.axle}`)
-      if (cassette && cassette.freehub && rHub && rHub.freehub) push(cassette.freehub === rHub.freehub ? 'ok' : 'fail', 'Кассета ↔ барабан задней втулки', `Кассета: ${cassette.freehub} / Втулка: ${rHub.freehub}`)
+            if (cassette && cassette.freehub && rHub && rHub.freehub) push(cassette.freehub === rHub.freehub ? 'ok' : 'fail', 'Кассета ↔ барабан задней втулки', `Кассета: ${cassette.freehub} / Втулка: ${rHub.freehub}`)
       if (fHub && fHub.rotorMount && fRotor && fRotor.mount) push(fHub.rotorMount === fRotor.mount ? 'ok' : 'fail', 'Передний ротор ↔ втулка', `Втулка: ${fHub.rotorMount} / Ротор: ${fRotor.mount}`)
       if (rHub && rHub.rotorMount && rRotor && rRotor.mount) push(rHub.rotorMount === rRotor.mount ? 'ok' : 'fail', 'Задний ротор ↔ втулка', `Втулка: ${rHub.rotorMount} / Ротор: ${rRotor.mount}`)
       if (fork && fork.maxRotor && fRotor && fRotor.diameter) push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `${fRotor.diameter} мм / макс. ${fork.maxRotor} мм`)
@@ -601,128 +626,168 @@
         if (frame.shockMount && rearShock.mount) push(frame.shockMount === rearShock.mount ? 'ok' : 'fail', 'Крепление аморта ↔ рама', `Рама: ${frame.shockMount} / Аморт: ${rearShock.mount}`)
       }
 
-      // --- УМНАЯ СВОДКА ---
-      const summaryEl = document.getElementById('compatSummary')
-      const resultEl = document.getElementById('compatResult')
-      
-      const fails = checks.filter(c => c.status === 'fail')
-      const warns = checks.filter(c => c.status === 'warn')
+      // УМНАЯ СВОДКА
+      const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
+      const fails = checks.filter(c => c.status === 'fail'), warns = checks.filter(c => c.status === 'warn')
       
       let bannerClass = '', bannerText = ''
-      if (fails.length > 0) {
-        bannerClass = 'banner-fail'
-        bannerText = `⚠️ Проверьте компоненты (найдено ошибок: ${fails.length})`
-      } else if (warns.length > 0) {
-        bannerClass = 'banner-warn'
-        bannerText = `⚠️ Есть нюансы (найдено предупреждений: ${warns.length})`
-      } else if (checks.length > 0) {
-        bannerClass = 'banner-ok'
-        bannerText = `✅ Всё совместимо (проверок пройдено: ${checks.length})`
-      }
+      if (fails.length > 0) { bannerClass = 'banner-fail'; bannerText = `⚠️ Проверьте компоненты (ошибок: ${fails.length})` }
+      else if (warns.length > 0) { bannerClass = 'banner-warn'; bannerText = `⚠️ Есть нюансы (предупреждений: ${warns.length})` }
+      else if (checks.length > 0) { bannerClass = 'banner-ok'; bannerText = `✅ Всё совместимо (проверок: ${checks.length})` }
 
-      if (bannerText) {
-        summaryEl.innerHTML = `<div class="summary-banner ${bannerClass}">${bannerText}</div>`
-      } else {
-        summaryEl.innerHTML = ''
-      }
+      summaryEl.innerHTML = bannerText ? `<div class="summary-banner ${bannerClass}">${bannerText}</div>` : ''
 
-      // Показываем только ошибки и предупреждения, если есть. Если всё ок - показываем все зеленые галочки.
       let displayChecks = checks
-      if (fails.length > 0) {
-        displayChecks = checks.filter(c => c.status === 'fail' || c.status === 'warn')
-      } else if (warns.length > 0) {
-        displayChecks = checks.filter(c => c.status === 'warn' || c.status === 'unknown')
-      }
+      if (fails.length > 0) displayChecks = checks.filter(c => c.status === 'fail' || c.status === 'warn')
+      else if (warns.length > 0) displayChecks = checks.filter(c => c.status === 'warn' || c.status === 'unknown')
 
       if (!displayChecks.length) {
         resultEl.innerHTML = '<div class="empty" style="padding:20px 0;">Нет проблем. Отличная сборка!</div>'
         return
       }
 
-      const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓' }
-      const classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown' }
+      const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown' }
       resultEl.innerHTML = displayChecks.map(c => `
         <div class="compat-row">
           <span class="status-icon ${classes[c.status]}">${icons[c.status]}</span>
-          <div>
-            <div>${c.label}</div>
-            <div class="meta">${esc(c.detail)}</div>
-          </div>
+          <div><div>${c.label}</div><div class="meta">${esc(c.detail)}</div></div>
         </div>
       `).join('')
     }
 
-    // --- МЕНЮ И ДИАЛОГИ ---
+    // --- МЕНЮ И БИБЛИОТЕКА ---
     window.openMenuSection = (section) => {
       document.getElementById('menuDialog').close()
-      if (section === 'builds') { /* Здесь можно сделать скролл или отдельную вкладку, но пока просто алерт */ alert('Сборки теперь в меню! Но пока они тут: ' + builds.length) }
-      if (section === 'library') alert('В библиотеке ' + items.filter(i => i.isSaved).length + ' деталей.')
+      if (section === 'builds') renderBuildsList()
+      if (section === 'library') renderLibrary()
       if (section === 'torque') document.getElementById('torqueDialog').showModal()
       if (section === 'export') document.getElementById('exportDialog').showModal()
     }
 
-    document.getElementById('openMenuBtn').onclick = () => document.getElementById('menuDialog').showModal()
+    function renderLibrary() {
+      currentTab = 'library'
+      document.querySelectorAll('#mainTabs .tab').forEach(t => t.classList.remove('active'))
+      subTabsEl.style.display = 'none'
+      
+      if (libraryCategoryView) {
+        const type = libraryCategoryView
+        const savedItems = items.filter(i => i.type === type && i.isSaved)
+        let html = `<button class="btn-back" onclick="window.libraryCategoryView=null; window.renderLibrary();" style="margin-bottom:12px;">← Назад в категории</button>`
+        html += `<h2 style="margin-bottom:16px;">${TYPE_NAMES[type]} в библиотеке</h2>`
+        if (!savedItems.length) html += '<div class="empty">Тут пока пусто.</div>'
+        else {
+          html += savedItems.map(item => {
+            const onDesk = item.inWorkspace !== false
+            return `
+              <div class="card">
+                <h3>${esc(item.brand || '')} ${esc(item.model || '')}</h3>
+                <div class="meta">${onDesk ? 'На рабочем столе' : 'Только в библиотеке'}</div>
+                <div class="actions">
+                  ${!onDesk ? `<button class="btn-primary" onclick="window.restoreToWorkspace('${item.id}')">Вернуть на стол</button>` : ''}
+                  <button class="btn-danger" onclick="window.deleteForever('${item.id}')">Удалить навсегда</button>
+                </div>
+              </div>`
+          }).join('')
+        }
+        main.innerHTML = html
+        return
+      }
+
+      const counts = {}
+      Object.keys(FIELDS).forEach(k => { counts[k] = items.filter(i => i.type === k && i.isSaved).length })
+      
+      main.innerHTML = `<h2 style="margin-bottom:16px;">📚 Библиотека деталей</h2>
+        <div class="category-list">
+          ${Object.keys(FIELDS).map(k => `
+            <div class="category-item" onclick="window.libraryCategoryView='${k}'; window.renderLibrary();">
+              <span class="category-title">${TYPE_NAMES[k]}</span>
+              <span class="category-count">${counts[k]}</span>
+            </div>
+          `).join('')}
+        </div>`
+    }
+
+    window.restoreToWorkspace = async (id) => {
+      const item = items.find(i => i.id === id)
+      if (item) { item.inWorkspace = true; await save(); renderLibrary(); }
+    }
+
+    window.deleteForever = async (id) => {
+      if (!confirm('Удалить навсегда? Это действие необратимо.')) return
+      items = items.filter(i => i.id !== id)
+      await save(); renderLibrary()
+    }
+
+    window.hideFromWorkspace = async (id) => {
+      const item = items.find(i => i.id === id)
+      if (item) { item.inWorkspace = false; await save(); render() }
+    }
 
     window.exportData = () => {
-      const data = { items, builds }
+      const data = { items, builds, customGroups }
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
+      const url = URL.createObjectURL(blob); const a = document.createElement('a')
       a.href = url; a.download = `mbtb_backup_${new Date().toISOString().slice(0,10)}.json`
       a.click(); URL.revokeObjectURL(url)
     }
 
     document.getElementById('importFile').onchange = (e) => {
-      const file = e.target.files[0]
-      if (!file) return
+      const file = e.target.files[0]; if (!file) return
       const reader = new FileReader()
       reader.onload = async (ev) => {
         try {
           const data = JSON.parse(ev.target.result)
-          if (data.items && data.builds) {
-            items = data.items; builds = data.builds;
-            await save(); await saveBuilds();
-            alert('База успешно загружена!')
-            document.getElementById('exportDialog').close()
-            render()
-          } else { alert('Неверный формат файла.') }
-        } catch (err) { alert('Ошибка чтения файла.') }
+          if (data.items) {
+            items = data.items; builds = data.builds || []; customGroups = data.customGroups || []
+            await save(); await saveBuilds(); await saveCustomGroups()
+            alert('База загружена!'); document.getElementById('exportDialog').close(); render()
+          } else alert('Неверный формат.')
+        } catch (err) { alert('Ошибка чтения.') }
       }
       reader.readAsText(file)
     }
 
-    // --- СОХРАНЕНИЕ СБОРОК С ЗАМЕТКАМИ ---
-    window.openSaveBuildDialog = () => document.getElementById('buildSaveDialog').showModal()
+    // --- ГРУПСЕТЫ ---
+    document.getElementById('groupSaveForm').onsubmit = async (e) => {
+      e.preventDefault()
+      const name = document.getElementById('groupName').value
+      if (!name.trim()) return
+      
+      const parts = {}
+      const map = { crankset: 'selCrank', bottomBracket: 'selBB', cassette: 'selCassette', rearDerailleur: 'selRDer', shifter: 'selShifter', chain: 'selChain', frontBrake: 'selFBrake', rearBrake: 'selRBrake' }
+      
+      // Ищем детали, которые сейчас на рабочем столе
+      GROUPSET_PARTS.forEach(type => {
+        const found = items.find(i => i.type === type && i.inWorkspace !== false && i.isSaved)
+        if (found) parts[type] = found.id
+      })
 
+      if (Object.keys(parts).length === 0) return alert('На рабочем столе нет сохраненных деталей групсета!')
+
+      customGroups.push({ id: crypto.randomUUID(), name: name.trim(), parts })
+      await saveCustomGroups()
+      document.getElementById('groupSaveDialog').close()
+      document.getElementById('groupName').value = ''
+      alert('Набор сохранен! Теперь он доступен в совместимости и в меню добавления.')
+    }
+
+    // --- СОХРАНЕНИЕ СБОРОК ---
+    window.openSaveBuildDialog = () => document.getElementById('buildSaveDialog').showModal()
     document.getElementById('buildSaveForm').onsubmit = async (e) => {
       e.preventDefault()
-      const name = document.getElementById('buildName').value
-      const notes = document.getElementById('buildNotes').value
+      const name = document.getElementById('buildName').value, notes = document.getElementById('buildNotes').value
       const buildData = {}
       const ids = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock']
       ids.forEach(id => { const el = document.getElementById(id); if (el) buildData[id] = el.value })
-      
       builds.push({ id: crypto.randomUUID(), name, notes, date: Date.now(), data: buildData })
-      await saveBuilds()
-      document.getElementById('buildSaveDialog').close()
+      await saveBuilds(); document.getElementById('buildSaveDialog').close()
       document.getElementById('buildName').value = ''; document.getElementById('buildNotes').value = ''
-      alert('Сборка сохранена в меню (⋮)!')
-    }
-
-    // --- БИБЛИОТЕКА ---
-    window.saveToLibrary = async (id) => {
-      const item = items.find(i => i.id === id)
-      if (item) {
-        item.isSaved = true
-        await save()
-        render()
-      }
+      alert('Сборка сохранена в меню!')
     }
 
     // --- БАЗОВЫЕ ФУНКЦИИ ---
     const dialog = document.getElementById('addDialog'), form = document.getElementById('addForm')
     const formFields = document.getElementById('formFields'), formType = document.getElementById('formType')
-
     document.getElementById('cancelBtn').onclick = () => { dialog.close(); editingId = null }
 
     function buildFormFields(type, item = null) {
@@ -769,8 +834,7 @@
     }
 
     window.editItem = (id) => {
-      const item = items.find(i => i.id === id)
-      if (!item) return
+      const item = items.find(i => i.id === id); if (!item) return
       editingId = id; formType.value = item.type
       document.getElementById('dialogTitle').textContent = 'Редактировать: ' + (TYPE_NAMES[item.type] || item.type)
       buildFormFields(item.type, item); dialog.showModal()
@@ -786,14 +850,17 @@
       e.preventDefault()
       const fd = new FormData(form)
       const processData = () => {
-        const obj = { type: formType.value, isSaved: false }
+        const obj = { type: formType.value, isSaved: false, inWorkspace: true }
         for (const [k, v] of fd.entries()) { if (k !== 'type' && v.trim() !== '') obj[k] = v.trim() }
         form.querySelectorAll('input[type="checkbox"]').forEach(cb => { obj[cb.name] = cb.checked ? 'true' : 'false' })
         return obj
       }
       if (editingId) {
         const idx = items.findIndex(i => i.id === editingId)
-        if (idx !== -1) items[idx] = { id: editingId, ...processData() }
+        if (idx !== -1) {
+          const old = items[idx]
+          items[idx] = { id: editingId, ...processData(), isSaved: old.isSaved, inWorkspace: old.inWorkspace }
+        }
       } else {
         items.push({ id: crypto.randomUUID(), ...processData() })
       }
@@ -801,16 +868,18 @@
     }
 
     window.deleteItem = async (id) => {
-      if (!confirm('Удалить деталь?')) return
-      items = items.filter(i => i.id !== id); await save(); render()
+      const item = items.find(i => i.id === id)
+      if (!item) return
+      if (item.isSaved) { item.inWorkspace = false } // Если сохранена - просто скрываем
+      else { items = items.filter(i => i.id !== id) } // Если черновик - удаляем
+      await save(); render()
     }
 
     // Пресеты
     const presetDialog = document.getElementById('presetDialog')
     document.getElementById('presetCancelBtn').onclick = () => presetDialog.close()
     function openPresetDialog(key) {
-      currentPresetKey = key
-      const preset = GROUP_PRESETS[key]
+      currentPresetKey = key; const preset = GROUP_PRESETS[key]
       document.getElementById('presetTitle').textContent = preset.label
       document.getElementById('presetCheckboxes').innerHTML = preset.parts.map((p, i) => `
         <label class="preset-checkbox-row"><input type="checkbox" name="part" value="${i}" checked><span>${TYPE_NAMES[p.type]} — ${esc(p.brand)} ${esc(p.model)}</span></label>
@@ -821,7 +890,7 @@
       e.preventDefault()
       const preset = GROUP_PRESETS[currentPresetKey]
       const checked = [...document.querySelectorAll('#presetCheckboxes input[name="part"]:checked')].map(cb => Number(cb.value))
-      for (const idx of checked) items.push({ id: crypto.randomUUID(), ...preset.parts[idx], isSaved: true })
+      for (const idx of checked) items.push({ id: crypto.randomUUID(), ...preset.parts[idx], isSaved: true, inWorkspace: true })
       await save(); presetDialog.close(); render()
     }
 
