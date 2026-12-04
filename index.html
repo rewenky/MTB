@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --border:#334155; }
+    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --unknown:#94a3b8; --border:#334155; }
     * { box-sizing: border-box; }
     body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:80px; }
     header { padding:16px; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:10; }
@@ -39,13 +39,18 @@
     .form-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
     .compat { background:var(--card); border-radius:12px; padding:16px; margin-top:20px; }
     .compat h2 { font-size:16px; margin-top:0; }
-    .compat-row { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; }
+    .compat-row { display:flex; align-items:flex-start; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; }
     .compat-row:last-child { border-bottom:none; }
-    .status-icon { font-size:18px; }
+    .status-icon { font-size:18px; flex-shrink:0; margin-top:2px; }
     .ok { color:var(--ok); }
     .bad { color:var(--bad); }
+    .warn { color:var(--warn); }
+    .unknown { color:var(--unknown); }
     .check-selects { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
     .check-selects select { flex:1; min-width:140px; }
+    .preset-select { width:100%; padding:10px; margin:12px 0; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; }
+    .preset-checkbox-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; cursor:pointer; font-size:14px; color:var(--text); }
+    .preset-checkbox-row input { width:auto; margin:0; }
   </style>
 </head>
 <body>
@@ -75,8 +80,28 @@
     </form>
   </dialog>
 
+  <dialog id="presetDialog">
+    <form id="presetForm">
+      <h2 id="presetTitle">Добавить пресет</h2>
+      <div id="presetCheckboxes"></div>
+      <div class="form-actions">
+        <button type="button" class="btn-danger" id="presetCancelBtn">Отмена</button>
+        <button type="submit" class="btn-primary">Добавить выбранные</button>
+      </div>
+    </form>
+  </dialog>
+
   <script type="module">
     import { get, set } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
+
+    const ECOSYSTEM_OPTIONS = [
+      'Не указано',
+      'Shimano CUES',
+      'Shimano HG (Deore / SLX / XT / Saint / Zee)',
+      'SRAM Eagle (механика / AXS)',
+      'SRAM Eagle Transmission (T-Type)',
+      'Другое / Своё'
+    ]
 
     const FIELDS = {
       frame: [
@@ -104,8 +129,8 @@
         { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' },
         { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.5' }
       ],
-      // ГРУПСЕТ: под-компоненты
       crankset: [
+        { key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS },
         { key: 'brand', label: 'Бренд', type: 'text' },
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12', '13'] },
@@ -120,6 +145,7 @@
         { key: 'spindle', label: 'Под вал', type: 'select', options: ['24mm', '30mm', 'DUB', 'Другой'] }
       ],
       cassette: [
+        { key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS },
         { key: 'brand', label: 'Бренд', type: 'text' },
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12', '13'] },
@@ -127,17 +153,20 @@
         { key: 'range', label: 'Диапазон', type: 'text', placeholder: '10-52T' }
       ],
       rearDerailleur: [
+        { key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS },
         { key: 'brand', label: 'Бренд', type: 'text' },
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12', '13'] },
         { key: 'maxCassette', label: 'Макс. звезда кассеты (T)', type: 'text' }
       ],
       shifter: [
+        { key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS },
         { key: 'brand', label: 'Бренд', type: 'text' },
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12', '13'] }
       ],
       chain: [
+        { key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS },
         { key: 'brand', label: 'Бренд', type: 'text' },
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12', '13'] }
@@ -167,9 +196,57 @@
 
     const GROUPSET_PARTS = ['crankset', 'bottomBracket', 'cassette', 'rearDerailleur', 'shifter', 'chain', 'frontBrake', 'rearBrake']
 
+    const GROUP_PRESETS = {
+      'shimano-cues-10': {
+        label: 'Shimano CUES 10-speed',
+        parts: [
+          { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', bbStandard: 'BSA 68/73', spindle: '24mm' },
+          { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' },
+          { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG', range: '11-39T' },
+          { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10', maxCassette: '39T' },
+          { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' },
+          { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' }
+        ]
+      },
+      'shimano-hg-12': {
+        label: 'Shimano HG 12-speed (Deore / XT)',
+        parts: [
+          { type: 'crankset', brand: 'Shimano', model: 'Deore FC-M6100-1', ecosystem: 'Shimano HG (Deore / SLX / XT / Saint / Zee)', speeds: '12', bbStandard: 'BSA 68/73', spindle: '24mm' },
+          { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' },
+          { type: 'cassette', brand: 'Shimano', model: 'Deore CS-M6100', ecosystem: 'Shimano HG (Deore / SLX / XT / Saint / Zee)', speeds: '12', freehub: 'Micro Spline', range: '10-51T' },
+          { type: 'rearDerailleur', brand: 'Shimano', model: 'Deore RD-M6100-SGS', ecosystem: 'Shimano HG (Deore / SLX / XT / Saint / Zee)', speeds: '12', maxCassette: '51T' },
+          { type: 'shifter', brand: 'Shimano', model: 'Deore SL-M6100', ecosystem: 'Shimano HG (Deore / SLX / XT / Saint / Zee)', speeds: '12' },
+          { type: 'chain', brand: 'Shimano', model: 'CN-M6100', ecosystem: 'Shimano HG (Deore / SLX / XT / Saint / Zee)', speeds: '12' }
+        ]
+      },
+      'sram-eagle-12': {
+        label: 'SRAM Eagle 12-speed (GX / NX / XX1)',
+        parts: [
+          { type: 'crankset', brand: 'SRAM', model: 'GX Eagle DUB', ecosystem: 'SRAM Eagle (механика / AXS)', speeds: '12', bbStandard: 'BSA 68/73', spindle: 'DUB' },
+          { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' },
+          { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Eagle', ecosystem: 'SRAM Eagle (механика / AXS)', speeds: '12', freehub: 'XD', range: '10-52T' },
+          { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика / AXS)', speeds: '12', maxCassette: '52T' },
+          { type: 'shifter', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика / AXS)', speeds: '12' },
+          { type: 'chain', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика / AXS)', speeds: '12' }
+        ]
+      },
+      'sram-transmission-12': {
+        label: 'SRAM Eagle Transmission (T-Type) — нужна UDH-рама',
+        parts: [
+          { type: 'crankset', brand: 'SRAM', model: 'GX Transmission', ecosystem: 'SRAM Eagle Transmission (T-Type)', speeds: '12', bbStandard: 'BSA 68/73', spindle: 'DUB' },
+          { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' },
+          { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Transmission', ecosystem: 'SRAM Eagle Transmission (T-Type)', speeds: '12', freehub: 'XD', range: '10-52T' },
+          { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Transmission', ecosystem: 'SRAM Eagle Transmission (T-Type)', speeds: '12', maxCassette: '52T' },
+          { type: 'shifter', brand: 'SRAM', model: 'AXS Pod Controller', ecosystem: 'SRAM Eagle Transmission (T-Type)', speeds: '12' },
+          { type: 'chain', brand: 'SRAM', model: 'GX Transmission Flattop', ecosystem: 'SRAM Eagle Transmission (T-Type)', speeds: '12' }
+        ]
+      }
+    }
+
     let items = []
     let currentTab = 'frame'
     let currentSubTab = 'crankset'
+    let currentPresetKey = null
     const main = document.getElementById('main')
     const subTabsEl = document.getElementById('subTabs')
 
@@ -185,17 +262,27 @@
       return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
     }
 
+    function getEffectiveEcosystem(item) {
+      if (!item || !item.ecosystem) return null
+      if (item.ecosystem === 'Не указано') return null
+      if (item.ecosystem === 'Другое / Своё') {
+        const c = (item.customEcosystem || '').trim()
+        return c ? `Своё: ${c}` : null
+      }
+      return item.ecosystem
+    }
+
     function render() {
       if (currentTab === 'groupset') {
         subTabsEl.style.display = 'flex'
         renderSubTabs()
-        renderList(GROUPSET_PARTS.includes(currentSubTab) ? currentSubTab : 'crankset')
+        renderGroupsetTab()
       } else if (currentTab === 'compat') {
         subTabsEl.style.display = 'none'
         renderCompat()
       } else {
         subTabsEl.style.display = 'none'
-        renderList(currentTab)
+        renderListInto(main, currentTab)
       }
     }
 
@@ -211,27 +298,55 @@
       })
     }
 
-    function renderList(type) {
+    function renderGroupsetTab() {
+      main.innerHTML = `
+        <select id="presetSelect" class="preset-select">
+          <option value="">➕ Добавить готовый группсет…</option>
+          ${Object.entries(GROUP_PRESETS).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join('')}
+        </select>
+        <div id="listContainer"></div>
+      `
+      document.getElementById('presetSelect').onchange = (e) => {
+        const key = e.target.value
+        e.target.value = ''
+        if (!key) return
+        openPresetDialog(key)
+      }
+      renderListInto(document.getElementById('listContainer'), currentSubTab)
+    }
+
+    function renderListInto(container, type) {
       const list = items.filter(i => i.type === type)
       if (!list.length) {
-        main.innerHTML = '<div class="empty">Пока пусто. Нажмите «+», чтобы добавить.</div>'
+        container.innerHTML = '<div class="empty">Пока пусто. Нажмите «+», чтобы добавить.</div>'
         return
       }
       const fields = FIELDS[type] || []
-      main.innerHTML = list.map(item => `
-        <div class="card">
-          <h3>${esc(item.brand || '')} ${esc(item.model || '')}</h3>
-          <div class="meta">${TYPE_NAMES[item.type] || item.type}</div>
-          <div class="specs">
-            ${fields.filter(f => item[f.key]).map(f => `
-              <div><span>${f.label}:</span> <span>${esc(String(item[f.key]))}</span></div>
-            `).join('')}
+      container.innerHTML = list.map(item => {
+        let specsHtml = ''
+        for (const f of fields) {
+          if (f.key === 'ecosystem') {
+            if (item.ecosystem && item.ecosystem !== 'Не указано') {
+              const ecoLabel = item.ecosystem === 'Другое / Своё'
+                ? (item.customEcosystem ? `Своё: ${item.customEcosystem}` : 'Другое / Своё')
+                : item.ecosystem
+              specsHtml += `<div><span>Семейство:</span> <span>${esc(ecoLabel)}</span></div>`
+            }
+          } else if (item[f.key]) {
+            specsHtml += `<div><span>${f.label}:</span> <span>${esc(String(item[f.key]))}</span></div>`
+          }
+        }
+        return `
+          <div class="card">
+            <h3>${esc(item.brand || '')} ${esc(item.model || '')}</h3>
+            <div class="meta">${TYPE_NAMES[item.type] || item.type}</div>
+            <div class="specs">${specsHtml}</div>
+            <div class="actions">
+              <button class="btn-danger" onclick="window.deleteItem('${item.id}')">Удалить</button>
+            </div>
           </div>
-          <div class="actions">
-            <button class="btn-danger" onclick="window.deleteItem('${item.id}')">Удалить</button>
-          </div>
-        </div>
-      `).join('')
+        `
+      }).join('')
     }
 
     function renderCompat() {
@@ -269,11 +384,11 @@
           <div id="compatResult"></div>
         </div>`
 
+      const getSel = id => {
+        const el = document.getElementById(id)
+        return el ? items.find(x => x.id === el.value) : null
+      }
       const update = () => {
-        const getSel = id => {
-          const el = document.getElementById(id)
-          return el ? items.find(x => x.id === el.value) : null
-        }
         renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'),
           getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'),
           getSel('selFBrake'), getSel('selRBrake'))
@@ -287,48 +402,101 @@
 
     function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake) {
       const checks = []
+      const push = (status, label, detail) => checks.push({ status, label, detail })
 
-      // Рама ↔ Каретка / Система
-      if (frame.bb && bb && bb.standard) {
-        checks.push({ label: 'Каретка ↔ рама', ok: frame.bb === bb.standard, detail: `Рама: ${frame.bb} / Каретка: ${bb.standard}` })
+      // Каретка ↔ рама / система
+      if (frame && frame.bb && bb && bb.standard) {
+        push(frame.bb === bb.standard ? 'ok' : 'fail', 'Каретка ↔ рама', `Рама: ${frame.bb} / Каретка: ${bb.standard}`)
       }
-      if (frame.bb && crank && crank.bbStandard) {
-        checks.push({ label: 'Система ↔ рама (стандарт каретки)', ok: frame.bb === crank.bbStandard, detail: `Рама: ${frame.bb} / Система: ${crank.bbStandard}` })
+      if (frame && frame.bb && crank && crank.bbStandard) {
+        push(frame.bb === crank.bbStandard ? 'ok' : 'fail', 'Система ↔ рама (стандарт каретки)', `Рама: ${frame.bb} / Система: ${crank.bbStandard}`)
       }
       if (bb && crank && bb.spindle && crank.spindle) {
-        checks.push({ label: 'Вал каретки ↔ система', ok: bb.spindle === crank.spindle, detail: `Каретка: ${bb.spindle} / Система: ${crank.spindle}` })
+        push(bb.spindle === crank.spindle ? 'ok' : 'fail', 'Вал каретки ↔ система', `Каретка: ${bb.spindle} / Система: ${crank.spindle}`)
       }
 
-      // Скорости: кассета ↔ переключатель ↔ манетка ↔ цепь
-      const speedParts = [cassette, rder, shifter, chain].filter(Boolean)
-      const speeds = speedParts.map(p => p.speeds).filter(Boolean)
-      if (speeds.length >= 2) {
-        const allSame = speeds.every(s => s === speeds[0])
-        checks.push({ label: 'Скорости: кассета / переключатель / манетка / цепь', ok: allSame, detail: speeds.join(' / ') })
+      // Скорости
+      const speedParts = [
+        { item: cassette, label: 'кассета' },
+        { item: rder, label: 'переключатель' },
+        { item: shifter, label: 'манетка' },
+        { item: chain, label: 'цепь' }
+      ].filter(p => p.item)
+      if (speedParts.length >= 2) {
+        const withSp = speedParts.filter(p => p.item.speeds)
+        const withoutSp = speedParts.filter(p => !p.item.speeds)
+        const uniq = [...new Set(withSp.map(p => p.item.speeds))]
+        if (withSp.length === 0) {
+          // всё неизвестно — пропускаем
+        } else if (withoutSp.length === 0 && uniq.length === 1) {
+          push('ok', 'Скорости компонентов', `Все: ${uniq[0]}-speed`)
+        } else if (uniq.length > 1) {
+          push('fail', 'Скорости компонентов', `Разные: ${uniq.join(' / ')} — несовместимо`)
+        } else if (withoutSp.length > 0) {
+          push('unknown', 'Скорости компонентов', `У части не указано: ${withoutSp.map(p => p.label).join(', ')}`)
+        }
       }
 
-      // Кассета ↔ барабан (пока только предупреждение, если барабана нет в данных)
+      // Экосистема
+      const ecoParts = [
+        { role: 'crankset', item: crank, label: 'система' },
+        { role: 'cassette', item: cassette, label: 'кассета' },
+        { role: 'rearDerailleur', item: rder, label: 'переключатель' },
+        { role: 'shifter', item: shifter, label: 'манетка' },
+        { role: 'chain', item: chain, label: 'цепь' }
+      ].filter(p => p.item)
+      if (ecoParts.length >= 2) {
+        const withEco = ecoParts.map(p => ({ ...p, eco: getEffectiveEcosystem(p.item) })).filter(p => p.eco)
+        const withoutEco = ecoParts.filter(p => !getEffectiveEcosystem(p.item))
+        const uniq = [...new Set(withEco.map(p => p.eco))]
+
+        if (withEco.length === 0) {
+          // всё неизвестно — пропускаем
+        } else if (withoutEco.length === 0 && uniq.length === 1) {
+          push('ok', 'Семейство групсета', `Все: ${uniq[0]}`)
+        } else if (uniq.length > 1) {
+          // проверка исключения AXS
+          const hasTrans = uniq.includes('SRAM Eagle Transmission (T-Type)')
+          const hasEagle = uniq.includes('SRAM Eagle (механика / AXS)')
+          let isAxs = false
+          if (hasTrans && hasEagle && uniq.length === 2) {
+            const transItems = withEco.filter(p => p.eco === 'SRAM Eagle Transmission (T-Type)')
+            if (transItems.every(p => p.role === 'shifter' || p.role === 'rearDerailleur')) {
+              isAxs = true
+            }
+          }
+          if (isAxs) {
+            push('warn', 'Семейство групсета', 'Манетка/переключатель из разных поколений, но AXS официально совместим — работает с оговоркой')
+          } else {
+            push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')} — разный ход тросика или шаг кассеты`)
+          }
+        } else if (withoutEco.length > 0) {
+          push('unknown', 'Семейство групсета', `У части не указано: ${withoutEco.map(p => p.label).join(', ')}`)
+        }
+      }
+
+      // Кассета ↔ барабан
       if (cassette && cassette.freehub) {
-        checks.push({ label: 'Кассета: тип барабана', ok: true, detail: `Требуется: ${cassette.freehub} (проверьте втулку отдельно)` })
+        push('ok', 'Кассета: тип барабана', `Требуется: ${cassette.freehub} (проверьте втулку отдельно)`)
       }
 
       // Тормоза
-      if (frame.brakeMount && rBrake && rBrake.mount) {
-        checks.push({ label: 'Задний тормоз ↔ рама', ok: frame.brakeMount === rBrake.mount, detail: `Рама: ${frame.brakeMount} / Тормоз: ${rBrake.mount}` })
+      if (frame && frame.brakeMount && rBrake && rBrake.mount) {
+        push(frame.brakeMount === rBrake.mount ? 'ok' : 'fail', 'Задний тормоз ↔ рама', `Рама: ${frame.brakeMount} / Тормоз: ${rBrake.mount}`)
       }
       if (fork && fork.brakeMount && fBrake && fBrake.mount) {
-        checks.push({ label: 'Передний тормоз ↔ вилка', ok: fork.brakeMount === fBrake.mount, detail: `Вилка: ${fork.brakeMount} / Тормоз: ${fBrake.mount}` })
+        push(fork.brakeMount === fBrake.mount ? 'ok' : 'fail', 'Передний тормоз ↔ вилка', `Вилка: ${fork.brakeMount} / Тормоз: ${fBrake.mount}`)
       }
       if (fork && fork.maxRotor && fBrake && fBrake.rotorSize) {
-        checks.push({ label: 'Ротор перед ≤ макс. вилки', ok: Number(fBrake.rotorSize) <= Number(fork.maxRotor), detail: `${fBrake.rotorSize} мм / макс. ${fork.maxRotor} мм` })
+        push(Number(fBrake.rotorSize) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Ротор перед ≤ макс. вилки', `${fBrake.rotorSize} мм / макс. ${fork.maxRotor} мм`)
       }
 
-      // Рама ↔ вилка (старое)
-      if (frame.wheelSize && fork && fork.wheelSize) {
-        checks.push({ label: 'Размер колёс (рама + вилка)', ok: frame.wheelSize === fork.wheelSize, detail: `${frame.wheelSize} / ${fork.wheelSize}` })
+      // Рама ↔ вилка
+      if (frame && frame.wheelSize && fork && fork.wheelSize) {
+        push(frame.wheelSize === fork.wheelSize ? 'ok' : 'fail', 'Размер колёс (рама + вилка)', `${frame.wheelSize} / ${fork.wheelSize}`)
       }
-      if (frame.headset && fork && fork.steerer) {
-        checks.push({ label: 'Рулевая: стакан ↔ шток', ok: frame.headset === fork.steerer, detail: `Рама: ${frame.headset} / Вилка: ${fork.steerer}` })
+      if (frame && frame.headset && fork && fork.steerer) {
+        push(frame.headset === fork.steerer ? 'ok' : 'fail', 'Рулевая: стакан ↔ шток', `Рама: ${frame.headset} / Вилка: ${fork.steerer}`)
       }
 
       const result = document.getElementById('compatResult')
@@ -336,15 +504,122 @@
         result.innerHTML = '<div class="empty">Недостаточно данных для проверки. Добавьте компоненты.</div>'
         return
       }
+      const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓' }
+      const classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown' }
       result.innerHTML = checks.map(c => `
         <div class="compat-row">
-          <span class="status-icon ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✅' : '❌'}</span>
+          <span class="status-icon ${classes[c.status]}">${icons[c.status]}</span>
           <div>
             <div>${c.label}</div>
             <div class="meta">${esc(c.detail)}</div>
           </div>
         </div>
       `).join('')
+    }
+
+    // Диалог добавления
+    const dialog = document.getElementById('addDialog')
+    const form = document.getElementById('addForm')
+    const formFields = document.getElementById('formFields')
+    const formType = document.getElementById('formType')
+
+    document.getElementById('cancelBtn').onclick = () => dialog.close()
+
+    function buildFormFields(type) {
+      formFields.innerHTML = FIELDS[type].map(f => {
+        if (f.type === 'select') {
+          return `<label>${f.label}<select name="${f.key}">${f.options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></label>`
+        }
+        return `<label>${f.label}<input type="${f.type}" name="${f.key}" ${f.type === 'number' ? 'step="any"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}></label>`
+      }).join('') + `<label id="customEcoLabel" style="display:none;">Название своего семейства (необязательно)<input type="text" name="customEcosystem"></label>`
+
+      const ecoSelect = formFields.querySelector('select[name="ecosystem"]')
+      const customLabel = formFields.querySelector('#customEcoLabel')
+      if (ecoSelect && customLabel) {
+        const toggle = () => {
+          customLabel.style.display = ecoSelect.value === 'Другое / Своё' ? 'block' : 'none'
+        }
+        ecoSelect.addEventListener('change', toggle)
+        toggle()
+      }
+    }
+
+    document.getElementById('fab').onclick = () => {
+      let type
+      if (currentTab === 'groupset') {
+        type = currentSubTab
+      } else if (currentTab === 'compat') {
+        alert('Сначала выберите тип детали (Рама / Вилка / Групсет)')
+        return
+      } else {
+        type = currentTab
+      }
+      if (!FIELDS[type]) {
+        alert('Для этого типа ещё нет формы.')
+        return
+      }
+      formType.value = type
+      document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
+      buildFormFields(type)
+      dialog.showModal()
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault()
+      const fd = new FormData(form)
+      const item = { id: crypto.randomUUID(), type: formType.value }
+      for (const [k, v] of fd.entries()) {
+        if (k === 'type') continue
+        if (typeof v === 'string' && v.trim() !== '') item[k] = v.trim()
+      }
+      items.push(item)
+      await save()
+      form.reset()
+      dialog.close()
+      render()
+    }
+
+    // Пресеты
+    const presetDialog = document.getElementById('presetDialog')
+    const presetForm = document.getElementById('presetForm')
+
+    document.getElementById('presetCancelBtn').onclick = () => presetDialog.close()
+
+    function openPresetDialog(key) {
+      currentPresetKey = key
+      const preset = GROUP_PRESETS[key]
+      document.getElementById('presetTitle').textContent = preset.label
+      document.getElementById('presetCheckboxes').innerHTML = preset.parts.map((p, i) => `
+        <label class="preset-checkbox-row">
+          <input type="checkbox" name="part" value="${i}" checked>
+          <span>${TYPE_NAMES[p.type]} — ${esc(p.brand)} ${esc(p.model)}</span>
+        </label>
+      `).join('')
+      presetDialog.showModal()
+    }
+
+    presetForm.onsubmit = async (e) => {
+      e.preventDefault()
+      if (!currentPresetKey) return
+      const preset = GROUP_PRESETS[currentPresetKey]
+      const checked = [...document.querySelectorAll('#presetCheckboxes input[name="part"]:checked')].map(cb => Number(cb.value))
+      if (checked.length === 0) {
+        alert('Выберите хотя бы одну деталь')
+        return
+      }
+      for (const idx of checked) {
+        items.push({ id: crypto.randomUUID(), ...preset.parts[idx] })
+      }
+      await save()
+      presetDialog.close()
+      render()
+    }
+
+    window.deleteItem = async (id) => {
+      if (!confirm('Удалить деталь?')) return
+      items = items.filter(i => i.id !== id)
+      await save()
+      render()
     }
 
     // Главные вкладки
@@ -357,63 +632,6 @@
         render()
       }
     })
-
-    // Диалог добавления
-    const dialog = document.getElementById('addDialog')
-    const form = document.getElementById('addForm')
-    const formFields = document.getElementById('formFields')
-    const formType = document.getElementById('formType')
-
-    document.getElementById('cancelBtn').onclick = () => dialog.close()
-
-    document.getElementById('fab').onclick = () => {
-      let type
-      if (currentTab === 'groupset') {
-        type = currentSubTab
-      } else if (currentTab === 'compat') {
-        alert('Сначала выберите тип детали (Рама / Вилка / Групсет)')
-        return
-      } else {
-        type = currentTab
-      }
-
-      if (!FIELDS[type]) {
-        alert('Для этого типа ещё нет формы.')
-        return
-      }
-
-      formType.value = type
-      document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
-      formFields.innerHTML = FIELDS[type].map(f => {
-        if (f.type === 'select') {
-          return `<label>${f.label}<select name="${f.key}">${f.options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></label>`
-        }
-        return `<label>${f.label}<input type="${f.type}" name="${f.key}" ${f.type === 'number' ? 'step="any"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}></label>`
-      }).join('')
-      dialog.showModal()
-    }
-
-    form.onsubmit = async (e) => {
-      e.preventDefault()
-      const fd = new FormData(form)
-      const item = { id: crypto.randomUUID(), type: formType.value }
-      for (const [k, v] of fd.entries()) {
-        if (k === 'type') continue
-        if (v !== '') item[k] = v
-      }
-      items.push(item)
-      await save()
-      form.reset()
-      dialog.close()
-      render()
-    }
-
-    window.deleteItem = async (id) => {
-      if (!confirm('Удалить деталь?')) return
-      items = items.filter(i => i.id !== id)
-      await save()
-      render()
-    }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {})
