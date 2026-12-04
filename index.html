@@ -52,6 +52,8 @@
     .preset-select { width:100%; padding:10px; margin:12px 0; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; }
     .preset-checkbox-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; cursor:pointer; font-size:14px; color:var(--text); }
     .preset-checkbox-row input { width:auto; margin:0; }
+    .checkbox-row { display:flex; align-items:center; gap:8px; margin-bottom:12px; cursor:pointer; font-size:14px; color:var(--text); }
+    .checkbox-row input { width:auto; margin:0; }
   </style>
 </head>
 <body>
@@ -62,6 +64,8 @@
     <button class="tab" data-type="fork">Вилки</button>
     <button class="tab" data-type="groupset">Групсет</button>
     <button class="tab" data-type="wheels">Колёса</button>
+    <button class="tab" data-type="cockpit">Рулевое</button>
+    <button class="tab" data-type="rearShock">Задний аморт</button>
     <button class="tab" data-type="compat">Совместимость</button>
     <button class="tab" data-type="builds">📁 Сборки</button>
   </div>
@@ -120,7 +124,11 @@
         { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.5' },
         { key: 'seatTubeModel', label: 'Модель подседельной трубы', type: 'text' },
         { key: 'seatTubeDiameter', label: 'Диаметр подседельной трубы (мм)', type: 'text', placeholder: '30.9' },
-        { key: 'travel', label: 'Ход (мм, для подвесов)', type: 'number' }
+        { key: 'travel', label: 'Ход (мм, для подвесов)', type: 'number' },
+        { key: 'isSuspension', label: 'Подвес (двухподвес)', type: 'checkbox' },
+        { key: 'shockLength', label: 'Рекомендуемая длина амортизатора (eye-to-eye, мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } },
+        { key: 'shockStroke', label: 'Рекомендуемый ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } },
+        { key: 'shockMount', label: 'Тип крепления амортизатора', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }
       ],
       fork: [
         { key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] },
@@ -180,6 +188,7 @@
         { key: 'brand', label: 'Бренд', type: 'text' },
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'type', label: 'Тип', type: 'select', options: ['Гидравлика', 'Механика'] },
+        { key: 'pistons', label: 'Количество поршней', type: 'select', options: ['2', '4'] },
         { key: 'mount', label: 'Крепление калипера', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] },
         { key: 'rotorSize', label: 'Диаметр ротора (мм)', type: 'number' }
       ],
@@ -187,6 +196,7 @@
         { key: 'brand', label: 'Бренд', type: 'text' },
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'type', label: 'Тип', type: 'select', options: ['Гидравлика', 'Механика'] },
+        { key: 'pistons', label: 'Количество поршней', type: 'select', options: ['2', '4'] },
         { key: 'mount', label: 'Крепление калипера', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] },
         { key: 'rotorSize', label: 'Диаметр ротора (мм)', type: 'number' }
       ],
@@ -221,6 +231,45 @@
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] },
         { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }
+      ],
+      handlebar: [
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'width', label: 'Ширина (мм)', type: 'number' },
+        { key: 'clamp', label: 'Диаметр зажима', type: 'select', options: ['25.4', '31.8', '35'] },
+        { key: 'rise', label: 'Подъём (мм)', type: 'number' },
+        { key: 'material', label: 'Материал', type: 'select', options: ['Алюминий', 'Карбон', 'Сталь'] }
+      ],
+      stem: [
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'length', label: 'Длина (мм)', type: 'number' },
+        { key: 'barClamp', label: 'Диаметр руля', type: 'select', options: ['25.4', '31.8', '35'] },
+        { key: 'steererClamp', label: 'Диаметр штока', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] },
+        { key: 'angle', label: 'Угол (°)', type: 'number' }
+      ],
+      grips: [
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'diameter', label: 'Диаметр (мм)', type: 'text' },
+        { key: 'type', label: 'Тип', type: 'select', options: ['Lock-on', 'Slide-on'] }
+      ],
+      headset: [
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'type', label: 'Тип', type: 'select', options: ['Integrated (IS)', 'Zero Stack (ZS)', 'External Cup (EC)', 'Полуинтегрированная'] },
+        { key: 'topDiameter', label: 'Верхний диаметр стакана (мм)', type: 'text' },
+        { key: 'bottomDiameter', label: 'Нижний диаметр стакана (мм)', type: 'text' },
+        { key: 'steerer', label: 'Под шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }
+      ],
+      rearShock: [
+        { key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'DVO', 'Ohlins', 'Cane Creek', 'Marzocchi', 'SR Suntour', 'Manitou', 'Другое'] },
+        { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'length', label: 'Длина по осям (eye-to-eye, мм)', type: 'number' },
+        { key: 'stroke', label: 'Ход штока (мм)', type: 'number' },
+        { key: 'mount', label: 'Тип крепления', type: 'select', options: ['Standard', 'Trunnion'] },
+        { key: 'springType', label: 'Тип', type: 'select', options: ['Воздух', 'Пружина'] }
       ]
     }
 
@@ -229,11 +278,14 @@
       crankset: 'Система', bottomBracket: 'Каретка', cassette: 'Кассета',
       rearDerailleur: 'Задний переключатель', shifter: 'Манетка', chain: 'Цепь',
       frontBrake: 'Тормоз передний', rearBrake: 'Тормоз задний',
-      hub: 'Втулка', rim: 'Обод', tire: 'Покрышка', rotor: 'Ротор'
+      hub: 'Втулка', rim: 'Обод', tire: 'Покрышка', rotor: 'Ротор',
+      handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая',
+      rearShock: 'Задний амортизатор'
     }
 
     const GROUPSET_PARTS = ['crankset', 'bottomBracket', 'cassette', 'rearDerailleur', 'shifter', 'chain', 'frontBrake', 'rearBrake']
     const WHEEL_PARTS = ['hub', 'rim', 'tire', 'rotor']
+    const COCKPIT_PARTS = ['handlebar', 'stem', 'grips', 'headset']
 
     const GROUP_PRESETS = {
       'shimano-cues-10': {
@@ -327,6 +379,10 @@
         subTabsEl.style.display = 'flex'
         renderSubTabs(WHEEL_PARTS)
         renderListInto(main, currentSubTab)
+      } else if (currentTab === 'cockpit') {
+        subTabsEl.style.display = 'flex'
+        renderSubTabs(COCKPIT_PARTS)
+        renderListInto(main, currentSubTab)
       } else if (currentTab === 'compat') {
         subTabsEl.style.display = 'none'
         renderCompat()
@@ -396,11 +452,11 @@
               specsHtml += `<div><span>Семейство:</span> <span>${esc(ecoLabel)}</span></div>`
             }
           } else if (f.key === 'brand' && item.brand === 'Другое' && item.customBrand) {
-            // skip, already shown in title
-          } else if (f.key === 'customBrand') {
-            // skip, shown as brand
+          } else if (f.key === 'customBrand' || f.key === 'customEcosystem' || f.key === 'isSuspension') {
           } else if (item[f.key]) {
-            specsHtml += `<div><span>${f.label}:</span> <span>${esc(String(item[f.key]))}</span></div>`
+            let val = item[f.key]
+            if (f.type === 'checkbox') val = val ? 'Да' : 'Нет'
+            specsHtml += `<div><span>${f.label}:</span> <span>${esc(String(val))}</span></div>`
           }
         }
         return `
@@ -435,6 +491,12 @@
       const fRotors = items.filter(i => i.type === 'rotor' && i.position === 'Переднее')
       const rRotors = items.filter(i => i.type === 'rotor' && i.position === 'Заднее')
 
+      const handlebars = items.filter(i => i.type === 'handlebar')
+      const stems = items.filter(i => i.type === 'stem')
+      const grips = items.filter(i => i.type === 'grips')
+      const headsets = items.filter(i => i.type === 'headset')
+      const rearShocks = items.filter(i => i.type === 'rearShock')
+
       if (!frames.length) {
         main.innerHTML = '<div class="empty">Добавьте хотя бы одну раму, чтобы начать проверку.</div>'
         return
@@ -452,13 +514,19 @@
             ${rders.length ? `<select id="selRDer"><option value="">— переключатель —</option>${rders.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
             ${shifters.length ? `<select id="selShifter"><option value="">— манетка —</option>${shifters.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
             ${chains.length ? `<select id="selChain"><option value="">— цепь —</option>${chains.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
-            ${fBrakes.length ? `<select id="selFBrake"><option value="">— тормоз перед —</option>${fBrakes.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
-            ${rBrakes.length ? `<select id="selRBrake"><option value="">— тормоз зад —</option>${rBrakes.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
+            ${fBrakes.length ? `<select id="selFBrake"><option value="">— тормоз перед —</option>${fBrakes.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.pistons)} порш.)</option>`).join('')}</select>` : ''}
+            ${rBrakes.length ? `<select id="selRBrake"><option value="">— тормоз зад —</option>${rBrakes.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.pistons)} порш.)</option>`).join('')}</select>` : ''}
             
             ${fHubs.length ? `<select id="selFHub"><option value="">— втулка перед —</option>${fHubs.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
             ${rHubs.length ? `<select id="selRHub"><option value="">— втулка зад —</option>${rHubs.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
             ${fRotors.length ? `<select id="selFRotor"><option value="">— ротор перед —</option>${fRotors.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.diameter)}мм)</option>`).join('')}</select>` : ''}
             ${rRotors.length ? `<select id="selRRotor"><option value="">— ротор зад —</option>${rRotors.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.diameter)}мм)</option>`).join('')}</select>` : ''}
+
+            ${handlebars.length ? `<select id="selHandlebar"><option value="">— руль —</option>${handlebars.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.clamp)})</option>`).join('')}</select>` : ''}
+            ${stems.length ? `<select id="selStem"><option value="">— вынос —</option>${stems.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
+            ${grips.length ? `<select id="selGrips"><option value="">— грипсы —</option>${grips.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
+            ${headsets.length ? `<select id="selHeadset"><option value="">— рулевая —</option>${headsets.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
+            ${rearShocks.length ? `<select id="selRearShock"><option value="">— задний амортизатор —</option>${rearShocks.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.length)}x${esc(f.stroke)})</option>`).join('')}</select>` : ''}
           </div>
           <div id="compatResult"></div>
           <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
@@ -475,17 +543,18 @@
           getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'),
           getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'),
           getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'),
-          getSel('selFRotor'), getSel('selRRotor')
+          getSel('selFRotor'), getSel('selRRotor'),
+          getSel('selHandlebar'), getSel('selStem'), getSel('selGrips'), getSel('selHeadset'),
+          getSel('selRearShock')
         )
       }
-      ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor'].forEach(id => {
+      ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock'].forEach(id => {
         const el = document.getElementById(id)
         if (el) el.onchange = update
       })
       update()
     }
 
-    // --- СБОРКИ ---
     function renderBuilds() {
       if (!builds.length) {
         main.innerHTML = '<div class="empty">Нет сохранённых сборок. Соберите байк на вкладке «Совместимость» и нажмите «Сохранить сборку».</div>'
@@ -508,7 +577,7 @@
       if (!name || name.trim() === '') return
       
       const buildData = {}
-      const ids = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor']
+      const ids = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock']
       
       ids.forEach(id => {
         const el = document.getElementById(id)
@@ -529,19 +598,16 @@
       const build = builds.find(b => b.id === id)
       if (!build) return
       
-      // Switch to compat
       document.querySelectorAll('#mainTabs .tab').forEach(t => t.classList.remove('active'))
       document.querySelector('#mainTabs .tab[data-type="compat"]').classList.add('active')
       currentTab = 'compat'
       render()
 
-      // Apply values
       Object.entries(build.data).forEach(([id, val]) => {
         const el = document.getElementById(id)
         if (el) el.value = val
       })
 
-      // Trigger change events to update the checklist
       const evt = new Event('change')
       Object.keys(build.data).forEach(id => {
         const el = document.getElementById(id)
@@ -556,8 +622,7 @@
       render()
     }
 
-    // --- ПРОВЕРКА ---
-    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor) {
+    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
@@ -661,6 +726,35 @@
         push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `${rRotor.diameter} мм / макс. ${frame.maxRotor} мм`)
       }
 
+      // --- РУЛЕВОЕ ---
+      if (handlebar && handlebar.clamp && stem && stem.barClamp) {
+        push(handlebar.clamp === stem.barClamp ? 'ok' : 'fail', 'Руль ↔ Вынос (диаметр)', `Руль: ${handlebar.clamp} / Вынос: ${stem.barClamp}`)
+      }
+      if (stem && stem.steererClamp && fork && fork.steerer) {
+        const stemSteer = stem.steererClamp === '1.5-1-1/8"' ? 'Конусный 1.5-1-1/8"' : 'Прямой 1-1/8"'
+        push(stemSteer === fork.steerer ? 'ok' : 'fail', 'Вынос ↔ Вилка (шток)', `Вынос: ${stem.steererClamp} / Вилка: ${fork.steerer}`)
+      }
+      if (headset && headset.steerer && fork && fork.steerer) {
+        const hsSteer = headset.steerer === '1.5-1-1/8"' ? 'Конусный 1.5-1-1/8"' : 'Прямой 1-1/8"'
+        push(hsSteer === fork.steerer ? 'ok' : 'fail', 'Рулевая ↔ Вилка (шток)', `Рулевая: ${headset.steerer} / Вилка: ${fork.steerer}`)
+      }
+      if (headset && frame && frame.headset) {
+        push('ok', 'Рулевая ↔ Рама (стакан)', `Рама: ${frame.headset} / Рулевая: ${headset.type}`)
+      }
+
+      // --- ЗАДНИЙ АМОРТИЗАТОР ---
+      if (frame && frame.isSuspension && rearShock) {
+        if (frame.shockLength && rearShock.length) {
+          push(String(frame.shockLength) === String(rearShock.length) ? 'ok' : 'fail', 'Длина амортизатора ↔ рама', `Рама: ${frame.shockLength} мм / Аморт: ${rearShock.length} мм`)
+        }
+        if (frame.shockStroke && rearShock.stroke) {
+          push(String(frame.shockStroke) === String(rearShock.stroke) ? 'ok' : 'fail', 'Ход штока ↔ рама', `Рама: ${frame.shockStroke} мм / Аморт: ${rearShock.stroke} мм`)
+        }
+        if (frame.shockMount && rearShock.mount) {
+          push(frame.shockMount === rearShock.mount ? 'ok' : 'fail', 'Крепление амортизатора ↔ рама', `Рама: ${frame.shockMount} / Аморт: ${rearShock.mount}`)
+        }
+      }
+
       const result = document.getElementById('compatResult')
       if (!checks.length) {
         result.innerHTML = '<div class="empty">Недостаточно данных для проверки. Добавьте компоненты.</div>'
@@ -691,38 +785,49 @@
 
     function buildFormFields(type, item = null) {
       formFields.innerHTML = FIELDS[type].map(f => {
-        const currentVal = item && item[f.key] ? item[f.key] : ''
-        const style = f.showIf && currentVal !== f.showIf.value ? 'display:none;' : ''
-        
+        const currentVal = item && item[f.key] !== undefined ? item[f.key] : ''
+        const style = f.showIf ? 'display:none;' : ''
+        const hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
+
         if (f.type === 'select') {
           let optsHtml = f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
-          // Если бренд сохранён как кастомный и его нет в списке (например, старое значение)
-          if (currentVal && !f.options.includes(currentVal)) {
+          if (currentVal && !f.options.includes(currentVal) && currentVal !== '') {
             optsHtml = `<option value="${esc(currentVal)}" selected>${esc(currentVal)}</option>` + optsHtml
           }
-          return `<label>${f.label}<select name="${f.key}">${optsHtml}</select></label>`
+          return `<label ${hiddenAttr}>${f.label}<select name="${f.key}">${optsHtml}</select></label>`
+        } else if (f.type === 'checkbox') {
+          const checked = currentVal === true || currentVal === 'true' ? 'checked' : ''
+          return `<label class="checkbox-row" ${hiddenAttr}><input type="checkbox" name="${f.key}" ${checked}> ${f.label}</label>`
         }
         
-        const hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
-        return `<label ${hiddenAttr}>${f.label}<input type="${f.type}" name="${f.key}" value="${esc(currentVal)}" ${f.type === 'number' ? 'step="any"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}></label>`
+        return `<label ${hiddenAttr}>${f.label}<input type="${f.type}" name="${f.key}" value="${esc(String(currentVal))}" ${f.type === 'number' ? 'step="any"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}></label>`
       }).join('') + `<label id="customEcoLabel" style="display:none;">Название своего семейства (необязательно)<input type="text" name="customEcosystem" value="${item && item.customEcosystem ? esc(item.customEcosystem) : ''}"></label>`
 
-      // Управление видимостью условных полей
-      const conditionalFields = formFields.querySelectorAll('[data-show-if-key]')
-      conditionalFields.forEach(condLabel => {
-        const key = condLabel.dataset.showIfKey
-        const val = condLabel.dataset.showIfVal
-        const sourceSelect = formFields.querySelector(`select[name="${key}"]`)
-        if (sourceSelect) {
-          const toggle = () => {
-            condLabel.style.display = sourceSelect.value === val ? 'block' : 'none'
+      // Управление условными полями (showIf)
+      const toggleConditionals = () => {
+        const conditionals = formFields.querySelectorAll('[data-show-if-key]')
+        conditionals.forEach(condLabel => {
+          const key = condLabel.dataset.showIfKey
+          const expectedVal = condLabel.dataset.showIfVal
+          const sourceEl = form.querySelector(`[name="${key}"]`)
+          if (!sourceEl) return
+          
+          let isMatch = false
+          if (sourceEl.type === 'checkbox') {
+            isMatch = String(sourceEl.checked) === expectedVal
+          } else {
+            isMatch = String(sourceEl.value) === expectedVal
           }
-          sourceSelect.addEventListener('change', toggle)
-          toggle()
-        }
-      })
+          condLabel.style.display = isMatch ? 'block' : 'none'
+        })
+      }
 
-      // Управление customEcosystem (старая логика)
+      form.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('change', toggleConditionals)
+      })
+      toggleConditionals()
+
+      // Управление customEcosystem
       const ecoSelect = formFields.querySelector('select[name="ecosystem"]')
       const customEcoLabel = formFields.querySelector('#customEcoLabel')
       if (ecoSelect && customEcoLabel) {
@@ -736,7 +841,7 @@
 
     document.getElementById('fab').onclick = () => {
       let type
-      if (currentTab === 'groupset' || currentTab === 'wheels') {
+      if (currentTab === 'groupset' || currentTab === 'wheels' || currentTab === 'cockpit') {
         type = currentSubTab
       } else if (currentTab === 'compat' || currentTab === 'builds') {
         alert('Сначала выберите тип детали (Рама, Вилка и т.д.)')
@@ -781,23 +886,26 @@
       e.preventDefault()
       const fd = new FormData(form)
       
+      const processData = () => {
+        const obj = { type: formType.value }
+        for (const [k, v] of fd.entries()) {
+          if (k === 'type') continue
+          if (typeof v === 'string' && v.trim() !== '') obj[k] = v.trim()
+        }
+        // Обработка чекбоксов, которых нет в FormData если они не выбраны
+        form.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          obj[cb.name] = cb.checked ? 'true' : 'false'
+        })
+        return obj
+      }
+
       if (editingId) {
         const idx = items.findIndex(i => i.id === editingId)
         if (idx !== -1) {
-          const updatedItem = { id: editingId, type: formType.value }
-          for (const [k, v] of fd.entries()) {
-            if (k === 'type') continue
-            if (typeof v === 'string' && v.trim() !== '') updatedItem[k] = v.trim()
-          }
-          items[idx] = updatedItem
+          items[idx] = { id: editingId, ...processData() }
         }
       } else {
-        const item = { id: crypto.randomUUID(), type: formType.value }
-        for (const [k, v] of fd.entries()) {
-          if (k === 'type') continue
-          if (typeof v === 'string' && v.trim() !== '') item[k] = v.trim()
-        }
-        items.push(item)
+        items.push({ id: crypto.randomUUID(), ...processData() })
       }
 
       await save()
@@ -856,6 +964,7 @@
         currentTab = tab.dataset.type
         if (currentTab === 'groupset') currentSubTab = 'crankset'
         if (currentTab === 'wheels') currentSubTab = 'hub'
+        if (currentTab === 'cockpit') currentSubTab = 'handlebar'
         render()
       }
     })
