@@ -26,7 +26,7 @@
     .specs { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; font-size:13px; }
     .specs div span:first-child { color:var(--muted); }
     .empty { color:var(--muted); text-align:center; padding:40px 0; }
-    .actions { display:flex; gap:8px; margin-top:12px; }
+    .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
     button { font-family:inherit; cursor:pointer; border:none; border-radius:8px; padding:8px 16px; font-size:14px; }
     .btn-primary { background:var(--accent); color:var(--bg); font-weight:600; }
     .btn-edit { background:transparent; color:var(--accent); border:1px solid var(--accent); }
@@ -61,6 +61,7 @@
     <button class="tab active" data-type="frame">Рамы</button>
     <button class="tab" data-type="fork">Вилки</button>
     <button class="tab" data-type="groupset">Групсет</button>
+    <button class="tab" data-type="wheels">Колёса</button>
     <button class="tab" data-type="compat">Совместимость</button>
   </div>
 
@@ -114,6 +115,7 @@
         { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'BB30', 'PF30', 'T47', 'Другой'] },
         { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] },
         { key: 'brakeMount', label: 'Крепление тормоза', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] },
+        { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' },
         { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.5' },
         { key: 'seatTubeModel', label: 'Модель подседельной трубы', type: 'text' },
         { key: 'seatTubeDiameter', label: 'Диаметр подседельной трубы (мм)', type: 'text', placeholder: '30.9' },
@@ -185,6 +187,39 @@
         { key: 'type', label: 'Тип', type: 'select', options: ['Гидравлика', 'Механика'] },
         { key: 'mount', label: 'Крепление калипера', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] },
         { key: 'rotorSize', label: 'Диаметр ротора (мм)', type: 'number' }
+      ],
+      // --- НОВЫЕ ТИПЫ: КОЛЁСА ---
+      hub: [
+        { key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] },
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', 'Boost 148x12', '142x12', 'QR 135'] },
+        { key: 'rotorMount', label: 'Крепление ротора', type: 'select', options: ['6-bolt', 'Center Lock'] },
+        { key: 'freehub', label: 'Барабан', type: 'select', options: ['Нет (перед)', 'HG', 'Micro Spline', 'XD', 'XDR'] },
+        { key: 'spokeType', label: 'Тип спиц', type: 'select', options: ['J-bend', 'Прямые'] },
+        { key: 'holes', label: 'Отверстий', type: 'select', options: ['28', '32', '36'] }
+      ],
+      rim: [
+        { key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] },
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'diameter', label: 'Диаметр', type: 'select', options: ['27.5"', '29"'] },
+        { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' },
+        { key: 'tubeless', label: 'Бескамерность', type: 'select', options: ['Tubeless Ready', 'Hookless', 'Нет'] }
+      ],
+      tire: [
+        { key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] },
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' },
+        { key: 'airType', label: 'Тип воздуха', type: 'select', options: ['Бескамерка', 'Камера (Butyl)', 'TPU', 'Вставка (Insert)'] }
+      ],
+      rotor: [
+        { key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] },
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] },
+        { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }
       ]
     }
 
@@ -192,10 +227,12 @@
       frame: 'Рама', fork: 'Вилка',
       crankset: 'Система', bottomBracket: 'Каретка', cassette: 'Кассета',
       rearDerailleur: 'Задний переключатель', shifter: 'Манетка', chain: 'Цепь',
-      frontBrake: 'Тормоз передний', rearBrake: 'Тормоз задний'
+      frontBrake: 'Тормоз передний', rearBrake: 'Тормоз задний',
+      hub: 'Втулка', rim: 'Обод', tire: 'Покрышка', rotor: 'Ротор'
     }
 
     const GROUPSET_PARTS = ['crankset', 'bottomBracket', 'cassette', 'rearDerailleur', 'shifter', 'chain', 'frontBrake', 'rearBrake']
+    const WHEEL_PARTS = ['hub', 'rim', 'tire', 'rotor']
 
     const GROUP_PRESETS = {
       'shimano-cues-10': {
@@ -248,7 +285,7 @@
     let currentTab = 'frame'
     let currentSubTab = 'crankset'
     let currentPresetKey = null
-    let editingId = null; // <-- НОВОЕ: храним ID редактируемой детали
+    let editingId = null
 
     const main = document.getElementById('main')
     const subTabsEl = document.getElementById('subTabs')
@@ -278,8 +315,12 @@
     function render() {
       if (currentTab === 'groupset') {
         subTabsEl.style.display = 'flex'
-        renderSubTabs()
+        renderSubTabs(GROUPSET_PARTS)
         renderGroupsetTab()
+      } else if (currentTab === 'wheels') {
+        subTabsEl.style.display = 'flex'
+        renderSubTabs(WHEEL_PARTS)
+        renderListInto(main, currentSubTab)
       } else if (currentTab === 'compat') {
         subTabsEl.style.display = 'none'
         renderCompat()
@@ -289,8 +330,8 @@
       }
     }
 
-    function renderSubTabs() {
-      subTabsEl.innerHTML = GROUPSET_PARTS.map(p =>
+    function renderSubTabs(partsList) {
+      subTabsEl.innerHTML = partsList.map(p =>
         `<button class="sub-tab ${currentSubTab === p ? 'active' : ''}" data-sub="${p}">${TYPE_NAMES[p]}</button>`
       ).join('')
       subTabsEl.querySelectorAll('.sub-tab').forEach(btn => {
@@ -319,7 +360,13 @@
     }
 
     function renderListInto(container, type) {
-      const list = items.filter(i => i.type === type)
+      let list = items.filter(i => i.type === type)
+      
+      // Сортировка по позиции, если это колёса
+      if (['hub', 'rim', 'tire', 'rotor'].includes(type)) {
+        list = list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
+      }
+
       if (!list.length) {
         container.innerHTML = '<div class="empty">Пока пусто. Нажмите «+», чтобы добавить.</div>'
         return
@@ -341,10 +388,11 @@
         }
         return `
           <div class="card">
-            <h3>${esc(item.brand || '')} ${esc(item.model || '')}</h3>
+            <h3>${esc(item.brand || '')} ${esc(item.model || '')} ${item.position ? `(${item.position})` : ''}</h3>
             <div class="meta">${TYPE_NAMES[item.type] || item.type}</div>
             <div class="specs">${specsHtml}</div>
             <div class="actions">
+              <button class="btn-edit" onclick="window.quickRename('${item.id}')">✏️ Переименовать</button>
               <button class="btn-edit" onclick="window.editItem('${item.id}')">Редактировать</button>
               <button class="btn-danger" onclick="window.deleteItem('${item.id}')">Удалить</button>
             </div>
@@ -353,6 +401,7 @@
       }).join('')
     }
 
+    // --- ОБНОВЛЕННАЯ ПРОВЕРКА СОВМЕСТИМОСТИ ---
     function renderCompat() {
       const frames = items.filter(i => i.type === 'frame')
       const forks = items.filter(i => i.type === 'fork')
@@ -364,6 +413,11 @@
       const chains = items.filter(i => i.type === 'chain')
       const fBrakes = items.filter(i => i.type === 'frontBrake')
       const rBrakes = items.filter(i => i.type === 'rearBrake')
+      
+      const fHubs = items.filter(i => i.type === 'hub' && i.position === 'Переднее')
+      const rHubs = items.filter(i => i.type === 'hub' && i.position === 'Заднее')
+      const fRotors = items.filter(i => i.type === 'rotor' && i.position === 'Переднее')
+      const rRotors = items.filter(i => i.type === 'rotor' && i.position === 'Заднее')
 
       if (!frames.length) {
         main.innerHTML = '<div class="empty">Добавьте хотя бы одну раму, чтобы начать проверку.</div>'
@@ -384,6 +438,11 @@
             ${chains.length ? `<select id="selChain"><option value="">— цепь —</option>${chains.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
             ${fBrakes.length ? `<select id="selFBrake"><option value="">— тормоз перед —</option>${fBrakes.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
             ${rBrakes.length ? `<select id="selRBrake"><option value="">— тормоз зад —</option>${rBrakes.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
+            
+            ${fHubs.length ? `<select id="selFHub"><option value="">— втулка перед —</option>${fHubs.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
+            ${rHubs.length ? `<select id="selRHub"><option value="">— втулка зад —</option>${rHubs.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>` : ''}
+            ${fRotors.length ? `<select id="selFRotor"><option value="">— ротор перед —</option>${fRotors.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.diameter)}мм)</option>`).join('')}</select>` : ''}
+            ${rRotors.length ? `<select id="selRRotor"><option value="">— ротор зад —</option>${rRotors.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.diameter)}мм)</option>`).join('')}</select>` : ''}
           </div>
           <div id="compatResult"></div>
         </div>`
@@ -393,21 +452,25 @@
         return el ? items.find(x => x.id === el.value) : null
       }
       const update = () => {
-        renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'),
+        renderChecks(
+          getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'),
           getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'),
-          getSel('selFBrake'), getSel('selRBrake'))
+          getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'),
+          getSel('selFRotor'), getSel('selRRotor')
+        )
       }
-      ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake'].forEach(id => {
+      ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor'].forEach(id => {
         const el = document.getElementById(id)
         if (el) el.onchange = update
       })
       update()
     }
 
-    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake) {
+    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
+      // --- ГРУПСЕТ ---
       if (frame && frame.bb && bb && bb.standard) {
         push(frame.bb === bb.standard ? 'ok' : 'fail', 'Каретка ↔ рама', `Рама: ${frame.bb} / Каретка: ${bb.standard}`)
       }
@@ -428,13 +491,14 @@
         const withSp = speedParts.filter(p => p.item.speeds)
         const withoutSp = speedParts.filter(p => !p.item.speeds)
         const uniq = [...new Set(withSp.map(p => p.item.speeds))]
-        if (withSp.length === 0) {
-        } else if (withoutSp.length === 0 && uniq.length === 1) {
-          push('ok', 'Скорости компонентов', `Все: ${uniq[0]}-speed`)
-        } else if (uniq.length > 1) {
-          push('fail', 'Скорости компонентов', `Разные: ${uniq.join(' / ')} — несовместимо`)
-        } else if (withoutSp.length > 0) {
-          push('unknown', 'Скорости компонентов', `У части не указано: ${withoutSp.map(p => p.label).join(', ')}`)
+        if (withSp.length > 0) {
+          if (withoutSp.length === 0 && uniq.length === 1) {
+            push('ok', 'Скорости компонентов', `Все: ${uniq[0]}-speed`)
+          } else if (uniq.length > 1) {
+            push('fail', 'Скорости компонентов', `Разные: ${uniq.join(' / ')} — несовместимо`)
+          } else if (withoutSp.length > 0) {
+            push('unknown', 'Скорости компонентов', `У части не указано: ${withoutSp.map(p => p.label).join(', ')}`)
+          }
         }
       }
 
@@ -450,48 +514,69 @@
         const withoutEco = ecoParts.filter(p => !getEffectiveEcosystem(p.item))
         const uniq = [...new Set(withEco.map(p => p.eco))]
 
-        if (withEco.length === 0) {
-        } else if (withoutEco.length === 0 && uniq.length === 1) {
-          push('ok', 'Семейство групсета', `Все: ${uniq[0]}`)
-        } else if (uniq.length > 1) {
-          const hasTrans = uniq.includes('SRAM Eagle Transmission (T-Type)')
-          const hasEagle = uniq.includes('SRAM Eagle (механика / AXS)')
-          let isAxs = false
-          if (hasTrans && hasEagle && uniq.length === 2) {
-            const transItems = withEco.filter(p => p.eco === 'SRAM Eagle Transmission (T-Type)')
-            if (transItems.every(p => p.role === 'shifter' || p.role === 'rearDerailleur')) {
-              isAxs = true
+        if (withEco.length > 0) {
+          if (withoutEco.length === 0 && uniq.length === 1) {
+            push('ok', 'Семейство групсета', `Все: ${uniq[0]}`)
+          } else if (uniq.length > 1) {
+            const hasTrans = uniq.includes('SRAM Eagle Transmission (T-Type)')
+            const hasEagle = uniq.includes('SRAM Eagle (механика / AXS)')
+            let isAxs = false
+            if (hasTrans && hasEagle && uniq.length === 2) {
+              const transItems = withEco.filter(p => p.eco === 'SRAM Eagle Transmission (T-Type)')
+              if (transItems.every(p => p.role === 'shifter' || p.role === 'rearDerailleur')) isAxs = true
             }
+            if (isAxs) {
+              push('warn', 'Семейство групсета', 'Манетка/переключатель из разных поколений, но AXS официально совместим — работает с оговоркой')
+            } else {
+              push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')} — разный ход тросика или шаг кассеты`)
+            }
+          } else if (withoutEco.length > 0) {
+            push('unknown', 'Семейство групсета', `У части не указано: ${withoutEco.map(p => p.label).join(', ')}`)
           }
-          if (isAxs) {
-            push('warn', 'Семейство групсета', 'Манетка/переключатель из разных поколений, но AXS официально совместим — работает с оговоркой')
-          } else {
-            push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')} — разный ход тросика или шаг кассеты`)
-          }
-        } else if (withoutEco.length > 0) {
-          push('unknown', 'Семейство групсета', `У части не указано: ${withoutEco.map(p => p.label).join(', ')}`)
         }
       }
 
-      if (cassette && cassette.freehub) {
-        push('ok', 'Кассета: тип барабана', `Требуется: ${cassette.freehub} (проверьте втулку отдельно)`)
-      }
-
+      // --- ТОРМОЗА И РАМА/ВИЛКА ---
       if (frame && frame.brakeMount && rBrake && rBrake.mount) {
         push(frame.brakeMount === rBrake.mount ? 'ok' : 'fail', 'Задний тормоз ↔ рама', `Рама: ${frame.brakeMount} / Тормоз: ${rBrake.mount}`)
       }
       if (fork && fork.brakeMount && fBrake && fBrake.mount) {
         push(fork.brakeMount === fBrake.mount ? 'ok' : 'fail', 'Передний тормоз ↔ вилка', `Вилка: ${fork.brakeMount} / Тормоз: ${fBrake.mount}`)
       }
-      if (fork && fork.maxRotor && fBrake && fBrake.rotorSize) {
-        push(Number(fBrake.rotorSize) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Ротор перед ≤ макс. вилки', `${fBrake.rotorSize} мм / макс. ${fork.maxRotor} мм`)
-      }
-
       if (frame && frame.wheelSize && fork && fork.wheelSize) {
         push(frame.wheelSize === fork.wheelSize ? 'ok' : 'fail', 'Размер колёс (рама + вилка)', `${frame.wheelSize} / ${fork.wheelSize}`)
       }
       if (frame && frame.headset && fork && fork.steerer) {
         push(frame.headset === fork.steerer ? 'ok' : 'fail', 'Рулевая: стакан ↔ шток', `Рама: ${frame.headset} / Вилка: ${fork.steerer}`)
+      }
+
+      // --- КОЛЁСА: ОСИ ---
+      if (frame && frame.rearAxle && rHub && rHub.axle) {
+        push(frame.rearAxle === rHub.axle ? 'ok' : 'fail', 'Задняя втулка ↔ рама (ось)', `Рама: ${frame.rearAxle} / Втулка: ${rHub.axle}`)
+      }
+      if (fork && fork.axle && fHub && fHub.axle) {
+        push(fork.axle === fHub.axle ? 'ok' : 'fail', 'Передняя втулка ↔ вилка (ось)', `Вилка: ${fork.axle} / Втулка: ${fHub.axle}`)
+      }
+
+      // --- КОЛЁСА: КАССЕТА И БАРАБАН ---
+      if (cassette && cassette.freehub && rHub && rHub.freehub) {
+        push(cassette.freehub === rHub.freehub ? 'ok' : 'fail', 'Кассета ↔ барабан задней втулки', `Кассета: ${cassette.freehub} / Втулка: ${rHub.freehub}`)
+      }
+
+      // --- КОЛЁСА: РОТОРЫ И КРЕПЛЕНИЯ ---
+      if (fHub && fHub.rotorMount && fRotor && fRotor.mount) {
+        push(fHub.rotorMount === fRotor.mount ? 'ok' : 'fail', 'Передний ротор ↔ втулка', `Втулка: ${fHub.rotorMount} / Ротор: ${fRotor.mount}`)
+      }
+      if (rHub && rHub.rotorMount && rRotor && rRotor.mount) {
+        push(rHub.rotorMount === rRotor.mount ? 'ok' : 'fail', 'Задний ротор ↔ втулка', `Втулка: ${rHub.rotorMount} / Ротор: ${rRotor.mount}`)
+      }
+
+      // --- КОЛЁСА: МАКС. РОТОР ---
+      if (fork && fork.maxRotor && fRotor && fRotor.diameter) {
+        push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `${fRotor.diameter} мм / макс. ${fork.maxRotor} мм`)
+      }
+      if (frame && frame.maxRotor && rRotor && rRotor.diameter) {
+        push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `${rRotor.diameter} мм / макс. ${frame.maxRotor} мм`)
       }
 
       const result = document.getElementById('compatResult')
@@ -544,10 +629,10 @@
 
     document.getElementById('fab').onclick = () => {
       let type
-      if (currentTab === 'groupset') {
+      if (currentTab === 'groupset' || currentTab === 'wheels') {
         type = currentSubTab
       } else if (currentTab === 'compat') {
-        alert('Сначала выберите тип детали (Рама / Вилка / Групсет)')
+        alert('Сначала выберите тип детали')
         return
       } else {
         type = currentTab
@@ -562,6 +647,17 @@
       document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
       buildFormFields(type)
       dialog.showModal()
+    }
+
+    window.quickRename = async (id) => {
+      const item = items.find(i => i.id === id)
+      if (!item) return
+      const newModel = prompt('Введите новую модель:', item.model || '')
+      if (newModel !== null && newModel.trim() !== '') {
+        item.model = newModel.trim()
+        await save()
+        render()
+      }
     }
 
     window.editItem = (id) => {
@@ -579,7 +675,6 @@
       const fd = new FormData(form)
       
       if (editingId) {
-        // Обновление существующей детали
         const idx = items.findIndex(i => i.id === editingId)
         if (idx !== -1) {
           const updatedItem = { id: editingId, type: formType.value }
@@ -590,7 +685,6 @@
           items[idx] = updatedItem
         }
       } else {
-        // Создание новой детали
         const item = { id: crypto.randomUUID(), type: formType.value }
         for (const [k, v] of fd.entries()) {
           if (k === 'type') continue
@@ -654,6 +748,7 @@
         tab.classList.add('active')
         currentTab = tab.dataset.type
         if (currentTab === 'groupset') currentSubTab = 'crankset'
+        if (currentTab === 'wheels') currentSubTab = 'hub'
         render()
       }
     })
