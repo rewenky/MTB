@@ -63,6 +63,7 @@
     <button class="tab" data-type="groupset">Групсет</button>
     <button class="tab" data-type="wheels">Колёса</button>
     <button class="tab" data-type="compat">Совместимость</button>
+    <button class="tab" data-type="builds">📁 Сборки</button>
   </div>
 
   <div class="sub-tabs" id="subTabs" style="display:none;"></div>
@@ -122,7 +123,8 @@
         { key: 'travel', label: 'Ход (мм, для подвесов)', type: 'number' }
       ],
       fork: [
-        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] },
+        { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } },
         { key: 'model', label: 'Модель', type: 'text' },
         { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet (29/27.5)'] },
         { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"', 'Другой'] },
@@ -188,7 +190,6 @@
         { key: 'mount', label: 'Крепление калипера', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] },
         { key: 'rotorSize', label: 'Диаметр ротора (мм)', type: 'number' }
       ],
-      // --- НОВЫЕ ТИПЫ: КОЛЁСА ---
       hub: [
         { key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] },
         { key: 'brand', label: 'Бренд', type: 'text' },
@@ -282,6 +283,7 @@
     }
 
     let items = []
+    let builds = []
     let currentTab = 'frame'
     let currentSubTab = 'crankset'
     let currentPresetKey = null
@@ -292,10 +294,14 @@
 
     async function load() {
       items = (await get('mbtb_items')) || []
+      builds = (await get('mbtb_builds')) || []
       render()
     }
     async function save() {
       await set('mbtb_items', items)
+    }
+    async function saveBuilds() {
+      await set('mbtb_builds', builds)
     }
 
     function esc(s) {
@@ -324,6 +330,9 @@
       } else if (currentTab === 'compat') {
         subTabsEl.style.display = 'none'
         renderCompat()
+      } else if (currentTab === 'builds') {
+        subTabsEl.style.display = 'none'
+        renderBuilds()
       } else {
         subTabsEl.style.display = 'none'
         renderListInto(main, currentTab)
@@ -362,7 +371,6 @@
     function renderListInto(container, type) {
       let list = items.filter(i => i.type === type)
       
-      // Сортировка по позиции, если это колёса
       if (['hub', 'rim', 'tire', 'rotor'].includes(type)) {
         list = list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
       }
@@ -374,6 +382,11 @@
       const fields = FIELDS[type] || []
       container.innerHTML = list.map(item => {
         let specsHtml = ''
+        let displayBrand = item.brand
+        if (item.brand === 'Другое' && item.customBrand) {
+          displayBrand = item.customBrand
+        }
+
         for (const f of fields) {
           if (f.key === 'ecosystem') {
             if (item.ecosystem && item.ecosystem !== 'Не указано') {
@@ -382,13 +395,17 @@
                 : item.ecosystem
               specsHtml += `<div><span>Семейство:</span> <span>${esc(ecoLabel)}</span></div>`
             }
+          } else if (f.key === 'brand' && item.brand === 'Другое' && item.customBrand) {
+            // skip, already shown in title
+          } else if (f.key === 'customBrand') {
+            // skip, shown as brand
           } else if (item[f.key]) {
             specsHtml += `<div><span>${f.label}:</span> <span>${esc(String(item[f.key]))}</span></div>`
           }
         }
         return `
           <div class="card">
-            <h3>${esc(item.brand || '')} ${esc(item.model || '')} ${item.position ? `(${item.position})` : ''}</h3>
+            <h3>${esc(displayBrand || '')} ${esc(item.model || '')} ${item.position ? `(${item.position})` : ''}</h3>
             <div class="meta">${TYPE_NAMES[item.type] || item.type}</div>
             <div class="specs">${specsHtml}</div>
             <div class="actions">
@@ -401,7 +418,6 @@
       }).join('')
     }
 
-    // --- ОБНОВЛЕННАЯ ПРОВЕРКА СОВМЕСТИМОСТИ ---
     function renderCompat() {
       const frames = items.filter(i => i.type === 'frame')
       const forks = items.filter(i => i.type === 'fork')
@@ -445,6 +461,9 @@
             ${rRotors.length ? `<select id="selRRotor"><option value="">— ротор зад —</option>${rRotors.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} (${esc(f.diameter)}мм)</option>`).join('')}</select>` : ''}
           </div>
           <div id="compatResult"></div>
+          <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+            <button class="btn-primary" onclick="window.saveBuild()">💾 Сохранить эту сборку</button>
+          </div>
         </div>`
 
       const getSel = id => {
@@ -466,11 +485,82 @@
       update()
     }
 
+    // --- СБОРКИ ---
+    function renderBuilds() {
+      if (!builds.length) {
+        main.innerHTML = '<div class="empty">Нет сохранённых сборок. Соберите байк на вкладке «Совместимость» и нажмите «Сохранить сборку».</div>'
+        return
+      }
+      main.innerHTML = builds.map(b => `
+        <div class="card">
+          <h3>📁 ${esc(b.name)}</h3>
+          <div class="meta">Сохранено: ${new Date(b.date).toLocaleDateString()}</div>
+          <div class="actions">
+            <button class="btn-primary" onclick="window.loadBuild('${b.id}')">Загрузить</button>
+            <button class="btn-danger" onclick="window.deleteBuild('${b.id}')">Удалить</button>
+          </div>
+        </div>
+      `).join('')
+    }
+
+    window.saveBuild = async () => {
+      const name = prompt('Введите название для этой сборки:', 'Моя сборка')
+      if (!name || name.trim() === '') return
+      
+      const buildData = {}
+      const ids = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor']
+      
+      ids.forEach(id => {
+        const el = document.getElementById(id)
+        if (el) buildData[id] = el.value
+      })
+
+      builds.push({
+        id: crypto.randomUUID(),
+        name: name.trim(),
+        date: Date.now(),
+        data: buildData
+      })
+      await saveBuilds()
+      alert('Сборка сохранена! Перейдите на вкладку «Сборки», чтобы загрузить её.')
+    }
+
+    window.loadBuild = (id) => {
+      const build = builds.find(b => b.id === id)
+      if (!build) return
+      
+      // Switch to compat
+      document.querySelectorAll('#mainTabs .tab').forEach(t => t.classList.remove('active'))
+      document.querySelector('#mainTabs .tab[data-type="compat"]').classList.add('active')
+      currentTab = 'compat'
+      render()
+
+      // Apply values
+      Object.entries(build.data).forEach(([id, val]) => {
+        const el = document.getElementById(id)
+        if (el) el.value = val
+      })
+
+      // Trigger change events to update the checklist
+      const evt = new Event('change')
+      Object.keys(build.data).forEach(id => {
+        const el = document.getElementById(id)
+        if (el) el.dispatchEvent(evt)
+      })
+    }
+
+    window.deleteBuild = async (id) => {
+      if (!confirm('Удалить эту сборку?')) return
+      builds = builds.filter(b => b.id !== id)
+      await saveBuilds()
+      render()
+    }
+
+    // --- ПРОВЕРКА ---
     function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
-      // --- ГРУПСЕТ ---
       if (frame && frame.bb && bb && bb.standard) {
         push(frame.bb === bb.standard ? 'ok' : 'fail', 'Каретка ↔ рама', `Рама: ${frame.bb} / Каретка: ${bb.standard}`)
       }
@@ -536,7 +626,6 @@
         }
       }
 
-      // --- ТОРМОЗА И РАМА/ВИЛКА ---
       if (frame && frame.brakeMount && rBrake && rBrake.mount) {
         push(frame.brakeMount === rBrake.mount ? 'ok' : 'fail', 'Задний тормоз ↔ рама', `Рама: ${frame.brakeMount} / Тормоз: ${rBrake.mount}`)
       }
@@ -550,28 +639,21 @@
         push(frame.headset === fork.steerer ? 'ok' : 'fail', 'Рулевая: стакан ↔ шток', `Рама: ${frame.headset} / Вилка: ${fork.steerer}`)
       }
 
-      // --- КОЛЁСА: ОСИ ---
       if (frame && frame.rearAxle && rHub && rHub.axle) {
         push(frame.rearAxle === rHub.axle ? 'ok' : 'fail', 'Задняя втулка ↔ рама (ось)', `Рама: ${frame.rearAxle} / Втулка: ${rHub.axle}`)
       }
       if (fork && fork.axle && fHub && fHub.axle) {
         push(fork.axle === fHub.axle ? 'ok' : 'fail', 'Передняя втулка ↔ вилка (ось)', `Вилка: ${fork.axle} / Втулка: ${fHub.axle}`)
       }
-
-      // --- КОЛЁСА: КАССЕТА И БАРАБАН ---
       if (cassette && cassette.freehub && rHub && rHub.freehub) {
         push(cassette.freehub === rHub.freehub ? 'ok' : 'fail', 'Кассета ↔ барабан задней втулки', `Кассета: ${cassette.freehub} / Втулка: ${rHub.freehub}`)
       }
-
-      // --- КОЛЁСА: РОТОРЫ И КРЕПЛЕНИЯ ---
       if (fHub && fHub.rotorMount && fRotor && fRotor.mount) {
         push(fHub.rotorMount === fRotor.mount ? 'ok' : 'fail', 'Передний ротор ↔ втулка', `Втулка: ${fHub.rotorMount} / Ротор: ${fRotor.mount}`)
       }
       if (rHub && rHub.rotorMount && rRotor && rRotor.mount) {
         push(rHub.rotorMount === rRotor.mount ? 'ok' : 'fail', 'Задний ротор ↔ втулка', `Втулка: ${rHub.rotorMount} / Ротор: ${rRotor.mount}`)
       }
-
-      // --- КОЛЁСА: МАКС. РОТОР ---
       if (fork && fork.maxRotor && fRotor && fRotor.diameter) {
         push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `${fRotor.diameter} мм / макс. ${fork.maxRotor} мм`)
       }
@@ -610,17 +692,42 @@
     function buildFormFields(type, item = null) {
       formFields.innerHTML = FIELDS[type].map(f => {
         const currentVal = item && item[f.key] ? item[f.key] : ''
+        const style = f.showIf && currentVal !== f.showIf.value ? 'display:none;' : ''
+        
         if (f.type === 'select') {
-          return `<label>${f.label}<select name="${f.key}">${f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`
+          let optsHtml = f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
+          // Если бренд сохранён как кастомный и его нет в списке (например, старое значение)
+          if (currentVal && !f.options.includes(currentVal)) {
+            optsHtml = `<option value="${esc(currentVal)}" selected>${esc(currentVal)}</option>` + optsHtml
+          }
+          return `<label>${f.label}<select name="${f.key}">${optsHtml}</select></label>`
         }
-        return `<label>${f.label}<input type="${f.type}" name="${f.key}" value="${esc(currentVal)}" ${f.type === 'number' ? 'step="any"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}></label>`
+        
+        const hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
+        return `<label ${hiddenAttr}>${f.label}<input type="${f.type}" name="${f.key}" value="${esc(currentVal)}" ${f.type === 'number' ? 'step="any"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}></label>`
       }).join('') + `<label id="customEcoLabel" style="display:none;">Название своего семейства (необязательно)<input type="text" name="customEcosystem" value="${item && item.customEcosystem ? esc(item.customEcosystem) : ''}"></label>`
 
+      // Управление видимостью условных полей
+      const conditionalFields = formFields.querySelectorAll('[data-show-if-key]')
+      conditionalFields.forEach(condLabel => {
+        const key = condLabel.dataset.showIfKey
+        const val = condLabel.dataset.showIfVal
+        const sourceSelect = formFields.querySelector(`select[name="${key}"]`)
+        if (sourceSelect) {
+          const toggle = () => {
+            condLabel.style.display = sourceSelect.value === val ? 'block' : 'none'
+          }
+          sourceSelect.addEventListener('change', toggle)
+          toggle()
+        }
+      })
+
+      // Управление customEcosystem (старая логика)
       const ecoSelect = formFields.querySelector('select[name="ecosystem"]')
-      const customLabel = formFields.querySelector('#customEcoLabel')
-      if (ecoSelect && customLabel) {
+      const customEcoLabel = formFields.querySelector('#customEcoLabel')
+      if (ecoSelect && customEcoLabel) {
         const toggle = () => {
-          customLabel.style.display = ecoSelect.value === 'Другое / Своё' ? 'block' : 'none'
+          customEcoLabel.style.display = ecoSelect.value === 'Другое / Своё' ? 'block' : 'none'
         }
         ecoSelect.addEventListener('change', toggle)
         toggle()
@@ -631,8 +738,8 @@
       let type
       if (currentTab === 'groupset' || currentTab === 'wheels') {
         type = currentSubTab
-      } else if (currentTab === 'compat') {
-        alert('Сначала выберите тип детали')
+      } else if (currentTab === 'compat' || currentTab === 'builds') {
+        alert('Сначала выберите тип детали (Рама, Вилка и т.д.)')
         return
       } else {
         type = currentTab
