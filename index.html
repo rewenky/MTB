@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>МТБ Библиотека</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --border:#334155; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:80px; }
+    header { padding:16px; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:10; }
+    h1 { margin:0; font-size:18px; }
+    .tabs { display:flex; gap:8px; padding:12px 16px; overflow-x:auto; }
+    .tab { padding:8px 16px; background:var(--card); border:1px solid var(--border); border-radius:999px; color:var(--muted); cursor:pointer; font-size:14px; white-space:nowrap; font-family:inherit; }
+    .tab.active { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600; }
+    main { padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; }
+    .card h3 { margin:0 0 4px; font-size:16px; }
+    .card .meta { color:var(--muted); font-size:13px; margin-bottom:8px; }
+    .specs { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; font-size:13px; }
+    .specs div span:first-child { color:var(--muted); }
+    .empty { color:var(--muted); text-align:center; padding:40px 0; }
+    .actions { display:flex; gap:8px; margin-top:12px; }
+    button { font-family:inherit; cursor:pointer; border:none; border-radius:8px; padding:8px 16px; font-size:14px; }
+    .btn-primary { background:var(--accent); color:var(--bg); font-weight:600; }
+    .btn-danger { background:transparent; color:var(--bad); border:1px solid var(--bad); }
+    .fab { position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:50%; background:var(--accent); color:var(--bg); font-size:28px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.4); }
+    dialog { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:20px; width:min(90vw,480px); max-height:90vh; overflow-y:auto; }
+    dialog::backdrop { background:rgba(0,0,0,0.6); }
+    dialog h2 { margin-top:0; font-size:18px; }
+    label { display:block; margin-bottom:12px; font-size:13px; color:var(--muted); }
+    input, select { width:100%; padding:10px; margin-top:4px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; font-size:15px; font-family:inherit; }
+    .form-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+    .compat { background:var(--card); border-radius:12px; padding:16px; margin-top:20px; }
+    .compat h2 { font-size:16px; margin-top:0; }
+    .compat-row { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; }
+    .compat-row:last-child { border-bottom:none; }
+    .status-icon { font-size:18px; }
+    .ok { color:var(--ok); }
+    .bad { color:var(--bad); }
+    .check-selects { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .check-selects select { flex:1; min-width:140px; }
+  </style>
+</head>
+<body>
+  <header><h1>🚵 МТБ Библиотека</h1></header>
+
+  <div class="tabs">
+    <button class="tab active" data-type="frame">Рамы</button>
+    <button class="tab" data-type="fork">Вилки</button>
+    <button class="tab" data-type="groupset">Групсеты</button>
+    <button class="tab" data-type="compat">Совместимость</button>
+  </div>
+
+  <main id="main"></main>
+  <button class="fab" id="fab">+</button>
+
+  <dialog id="addDialog">
+    <form id="addForm">
+      <h2 id="dialogTitle">Добавить</h2>
+      <input type="hidden" name="type" id="formType">
+      <div id="formFields"></div>
+      <div class="form-actions">
+        <button type="button" class="btn-danger" id="cancelBtn">Отмена</button>
+        <button type="submit" class="btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { get, set } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
+
+    const FIELDS = {
+      frame: [
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet (29/27.5)'] },
+        { key: 'headset', label: 'Стакан (рулевая)', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"', 'Другой'] },
+        { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'BB30', 'PF30', 'Другой'] },
+        { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] },
+        { key: 'brakeMount', label: 'Крепление тормоза', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] },
+        { key: 'travel', label: 'Ход (мм, для подвесов)', type: 'number' }
+      ],
+      fork: [
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet (29/27.5)'] },
+        { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"', 'Другой'] },
+        { key: 'travel', label: 'Ход (мм)', type: 'number' },
+        { key: 'axle', label: 'Передняя ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100'] },
+        { key: 'brakeMount', label: 'Крепление тормоза', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] },
+        { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }
+      ],
+      groupset: [
+        { key: 'brand', label: 'Бренд', type: 'text' },
+        { key: 'model', label: 'Модель', type: 'text' },
+        { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12', '13'] },
+        { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'BB30', 'PF30', 'Другой'] },
+        { key: 'brakeType', label: 'Тип тормозов', type: 'select', options: ['Диск гидравлика', 'Диск механика', 'Ободные', 'Нет'] },
+        { key: 'brakeMount', label: 'Крепление калипера', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] },
+        { key: 'rotorSize', label: 'Диаметр ротора (мм)', type: 'number' },
+        { key: 'cassetteRange', label: 'Диапазон кассеты', type: 'text' }
+      ]
+    }
+    const TYPE_NAMES = { frame: 'Рама', fork: 'Вилка', groupset: 'Групсет' }
+
+    let items = []
+    let currentTab = 'frame'
+    const main = document.getElementById('main')
+
+    async function load() {
+      items = (await get('mbtb_items')) || []
+      render()
+    }
+    async function save() {
+      await set('mbtb_items', items)
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+    }
+
+    function render() {
+      if (currentTab === 'compat') return renderCompat()
+      const list = items.filter(i => i.type === currentTab)
+      if (!list.length) {
+        main.innerHTML = '<div class="empty">Пока пусто. Нажмите «+», чтобы добавить.</div>'
+        return
+      }
+      main.innerHTML = list.map(item => `
+        <div class="card">
+          <h3>${esc(item.brand || '')} ${esc(item.model || '')}</h3>
+          <div class="meta">${TYPE_NAMES[item.type]}</div>
+          <div class="specs">
+            ${FIELDS[item.type].filter(f => item[f.key]).map(f => `
+              <div><span>${f.label}:</span> <span>${esc(String(item[f.key]))}</span></div>
+            `).join('')}
+          </div>
+          <div class="actions">
+            <button class="btn-danger" onclick="window.deleteItem('${item.id}')">Удалить</button>
+          </div>
+        </div>
+      `).join('')
+    }
+
+    function renderCompat() {
+      const frames = items.filter(i => i.type === 'frame')
+      const forks = items.filter(i => i.type === 'fork')
+      const groupsets = items.filter(i => i.type === 'groupset')
+      if (!frames.length || !forks.length || !groupsets.length) {
+        main.innerHTML = '<div class="empty">Добавьте хотя бы по одной детали каждого типа, чтобы проверять совместимость.</div>'
+        return
+      }
+      main.innerHTML = `
+        <div class="compat">
+          <h2>Проверка сборки</h2>
+          <div class="check-selects">
+            <select id="selFrame">${frames.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>
+            <select id="selFork">${forks.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>
+            <select id="selGroup">${groupsets.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)}</option>`).join('')}</select>
+          </div>
+          <div id="compatResult"></div>
+        </div>`
+      const update = () => {
+        const f = frames.find(x => x.id === document.getElementById('selFrame').value)
+        const k = forks.find(x => x.id === document.getElementById('selFork').value)
+        const g = groupsets.find(x => x.id === document.getElementById('selGroup').value)
+        renderChecks(f, k, g)
+      }
+      document.getElementById('selFrame').onchange = update
+      document.getElementById('selFork').onchange = update
+      document.getElementById('selGroup').onchange = update
+      update()
+    }
+
+    function renderChecks(frame, fork, group) {
+      const checks = []
+      if (frame.wheelSize && fork.wheelSize) {
+        checks.push({ label: 'Размер колёс (рама + вилка)', ok: frame.wheelSize === fork.wheelSize, detail: `${frame.wheelSize} / ${fork.wheelSize}` })
+      }
+      if (frame.headset && fork.steerer) {
+        const ok = frame.headset === fork.steerer
+        checks.push({ label: 'Рулевая: стакан ↔ шток вилки', ok, detail: ok ? frame.headset : `${frame.headset} ≠ ${fork.steerer}` })
+      }
+      if (frame.bb && group.bb) {
+        const ok = frame.bb === group.bb
+        checks.push({ label: 'Каретка: рама ↔ группсет', ok, detail: ok ? frame.bb : `${frame.bb} ≠ ${group.bb}` })
+      }
+      if (frame.brakeMount && group.brakeMount) {
+        const ok = frame.brakeMount === group.brakeMount
+        checks.push({ label: 'Тормоз: рама ↔ группсет', ok, detail: ok ? frame.brakeMount : `${frame.brakeMount} ≠ ${group.brakeMount}` })
+      }
+      if (fork.brakeMount && group.brakeMount) {
+        const ok = fork.brakeMount === group.brakeMount
+        checks.push({ label: 'Тормоз: вилка ↔ группсет', ok, detail: ok ? fork.brakeMount : `${fork.brakeMount} ≠ ${group.brakeMount}` })
+      }
+      if (fork.maxRotor && group.rotorSize) {
+        const ok = Number(group.rotorSize) <= Number(fork.maxRotor)
+        checks.push({ label: 'Ротор ≤ макс. ротор вилки', ok, detail: `${group.rotorSize} мм / макс. ${fork.maxRotor} мм` })
+      }
+      const result = document.getElementById('compatResult')
+      if (!checks.length) {
+        result.innerHTML = '<div class="empty">Недостаточно данных для проверки.</div>'
+        return
+      }
+      result.innerHTML = checks.map(c => `
+        <div class="compat-row">
+          <span class="status-icon ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✅' : '❌'}</span>
+          <div>
+            <div>${c.label}</div>
+            <div class="meta">${esc(c.detail)}</div>
+          </div>
+        </div>
+      `).join('')
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+        tab.classList.add('active')
+        currentTab = tab.dataset.type
+        render()
+      }
+    })
+
+    const dialog = document.getElementById('addDialog')
+    const form = document.getElementById('addForm')
+    const formFields = document.getElementById('formFields')
+    const formType = document.getElementById('formType')
+
+    document.getElementById('cancelBtn').onclick = () => dialog.close()
+
+    document.getElementById('fab').onclick = () => {
+      if (currentTab === 'compat') { alert('Сначала выберите тип детали (Рама / Вилка / Групсет)'); return }
+      formType.value = currentTab
+      document.getElementById('dialogTitle').textContent = 'Добавить: ' + TYPE_NAMES[currentTab]
+      formFields.innerHTML = FIELDS[currentTab].map(f => {
+        if (f.type === 'select') {
+          return `<label>${f.label}<select name="${f.key}">${f.options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></label>`
+        }
+        return `<label>${f.label}<input type="${f.type}" name="${f.key}" ${f.type === 'number' ? 'step="any"' : ''}></label>`
+      }).join('')
+      dialog.showModal()
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault()
+      const fd = new FormData(form)
+      const item = { id: crypto.randomUUID(), type: formType.value }
+      for (const [k, v] of fd.entries()) {
+        if (k === 'type') continue
+        if (v !== '') item[k] = v
+      }
+      items.push(item)
+      await save()
+      form.reset()
+      dialog.close()
+      render()
+    }
+
+    window.deleteItem = async (id) => {
+      if (!confirm('Удалить деталь?')) return
+      items = items.filter(i => i.id !== id)
+      await save()
+      render()
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {})
+    }
+
+    load()
+  </script>
+</body>
+</html>
