@@ -29,6 +29,7 @@
     .actions { display:flex; gap:8px; margin-top:12px; }
     button { font-family:inherit; cursor:pointer; border:none; border-radius:8px; padding:8px 16px; font-size:14px; }
     .btn-primary { background:var(--accent); color:var(--bg); font-weight:600; }
+    .btn-edit { background:transparent; color:var(--accent); border:1px solid var(--accent); }
     .btn-danger { background:transparent; color:var(--bad); border:1px solid var(--bad); }
     .fab { position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:50%; background:var(--accent); color:var(--bg); font-size:28px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.4); }
     dialog { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:20px; width:min(90vw,480px); max-height:90vh; overflow-y:auto; }
@@ -247,6 +248,8 @@
     let currentTab = 'frame'
     let currentSubTab = 'crankset'
     let currentPresetKey = null
+    let editingId = null; // <-- НОВОЕ: храним ID редактируемой детали
+
     const main = document.getElementById('main')
     const subTabsEl = document.getElementById('subTabs')
 
@@ -342,6 +345,7 @@
             <div class="meta">${TYPE_NAMES[item.type] || item.type}</div>
             <div class="specs">${specsHtml}</div>
             <div class="actions">
+              <button class="btn-edit" onclick="window.editItem('${item.id}')">Редактировать</button>
               <button class="btn-danger" onclick="window.deleteItem('${item.id}')">Удалить</button>
             </div>
           </div>
@@ -404,7 +408,6 @@
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
-      // Каретка ↔ рама / система
       if (frame && frame.bb && bb && bb.standard) {
         push(frame.bb === bb.standard ? 'ok' : 'fail', 'Каретка ↔ рама', `Рама: ${frame.bb} / Каретка: ${bb.standard}`)
       }
@@ -415,7 +418,6 @@
         push(bb.spindle === crank.spindle ? 'ok' : 'fail', 'Вал каретки ↔ система', `Каретка: ${bb.spindle} / Система: ${crank.spindle}`)
       }
 
-      // Скорости
       const speedParts = [
         { item: cassette, label: 'кассета' },
         { item: rder, label: 'переключатель' },
@@ -427,7 +429,6 @@
         const withoutSp = speedParts.filter(p => !p.item.speeds)
         const uniq = [...new Set(withSp.map(p => p.item.speeds))]
         if (withSp.length === 0) {
-          // всё неизвестно — пропускаем
         } else if (withoutSp.length === 0 && uniq.length === 1) {
           push('ok', 'Скорости компонентов', `Все: ${uniq[0]}-speed`)
         } else if (uniq.length > 1) {
@@ -437,7 +438,6 @@
         }
       }
 
-      // Экосистема
       const ecoParts = [
         { role: 'crankset', item: crank, label: 'система' },
         { role: 'cassette', item: cassette, label: 'кассета' },
@@ -451,11 +451,9 @@
         const uniq = [...new Set(withEco.map(p => p.eco))]
 
         if (withEco.length === 0) {
-          // всё неизвестно — пропускаем
         } else if (withoutEco.length === 0 && uniq.length === 1) {
           push('ok', 'Семейство групсета', `Все: ${uniq[0]}`)
         } else if (uniq.length > 1) {
-          // проверка исключения AXS
           const hasTrans = uniq.includes('SRAM Eagle Transmission (T-Type)')
           const hasEagle = uniq.includes('SRAM Eagle (механика / AXS)')
           let isAxs = false
@@ -475,12 +473,10 @@
         }
       }
 
-      // Кассета ↔ барабан
       if (cassette && cassette.freehub) {
         push('ok', 'Кассета: тип барабана', `Требуется: ${cassette.freehub} (проверьте втулку отдельно)`)
       }
 
-      // Тормоза
       if (frame && frame.brakeMount && rBrake && rBrake.mount) {
         push(frame.brakeMount === rBrake.mount ? 'ok' : 'fail', 'Задний тормоз ↔ рама', `Рама: ${frame.brakeMount} / Тормоз: ${rBrake.mount}`)
       }
@@ -491,7 +487,6 @@
         push(Number(fBrake.rotorSize) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Ротор перед ≤ макс. вилки', `${fBrake.rotorSize} мм / макс. ${fork.maxRotor} мм`)
       }
 
-      // Рама ↔ вилка
       if (frame && frame.wheelSize && fork && fork.wheelSize) {
         push(frame.wheelSize === fork.wheelSize ? 'ok' : 'fail', 'Размер колёс (рама + вилка)', `${frame.wheelSize} / ${fork.wheelSize}`)
       }
@@ -517,21 +512,24 @@
       `).join('')
     }
 
-    // Диалог добавления
     const dialog = document.getElementById('addDialog')
     const form = document.getElementById('addForm')
     const formFields = document.getElementById('formFields')
     const formType = document.getElementById('formType')
 
-    document.getElementById('cancelBtn').onclick = () => dialog.close()
+    document.getElementById('cancelBtn').onclick = () => {
+      dialog.close()
+      editingId = null
+    }
 
-    function buildFormFields(type) {
+    function buildFormFields(type, item = null) {
       formFields.innerHTML = FIELDS[type].map(f => {
+        const currentVal = item && item[f.key] ? item[f.key] : ''
         if (f.type === 'select') {
-          return `<label>${f.label}<select name="${f.key}">${f.options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></label>`
+          return `<label>${f.label}<select name="${f.key}">${f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`
         }
-        return `<label>${f.label}<input type="${f.type}" name="${f.key}" ${f.type === 'number' ? 'step="any"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}></label>`
-      }).join('') + `<label id="customEcoLabel" style="display:none;">Название своего семейства (необязательно)<input type="text" name="customEcosystem"></label>`
+        return `<label>${f.label}<input type="${f.type}" name="${f.key}" value="${esc(currentVal)}" ${f.type === 'number' ? 'step="any"' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}></label>`
+      }).join('') + `<label id="customEcoLabel" style="display:none;">Название своего семейства (необязательно)<input type="text" name="customEcosystem" value="${item && item.customEcosystem ? esc(item.customEcosystem) : ''}"></label>`
 
       const ecoSelect = formFields.querySelector('select[name="ecosystem"]')
       const customLabel = formFields.querySelector('#customEcoLabel')
@@ -558,28 +556,56 @@
         alert('Для этого типа ещё нет формы.')
         return
       }
+      editingId = null
+      form.reset()
       formType.value = type
       document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
       buildFormFields(type)
       dialog.showModal()
     }
 
+    window.editItem = (id) => {
+      const item = items.find(i => i.id === id)
+      if (!item) return
+      editingId = id
+      formType.value = item.type
+      document.getElementById('dialogTitle').textContent = 'Редактировать: ' + (TYPE_NAMES[item.type] || item.type)
+      buildFormFields(item.type, item)
+      dialog.showModal()
+    }
+
     form.onsubmit = async (e) => {
       e.preventDefault()
       const fd = new FormData(form)
-      const item = { id: crypto.randomUUID(), type: formType.value }
-      for (const [k, v] of fd.entries()) {
-        if (k === 'type') continue
-        if (typeof v === 'string' && v.trim() !== '') item[k] = v.trim()
+      
+      if (editingId) {
+        // Обновление существующей детали
+        const idx = items.findIndex(i => i.id === editingId)
+        if (idx !== -1) {
+          const updatedItem = { id: editingId, type: formType.value }
+          for (const [k, v] of fd.entries()) {
+            if (k === 'type') continue
+            if (typeof v === 'string' && v.trim() !== '') updatedItem[k] = v.trim()
+          }
+          items[idx] = updatedItem
+        }
+      } else {
+        // Создание новой детали
+        const item = { id: crypto.randomUUID(), type: formType.value }
+        for (const [k, v] of fd.entries()) {
+          if (k === 'type') continue
+          if (typeof v === 'string' && v.trim() !== '') item[k] = v.trim()
+        }
+        items.push(item)
       }
-      items.push(item)
+
       await save()
       form.reset()
       dialog.close()
+      editingId = null
       render()
     }
 
-    // Пресеты
     const presetDialog = document.getElementById('presetDialog')
     const presetForm = document.getElementById('presetForm')
 
@@ -622,7 +648,6 @@
       render()
     }
 
-    // Главные вкладки
     document.querySelectorAll('#mainTabs .tab').forEach(tab => {
       tab.onclick = () => {
         document.querySelectorAll('#mainTabs .tab').forEach(t => t.classList.remove('active'))
