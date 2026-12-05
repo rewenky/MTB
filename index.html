@@ -224,7 +224,7 @@
       renderListInto(document.getElementById('listContainer'), currentSubTab)
     }
 
-    function renderListInto(container, type) {
+        function renderListInto(container, type) {
       let list = items.filter(i => i.type === type && i.inWorkspace)
       if (['hub', 'rim', 'tire', 'rotor'].includes(type)) list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
       if (!list.length) { container.innerHTML = '<div class="empty">Пусто. Нажмите «+», чтобы добавить.</div>'; return }
@@ -243,7 +243,11 @@
           }
         }
         const badge = item.isSaved ? `<span style="color:var(--ok); font-size:12px;">(В библиотеке)</span>` : `<span style="color:var(--warn); font-size:12px;">(Черновик)</span>`
-        return `<div class="card"><h3>${esc(displayBrand)} ${esc(item.model)} ${item.position ? `(${item.position})` : ''} ${badge}</h3><div class="meta">${TYPE_NAMES[item.type]}</div><div class="specs">${specsHtml}</div><div class="actions"><button class="btn-edit" onclick="window.editItem('${item.id}')">Редактировать</button><button class="btn-danger" onclick="window.deleteItem('${item.id}')">Убрать со стола</button></div></div>`
+        
+        // ВОТ ЭТА СТРОКА ДОБАВЛЯЕТ КНОПКУ, ЕСЛИ ДЕТАЛЬ ЕЩЕ НЕ СОХРАНЕНА
+        const saveBtn = item.isSaved ? '' : `<button class="btn-save" onclick="window.saveToLibrary('${item.id}')">💾 В библиотеку</button>`
+        
+        return `<div class="card"><h3>${esc(displayBrand)} ${esc(item.model)} ${item.position ? `(${item.position})` : ''} ${badge}</h3><div class="meta">${TYPE_NAMES[item.type]}</div><div class="specs">${specsHtml}</div><div class="actions">${saveBtn}<button class="btn-edit" onclick="window.editItem('${item.id}')">Редактировать</button><button class="btn-danger" onclick="window.deleteItem('${item.id}')">Убрать со стола</button></div></div>`
       }).join('')
     }
 
@@ -527,6 +531,15 @@
       await save(); form.reset(); dialog.close(); editingId = null; render()
     }
 
+       window.saveToLibrary = async (id) => {
+      const item = items.find(i => i.id === id)
+      if (item) {
+        item.isSaved = true
+        await save()
+        render()
+        alert('Деталь сохранена в библиотеку!')
+      }
+    }
     window.deleteItem = async (id) => {
       const item = items.find(i => i.id === id)
       if (item) {
