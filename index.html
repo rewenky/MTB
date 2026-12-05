@@ -252,8 +252,8 @@
     }
 
     function renderCompat() {
-      const getItems = type => items.filter(i => i.type === type && i.isSaved)
-      const getWheels = (type, pos) => items.filter(i => i.type === type && i.position === pos && i.isSaved)
+            const getItems = type => items.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
+      const getWheels = (type, pos) => items.filter(i => i.type === type && i.position === pos && (i.isSaved || i.inWorkspace))
       const frames = getItems('frame'), forks = getItems('fork'), cranks = getItems('crankset'), bbs = getItems('bottomBracket'), cassettes = getItems('cassette'), rders = getItems('rearDerailleur'), shifters = getItems('shifter'), chains = getItems('chain'), fBrakes = getItems('frontBrake'), rBrakes = getItems('rearBrake'), fHubs = getWheels('hub', 'Переднее'), rHubs = getWheels('hub', 'Заднее'), fRotors = getWheels('rotor', 'Переднее'), rRotors = getWheels('rotor', 'Заднее'), handlebars = getItems('handlebar'), stems = getItems('stem'), grips = getItems('grips'), headsets = getItems('headset'), rearShocks = getItems('rearShock')
 
       if (!frames.length) { main.innerHTML = '<div class="empty">Добавьте хотя бы одну раму, чтобы начать проверку.</div>'; return }
