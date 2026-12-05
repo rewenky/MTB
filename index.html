@@ -163,6 +163,7 @@
 
     let items = [], builds = [], groupsets = []
     let currentTab = 'compat', currentSubTab = 'crankset', currentPresetKey = null, editingId = null
+    let currentLibrarySubTab = 'crankset'
     let libraryCategory = null // Для просмотра библиотеки
 
     const main = document.getElementById('main')
@@ -180,8 +181,20 @@
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
     function getEffectiveEcosystem(item) { return (!item || !item.ecosystem || item.ecosystem === 'Не указано') ? null : item.ecosystem === 'Другое / Своё' ? (item.customEcosystem || 'Своё') : item.ecosystem }
 
-    function render() {
-      if (libraryCategory) { renderLibraryList(); return }
+       function render() {
+      if (libraryCategory) { 
+        if (libraryCategory === 'groupset') {
+          subTabsEl.style.display = 'flex'
+          subTabsEl.innerHTML = GROUPSET_PARTS.map(p => `<button class="sub-tab ${currentLibrarySubTab === p ? 'active' : ''}" data-sub="${p}">${TYPE_NAMES[p]}</button>`).join('')
+          subTabsEl.querySelectorAll('.sub-tab').forEach(btn => {
+            btn.onclick = () => { currentLibrarySubTab = btn.dataset.sub; render() }
+          })
+        } else {
+          subTabsEl.style.display = 'none'
+        }
+        renderLibraryList(); 
+        return 
+      }
       
       if (currentTab === 'groupset') {
         subTabsEl.style.display = 'flex'; renderSubTabs(GROUPSET_PARTS); renderGroupsetTab()
@@ -400,8 +413,7 @@
       else if (section === 'groupsets') { libraryCategory = 'groupsets'; render() }
     }
 
-    function renderLibraryList() {
-      subTabsEl.style.display = 'none'
+       function renderLibraryList() {
       if (libraryCategory === 'root') {
         const categories = { frame: 'Рамы', fork: 'Вилки', groupset: 'Групсет', hub: 'Втулки', rim: 'Обода', tire: 'Покрышки', rotor: 'Роторы', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Задний аморт' }
         main.innerHTML = `<button class="btn-back" onclick="window.backToMain()" style="margin-bottom:12px;">← Назад на главную</button><div class="category-list">${Object.entries(categories).map(([key, label]) => {
@@ -413,9 +425,13 @@
           <div class="empty">Сохраненных групсетов: ${groupsets.length}</div>
           ${groupsets.map(g => `<div class="card"><h3>${esc(g.name)}</h3><div class="meta">Деталей в наборе: ${g.partIds.length}</div><div class="actions"><button class="btn-primary" onclick="window.loadGroupsetToWorkspace('${g.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteGroupset('${g.id}')">Удалить</button></div></div>`).join('')}
         `
+      } else if (libraryCategory === 'groupset') {
+        const savedItems = items.filter(i => i.type === currentLibrarySubTab && i.isSaved)
+        main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
+          ${savedItems.length ? savedItems.map(item => `<div class="card"><h3>${esc(item.brand)} ${esc(item.model)}</h3><div class="meta">${TYPE_NAMES[item.type]}</div><div class="actions"><button class="btn-primary" onclick="window.addToWorkspaceFromLibrary('${item.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteFromLibrary('${item.id}')">Удалить навсегда</button></div></div>`).join('') : '<div class="empty">В этой категории пока пусто.</div>'}
+        `
       } else {
-        const types = libraryCategory === 'groupset' ? GROUPSET_PARTS : [libraryCategory]
-        const savedItems = items.filter(i => types.includes(i.type) && i.isSaved)
+        const savedItems = items.filter(i => i.type === libraryCategory && i.isSaved)
         main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
           ${savedItems.length ? savedItems.map(item => `<div class="card"><h3>${esc(item.brand)} ${esc(item.model)} ${item.position ? `(${item.position})` : ''}</h3><div class="meta">${TYPE_NAMES[item.type]}</div><div class="actions"><button class="btn-primary" onclick="window.addToWorkspaceFromLibrary('${item.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteFromLibrary('${item.id}')">Удалить навсегда</button></div></div>`).join('') : '<div class="empty">В этой категории пока пусто.</div>'}
         `
@@ -526,10 +542,16 @@
         form.querySelectorAll('input[type="checkbox"]').forEach(cb => { obj[cb.name] = cb.checked ? 'true' : 'false' })
         return obj
       }
-      if (editingId) { const idx = items.findIndex(i => i.id === editingId); if (idx !== -1) items[idx] = { id: editingId, ...processData() } } 
-      else { items.push({ id: crypto.randomUUID(), ...processData() }) }
-      await save(); form.reset(); dialog.close(); editingId = null; render()
-    }
+            if (editingId) { 
+        const idx = items.findIndex(i => i.id === editingId)
+        if (idx !== -1) {
+          const oldItem = items[idx]
+          const newItem = processData()
+          items[idx] = { ...newItem, isSaved: oldItem.isSaved } // Сохраняем статус библиотеки!
+        } 
+      } else { 
+        items.push({ id: crypto.randomUUID(), ...processData() }) 
+      }
 
        window.saveToLibrary = async (id) => {
       const item = items.find(i => i.id === id)
