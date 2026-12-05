@@ -386,6 +386,7 @@
     }
 
     // --- МЕНЮ И БИБЛИОТЕКА ---
+        document.getElementById('openMenuBtn').onclick = () => document.getElementById('menuDialog').showModal()
     window.openMenuSection = (section) => {
       document.getElementById('menuDialog').close()
       if (section === 'torque') document.getElementById('torqueDialog').showModal()
