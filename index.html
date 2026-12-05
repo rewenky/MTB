@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --border:#334155; }
+    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --unknown:#94a3b8; --border:#334155; }
     * { box-sizing: border-box; }
     body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:80px; }
     header { padding:16px; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; }
@@ -33,6 +33,7 @@
     .btn-edit { background:transparent; color:var(--accent); border:1px solid var(--accent); }
     .btn-danger { background:transparent; color:var(--bad); border:1px solid var(--bad); }
     .btn-save { background:transparent; color:var(--ok); border:1px solid var(--ok); }
+    .btn-back { background:transparent; color:var(--muted); border:1px solid var(--border); padding:6px 12px; font-size:13px; }
     .fab { position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:50%; background:var(--accent); color:var(--bg); font-size:28px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.4); }
     dialog { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:20px; width:min(90vw,500px); max-height:90vh; overflow-y:auto; }
     dialog::backdrop { background:rgba(0,0,0,0.6); }
@@ -98,7 +99,8 @@
   <button class="fab" id="fab">+</button>
 
   <dialog id="addDialog"><form id="addForm"><h2 id="dialogTitle">Добавить</h2><input type="hidden" name="type" id="formType"><div id="formFields"></div><div class="form-actions"><button type="button" class="btn-danger" id="cancelBtn">Отмена</button><button type="submit" class="btn-primary">Сохранить</button></div></form></dialog>
-  <dialog id="presetDialog"><form id="presetForm"><h2 id="presetTitle">Добавить пресет</h2><div id="presetCheckboxes"></div><div class="form-actions"><button type="button" class="btn-danger" id="presetCancelBtn">Отмена</button><button type="submit" class="btn-primary">Добавить</button></div></form></dialog>
+  
+  <dialog id="presetDialog"><form id="presetForm"><h2 id="presetTitle">Добавить пресет</h2><div id="presetCheckboxes"></div><div class="form-actions"><button type="button" class="btn-danger" onclick="document.getElementById('presetDialog').close()">Отмена</button><button type="submit" class="btn-primary">Добавить</button></div></form></dialog>
   
   <dialog id="menuDialog">
     <h2>Меню</h2>
@@ -125,7 +127,7 @@
   
   <dialog id="exportDialog">
     <h2>💾 Экспорт / Импорт</h2>
-    <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">Сохраните копию всех ваших данных (детали и сборки) в файл, или загрузите ранее сохраненный файл.</p>
+    <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">Сохраните копию всех ваших данных (детали и сборки) в файл.</p>
     <div class="actions" style="flex-direction:column;"><button class="btn-primary" onclick="window.exportData()">Скачать базу (JSON)</button><label class="btn-edit" style="text-align:center; cursor:pointer; display:block;">Загрузить базу<input type="file" id="importFile" style="display:none;" accept=".json"></label></div>
     <div class="form-actions" style="margin-top:20px;"><button type="button" class="btn-danger" onclick="document.getElementById('exportDialog').close()">Закрыть</button></div>
   </dialog>
@@ -161,13 +163,16 @@
     const WHEEL_PARTS = ['hub', 'rim', 'tire', 'rotor']
     const COCKPIT_PARTS = ['handlebar', 'stem', 'grips', 'headset']
 
+    const GROUP_PRESETS = {
+      'shimano-cues-10': { label: 'Shimano CUES 10-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG', range: '11-39T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' } ] },
+      'shimano-hg-12': { label: 'Shimano HG 12-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'Deore FC-M6100-1', ecosystem: 'Shimano HG', speeds: '12', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'Deore CS-M6100', ecosystem: 'Shimano HG', speeds: '12', freehub: 'Micro Spline', range: '10-51T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'Deore RD-M6100-SGS', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'shifter', brand: 'Shimano', model: 'Deore SL-M6100', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'chain', brand: 'Shimano', model: 'CN-M6100', ecosystem: 'Shimano HG', speeds: '12' } ] },
+      'sram-eagle-12': { label: 'SRAM Eagle 12-speed', parts: [ { type: 'crankset', brand: 'SRAM', model: 'GX Eagle DUB', ecosystem: 'SRAM Eagle', speeds: '12', bbStandard: 'BSA 68/73', spindle: 'DUB' }, { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' }, { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Eagle', ecosystem: 'SRAM Eagle', speeds: '12', freehub: 'XD', range: '10-52T' }, { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' }, { type: 'shifter', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' }, { type: 'chain', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' } ] }
+    }
+
     let items = [], builds = [], groupsets = []
     let currentTab = 'compat', currentSubTab = 'crankset', currentPresetKey = null, editingId = null
-    let currentLibrarySubTab = 'crankset'
-    let libraryCategory = null // Для просмотра библиотеки
-
-    const main = document.getElementById('main')
-    const subTabsEl = document.getElementById('subTabs')
+    let libraryCategory = null, currentLibrarySubTab = 'crankset'
+    const main = document.getElementById('main'), subTabsEl = document.getElementById('subTabs')
         async function load() {
       items = (await get('mbtb_items')) || []
       builds = (await get('mbtb_builds')) || []
@@ -181,7 +186,7 @@
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
     function getEffectiveEcosystem(item) { return (!item || !item.ecosystem || item.ecosystem === 'Не указано') ? null : item.ecosystem === 'Другое / Своё' ? (item.customEcosystem || 'Своё') : item.ecosystem }
 
-       function render() {
+    function render() {
       if (libraryCategory) { 
         if (libraryCategory === 'groupset') {
           subTabsEl.style.display = 'flex'
@@ -237,7 +242,7 @@
       renderListInto(document.getElementById('listContainer'), currentSubTab)
     }
 
-        function renderListInto(container, type) {
+    function renderListInto(container, type) {
       let list = items.filter(i => i.type === type && i.inWorkspace)
       if (['hub', 'rim', 'tire', 'rotor'].includes(type)) list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
       if (!list.length) { container.innerHTML = '<div class="empty">Пусто. Нажмите «+», чтобы добавить.</div>'; return }
@@ -247,29 +252,25 @@
         let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
         for (const f of fields) {
           if (f.key === 'ecosystem') {
-            if (item.ecosystem && item.ecosystem !== 'Не указано') {
-              specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem)}</span></div>`
-            }
+            if (item.ecosystem && item.ecosystem !== 'Не указано') specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem)}</span></div>`
           } else if (f.key === 'customBrand' || f.key === 'customEcosystem' || f.key === 'isSuspension') {
           } else if (item[f.key]) {
             specsHtml += `<div><span>${f.label}:</span> <span>${esc(item[f.key])}</span></div>`
           }
         }
         const badge = item.isSaved ? `<span style="color:var(--ok); font-size:12px;">(В библиотеке)</span>` : `<span style="color:var(--warn); font-size:12px;">(Черновик)</span>`
-        
-        // ВОТ ЭТА СТРОКА ДОБАВЛЯЕТ КНОПКУ, ЕСЛИ ДЕТАЛЬ ЕЩЕ НЕ СОХРАНЕНА
         const saveBtn = item.isSaved ? '' : `<button class="btn-save" onclick="window.saveToLibrary('${item.id}')">💾 В библиотеку</button>`
-        
         return `<div class="card"><h3>${esc(displayBrand)} ${esc(item.model)} ${item.position ? `(${item.position})` : ''} ${badge}</h3><div class="meta">${TYPE_NAMES[item.type]}</div><div class="specs">${specsHtml}</div><div class="actions">${saveBtn}<button class="btn-edit" onclick="window.editItem('${item.id}')">Редактировать</button><button class="btn-danger" onclick="window.deleteItem('${item.id}')">Убрать со стола</button></div></div>`
       }).join('')
     }
 
     function renderCompat() {
-            const getItems = type => items.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
+      const getItems = type => items.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
       const getWheels = (type, pos) => items.filter(i => i.type === type && i.position === pos && (i.isSaved || i.inWorkspace))
+      
       const frames = getItems('frame'), forks = getItems('fork'), cranks = getItems('crankset'), bbs = getItems('bottomBracket'), cassettes = getItems('cassette'), rders = getItems('rearDerailleur'), shifters = getItems('shifter'), chains = getItems('chain'), fBrakes = getItems('frontBrake'), rBrakes = getItems('rearBrake'), fHubs = getWheels('hub', 'Переднее'), rHubs = getWheels('hub', 'Заднее'), fRotors = getWheels('rotor', 'Переднее'), rRotors = getWheels('rotor', 'Заднее'), handlebars = getItems('handlebar'), stems = getItems('stem'), grips = getItems('grips'), headsets = getItems('headset'), rearShocks = getItems('rearShock')
 
-      if (!frames.length) { main.innerHTML = '<div class="empty">Добавьте хотя бы одну раму, чтобы начать проверку.</div>'; return }
+      if (!frames.length) { main.innerHTML = '<div class="empty">Добавьте хотя бы одну раму (на стол или в библиотеку), чтобы начать проверку.</div>'; return }
       
       const opt = (arr, name, extra = '') => arr.length ? `<select id="sel${name}"><option value="">— ${name.toLowerCase()} —</option>${arr.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} ${extra ? '('+f[extra]+')' : ''}</option>`).join('')}</select>` : ''
       
@@ -304,12 +305,10 @@
       document.querySelectorAll('.w-input').forEach(input => { input.oninput = () => { let total = 0; document.querySelectorAll('.w-input').forEach(i => total += Number(i.value) || 0); document.getElementById('totalWeight').textContent = `Итого: ${total} г`; } })
       update()
     }
-
-       function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock) {
+        function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
-      // Групсет
       if (frame && frame.bb && bb && bb.standard) push(frame.bb === bb.standard ? 'ok' : 'fail', 'Каретка ↔ рама', `Рама: ${frame.bb} / Каретка: ${bb.standard}`)
       if (frame && frame.bb && crank && crank.bbStandard) push(frame.bb === crank.bbStandard ? 'ok' : 'fail', 'Система ↔ рама (каретка)', `Рама: ${frame.bb} / Система: ${crank.bbStandard}`)
       if (bb && crank && bb.spindle && crank.spindle) push(bb.spindle === crank.spindle ? 'ok' : 'fail', 'Вал каретки ↔ система', `Каретка: ${bb.spindle} / Система: ${crank.spindle}`)
@@ -333,27 +332,16 @@
         const uniq = [...new Set(withEco.map(p => p.eco))]
         if (withEco.length > 0) {
           if (withoutEco.length === 0 && uniq.length === 1) push('ok', 'Семейство групсета', `Все: ${uniq[0]}`)
-          else if (uniq.length > 1) {
-            const hasTrans = uniq.includes('SRAM Transmission')
-            const hasEagle = uniq.includes('SRAM Eagle')
-            let isAxs = false
-            if (hasTrans && hasEagle && uniq.length === 2) {
-              const transItems = withEco.filter(p => p.eco === 'SRAM Transmission')
-              if (transItems.every(p => p.role === 'shifter' || p.role === 'rearDerailleur')) isAxs = true
-            }
-            if (isAxs) push('warn', 'Семейство групсета', 'Манетка/переключатель из разных поколений, но AXS совместим')
-            else push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')}`)
-          } else if (withoutEco.length > 0) push('unknown', 'Семейство групсета', `Не указано у: ${withoutEco.map(p => p.label).join(', ')}`)
+          else if (uniq.length > 1) push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')}`)
+          else if (withoutEco.length > 0) push('unknown', 'Семейство групсета', `Не указано у: ${withoutEco.map(p => p.label).join(', ')}`)
         }
       }
 
-      // Тормоза и Рама/Вилка
       if (frame && frame.brakeMount && rBrake && rBrake.mount) push(frame.brakeMount === rBrake.mount ? 'ok' : 'fail', 'Задний тормоз ↔ рама', `Рама: ${frame.brakeMount} / Тормоз: ${rBrake.mount}`)
       if (fork && fork.brakeMount && fBrake && fBrake.mount) push(fork.brakeMount === fBrake.mount ? 'ok' : 'fail', 'Передний тормоз ↔ вилка', `Вилка: ${fork.brakeMount} / Тормоз: ${fBrake.mount}`)
       if (frame && frame.wheelSize && fork && fork.wheelSize) push(frame.wheelSize === fork.wheelSize ? 'ok' : 'fail', 'Размер колёс (рама + вилка)', `${frame.wheelSize} / ${fork.wheelSize}`)
       if (frame && frame.headset && fork && fork.steerer) push(frame.headset === fork.steerer ? 'ok' : 'fail', 'Рулевая: стакан ↔ шток', `Рама: ${frame.headset} / Вилка: ${fork.steerer}`)
 
-      // Колёса
       if (frame && frame.rearAxle && rHub && rHub.axle) push(frame.rearAxle === rHub.axle ? 'ok' : 'fail', 'Задняя втулка ↔ рама', `Рама: ${frame.rearAxle} / Втулка: ${rHub.axle}`)
       if (fork && fork.axle && fHub && fHub.axle) push(fork.axle === fHub.axle ? 'ok' : 'fail', 'Передняя втулка ↔ вилка', `Вилка: ${fork.axle} / Втулка: ${fHub.axle}`)
       if (cassette && cassette.freehub && rHub && rHub.freehub) push(cassette.freehub === rHub.freehub ? 'ok' : 'fail', 'Кассета ↔ барабан втулки', `Кассета: ${cassette.freehub} / Втулка: ${rHub.freehub}`)
@@ -362,7 +350,6 @@
       if (fork && fork.maxRotor && fRotor && fRotor.diameter) push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `${fRotor.diameter} мм / макс. ${fork.maxRotor} мм`)
       if (frame && frame.maxRotor && rRotor && rRotor.diameter) push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `${rRotor.diameter} мм / макс. ${frame.maxRotor} мм`)
 
-      // Рулевое
       if (handlebar && handlebar.clamp && stem && stem.barClamp) push(handlebar.clamp === stem.barClamp ? 'ok' : 'fail', 'Руль ↔ Вынос', `Руль: ${handlebar.clamp} / Вынос: ${stem.barClamp}`)
       if (stem && stem.steererClamp && fork && fork.steerer) {
         const stemSteer = stem.steererClamp === '1.5-1-1/8"' ? 'Конусный 1.5-1-1/8"' : 'Прямой 1-1/8"'
@@ -374,14 +361,12 @@
       }
       if (headset && frame && frame.headset) push('ok', 'Рулевая ↔ Рама', `Рама: ${frame.headset} / Рулевая: ${headset.steerer}`)
 
-      // Аморт
       if (frame && frame.isSuspension === 'true' && rearShock) {
         if (frame.shockLength && rearShock.length) push(String(frame.shockLength) === String(rearShock.length) ? 'ok' : 'fail', 'Длина аморта ↔ рама', `Рама: ${frame.shockLength} мм / Аморт: ${rearShock.length} мм`)
         if (frame.shockStroke && rearShock.stroke) push(String(frame.shockStroke) === String(rearShock.stroke) ? 'ok' : 'fail', 'Ход штока ↔ рама', `Рама: ${frame.shockStroke} мм / Аморт: ${rearShock.stroke} мм`)
         if (frame.shockMount && rearShock.mount) push(frame.shockMount === rearShock.mount ? 'ok' : 'fail', 'Крепление аморта ↔ рама', `Рама: ${frame.shockMount} / Аморт: ${rearShock.mount}`)
       }
 
-      // Умная сводка
       const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
       const fails = checks.filter(c => c.status === 'fail'), warns = checks.filter(c => c.status === 'warn')
       
@@ -403,7 +388,8 @@
     }
 
     // --- МЕНЮ И БИБЛИОТЕКА ---
-        document.getElementById('openMenuBtn').onclick = () => document.getElementById('menuDialog').showModal()
+    document.getElementById('openMenuBtn').onclick = () => document.getElementById('menuDialog').showModal()
+
     window.openMenuSection = (section) => {
       document.getElementById('menuDialog').close()
       if (section === 'torque') document.getElementById('torqueDialog').showModal()
@@ -413,7 +399,7 @@
       else if (section === 'groupsets') { libraryCategory = 'groupsets'; render() }
     }
 
-       function renderLibraryList() {
+    function renderLibraryList() {
       if (libraryCategory === 'root') {
         const categories = { frame: 'Рамы', fork: 'Вилки', groupset: 'Групсет', hub: 'Втулки', rim: 'Обода', tire: 'Покрышки', rotor: 'Роторы', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Задний аморт' }
         main.innerHTML = `<button class="btn-back" onclick="window.backToMain()" style="margin-bottom:12px;">← Назад на главную</button><div class="category-list">${Object.entries(categories).map(([key, label]) => {
@@ -444,22 +430,17 @@
 
     window.addToWorkspaceFromLibrary = async (id) => { const item = items.find(i => i.id === id); if (item) { item.inWorkspace = true; await save(); alert('Деталь добавлена на стол!'); } }
     window.deleteFromLibrary = async (id) => { if(!confirm('Удалить деталь навсегда?')) return; items = items.filter(i => i.id !== id); await save(); render(); }
+    window.saveToLibrary = async (id) => { const item = items.find(i => i.id === id); if (item) { item.isSaved = true; await save(); render(); } }
 
-    // --- СОХРАНЕНИЕ СВОЕГО ГРУПСЕТА ---
     window.saveCurrentGroupset = async () => {
       const currentParts = items.filter(i => i.inWorkspace && GROUPSET_PARTS.includes(i.type))
       if (!currentParts.length) return alert('На рабочем столе нет деталей групсета!')
-      
       const name = prompt('Название для вашего набора (например: "Мой CUES 11s"):')
       if (!name) return
-
       currentParts.forEach(p => p.isSaved = true)
       groupsets.push({ id: crypto.randomUUID(), name, partIds: currentParts.map(p => p.id) })
-      
-      await save(); await saveGroupsets(); render()
-      alert('Групсет сохранен! Теперь он доступен в библиотеке и в совместимости.')
+      await save(); await saveGroupsets(); render(); alert('Групсет сохранен!')
     }
-
     window.loadGroupsetToWorkspace = async (id) => {
       const gs = groupsets.find(g => g.id === id); if (!gs) return
       gs.partIds.forEach(pid => { const item = items.find(i => i.id === pid); if (item) item.inWorkspace = true })
@@ -467,7 +448,6 @@
     }
     window.deleteGroupset = async (id) => { if(!confirm('Удалить набор?')) return; groupsets = groupsets.filter(g => g.id !== id); await saveGroupsets(); render(); }
 
-    // --- СБОРКИ ---
     function renderBuilds() {
       main.innerHTML = `<button class="btn-back" onclick="window.backToMain()" style="margin-bottom:12px;">← Назад</button>
         ${builds.length ? builds.map(b => `<div class="card"><h3>📁 ${esc(b.name)}</h3><div class="meta">${new Date(b.date).toLocaleDateString()} ${b.notes ? `| ${esc(b.notes)}` : ''}</div><div class="actions"><button class="btn-primary" onclick="window.loadBuild('${b.id}')">Загрузить</button><button class="btn-danger" onclick="window.deleteBuild('${b.id}')">Удалить</button></div></div>`).join('') : '<div class="empty">Нет сохраненных сборок.</div>'}`
@@ -480,10 +460,9 @@
       builds.push({ id: crypto.randomUUID(), name, notes, date: Date.now(), data: buildData })
       await saveBuilds(); document.getElementById('buildSaveDialog').close(); alert('Сборка сохранена в меню!')
     }
-    window.loadBuild = (id) => { alert('Функция загрузки сборки работает в тестовом режиме (детали подтягиваются по ID).') }
+    window.loadBuild = (id) => { alert('Функция загрузки сборки в разработке.') }
     window.deleteBuild = async (id) => { builds = builds.filter(b => b.id !== id); await saveBuilds(); renderBuilds() }
 
-    // --- ЭКСПОРТ / ИМПОРТ ---
     window.exportData = () => {
       const data = { items, builds, groupsets }
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -495,7 +474,6 @@
       reader.readAsText(e.target.files[0])
     }
 
-    // --- БАЗОВЫЕ ФУНКЦИИ (ФОРМЫ, УДАЛЕНИЕ) ---
     const dialog = document.getElementById('addDialog'), form = document.getElementById('addForm'), formFields = document.getElementById('formFields'), formType = document.getElementById('formType')
     document.getElementById('cancelBtn').onclick = () => { dialog.close(); editingId = null }
 
@@ -512,7 +490,7 @@
           return `<label class="checkbox-row" ${hiddenAttr}><input type="checkbox" name="${f.key}" ${checked}> ${f.label}</label>`
         }
         return `<label ${hiddenAttr}>${f.label}<input type="${f.type}" name="${f.key}" value="${esc(String(currentVal))}" ${f.type === 'number' ? 'step="any"' : ''}></label>`
-      }).join('') + `<label id="customEcoLabel" style="display:none;">Своё семейство<input type="text" name="customEcosystem" value="${item && item.customEcosystem ? esc(item.customEcosystem) : ''}"></label>`
+      }).join('')
 
       const toggleConditionals = () => {
         formFields.querySelectorAll('[data-show-if-key]').forEach(condLabel => {
@@ -537,54 +515,34 @@
     form.onsubmit = async (e) => {
       e.preventDefault(); const fd = new FormData(form)
       const processData = () => {
-        const obj = { type: formType.value, isSaved: false, inWorkspace: true }
+        const obj = { type: formType.value }
         for (const [k, v] of fd.entries()) { if (k !== 'type' && v.trim() !== '') obj[k] = v.trim() }
         form.querySelectorAll('input[type="checkbox"]').forEach(cb => { obj[cb.name] = cb.checked ? 'true' : 'false' })
         return obj
       }
-            if (editingId) { 
+      if (editingId) { 
         const idx = items.findIndex(i => i.id === editingId)
         if (idx !== -1) {
           const oldItem = items[idx]
-          const newItem = processData()
-          items[idx] = { ...newItem, isSaved: oldItem.isSaved } // Сохраняем статус библиотеки!
+          items[idx] = { ...processData(), id: editingId, isSaved: oldItem.isSaved, inWorkspace: true }
         } 
       } else { 
-        items.push({ id: crypto.randomUUID(), ...processData() }) 
+        items.push({ id: crypto.randomUUID(), ...processData(), isSaved: false, inWorkspace: true }) 
       }
-
-       window.saveToLibrary = async (id) => {
-      const item = items.find(i => i.id === id)
-      if (item) {
-        item.isSaved = true
-        await save()
-        render()
-        alert('Деталь сохранена в библиотеку!')
-      }
+      await save(); form.reset(); dialog.close(); editingId = null; render()
     }
-   
+
     window.deleteItem = async (id) => {
       const item = items.find(i => i.id === id)
       if (!item) return
-      
       if (item.isSaved) {
-        // Если сохранена в библиотеке — просто убираем с рабочего стола
-        if (confirm('Убрать с рабочего стола? (Деталь останется в библиотеке)')) {
-          item.inWorkspace = false
-          await save()
-          render()
-        }
+        if (confirm('Убрать с рабочего стола? (Деталь останется в библиотеке)')) { item.inWorkspace = false; await save(); render() }
       } else {
-        // Если это черновик — удаляем навсегда
-        if (confirm('Удалить этот черновик? (Он не сохранен в библиотеку, поэтому удалится навсегда)')) {
-          items = items.filter(i => i.id !== id)
-          await save()
-          render()
-        }
+        if (confirm('Удалить этот черновик навсегда?')) { items = items.filter(i => i.id !== id); await save(); render() }
       }
     }
+
     const presetDialog = document.getElementById('presetDialog')
-    document.getElementById('presetCancelBtn').onclick = () => presetDialog.close()
     function openPresetDialog(key) {
       currentPresetKey = key; const preset = GROUP_PRESETS[key]; document.getElementById('presetTitle').textContent = preset.label
       document.getElementById('presetCheckboxes').innerHTML = preset.parts.map((p, i) => `<label class="preset-checkbox-row"><input type="checkbox" name="part" value="${i}" checked><span>${TYPE_NAMES[p.type]} — ${esc(p.brand)} ${esc(p.model)}</span></label>`).join('')
