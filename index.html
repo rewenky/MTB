@@ -252,8 +252,8 @@
     }
 
     function renderCompat() {
-      const getItems = type => items.filter(i => i.type === type)
-      const getWheels = (type, pos) => items.filter(i => i.type === type && i.position === pos)
+      const getItems = type => items.filter(i => i.type === type && i.isSaved)
+      const getWheels = (type, pos) => items.filter(i => i.type === type && i.position === pos && i.isSaved)
       const frames = getItems('frame'), forks = getItems('fork'), cranks = getItems('crankset'), bbs = getItems('bottomBracket'), cassettes = getItems('cassette'), rders = getItems('rearDerailleur'), shifters = getItems('shifter'), chains = getItems('chain'), fBrakes = getItems('frontBrake'), rBrakes = getItems('rearBrake'), fHubs = getWheels('hub', 'Переднее'), rHubs = getWheels('hub', 'Заднее'), fRotors = getWheels('rotor', 'Переднее'), rRotors = getWheels('rotor', 'Заднее'), handlebars = getItems('handlebar'), stems = getItems('stem'), grips = getItems('grips'), headsets = getItems('headset'), rearShocks = getItems('rearShock')
 
       if (!frames.length) { main.innerHTML = '<div class="empty">Добавьте хотя бы одну раму, чтобы начать проверку.</div>'; return }
@@ -540,13 +540,27 @@
         alert('Деталь сохранена в библиотеку!')
       }
     }
+   
     window.deleteItem = async (id) => {
       const item = items.find(i => i.id === id)
-      if (item) {
-        if (confirm('Убрать с рабочего стола? (В библиотеке останется)')) { item.inWorkspace = false; await save(); render() }
+      if (!item) return
+      
+      if (item.isSaved) {
+        // Если сохранена в библиотеке — просто убираем с рабочего стола
+        if (confirm('Убрать с рабочего стола? (Деталь останется в библиотеке)')) {
+          item.inWorkspace = false
+          await save()
+          render()
+        }
+      } else {
+        // Если это черновик — удаляем навсегда
+        if (confirm('Удалить этот черновик? (Он не сохранен в библиотеку, поэтому удалится навсегда)')) {
+          items = items.filter(i => i.id !== id)
+          await save()
+          render()
+        }
       }
     }
-
     const presetDialog = document.getElementById('presetDialog')
     document.getElementById('presetCancelBtn').onclick = () => presetDialog.close()
     function openPresetDialog(key) {
