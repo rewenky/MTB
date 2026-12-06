@@ -403,23 +403,29 @@
       if (fork && fork.maxRotor && fRotor && fRotor.diameter) push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `${fRotor.diameter} мм / макс. ${fork.maxRotor} мм`)
       if (frame && frame.maxRotor && rRotor && rRotor.diameter) push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `${rRotor.diameter} мм / макс. ${frame.maxRotor} мм`)
 
-      // Обод и покрышка
-     if (fRim && fRim.innerWidth && fTire && fTire.width) {
-        const rimW = parseFloat(fRim.innerWidth), tireW_inch = parseFloat(fTire.width)
-        if (!isNaN(rimW) && !isNaN(tireW_inch)) {
-          const tireW_mm = tireW_inch * 25.4 // Перевод дюймов в мм
-          const ratio = rimW / tireW_mm
-          const status = (ratio >= 0.45 && ratio <= 0.75) ? 'ok' : 'warn'
-          push(status, 'Переднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW_inch}" (~${Math.round(tireW_mm)}мм). Соотн. ${Math.round(ratio*100)}%`)
+      // Обод и покрышка (проверка по стандартам МТБ)
+      if (fRim && fRim.innerWidth && fTire && fTire.width) {
+        const rimW = parseFloat(fRim.innerWidth), tireW = parseFloat(fTire.width)
+        if (!isNaN(rimW) && !isNaN(tireW)) {
+          let status = 'ok', ideal = ''
+          if (rimW <= 23) { ideal = '2.0" - 2.25"'; if (tireW < 1.9 || tireW > 2.4) status = 'warn' }
+          else if (rimW <= 28) { ideal = '2.1" - 2.5"'; if (tireW < 2.0 || tireW > 2.6) status = 'warn' }
+          else if (rimW <= 34) { ideal = '2.3" - 2.6"'; if (tireW < 2.2 || tireW > 2.8) status = 'warn' }
+          else { ideal = '2.5" - 3.0+"'; if (tireW < 2.4 || tireW > 3.5) status = 'warn' }
+          
+          push(status, 'Переднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW}". Идеально: ${ideal}`)
         }
       }
       if (rRim && rRim.innerWidth && rTire && rTire.width) {
-        const rimW = parseFloat(rRim.innerWidth), tireW_inch = parseFloat(rTire.width)
-        if (!isNaN(rimW) && !isNaN(tireW_inch)) {
-          const tireW_mm = tireW_inch * 25.4 // Перевод дюймов в мм
-          const ratio = rimW / tireW_mm
-          const status = (ratio >= 0.45 && ratio <= 0.75) ? 'ok' : 'warn'
-          push(status, 'Заднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW_inch}" (~${Math.round(tireW_mm)}мм). Соотн. ${Math.round(ratio*100)}%`)
+        const rimW = parseFloat(rRim.innerWidth), tireW = parseFloat(rTire.width)
+        if (!isNaN(rimW) && !isNaN(tireW)) {
+          let status = 'ok', ideal = ''
+          if (rimW <= 23) { ideal = '2.0" - 2.25"'; if (tireW < 1.9 || tireW > 2.4) status = 'warn' }
+          else if (rimW <= 28) { ideal = '2.1" - 2.5"'; if (tireW < 2.0 || tireW > 2.6) status = 'warn' }
+          else if (rimW <= 34) { ideal = '2.3" - 2.6"'; if (tireW < 2.2 || tireW > 2.8) status = 'warn' }
+          else { ideal = '2.5" - 3.0+"'; if (tireW < 2.4 || tireW > 3.5) status = 'warn' }
+          
+          push(status, 'Заднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW}". Идеально: ${ideal}`)
         }
       }
 
