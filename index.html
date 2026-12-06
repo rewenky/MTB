@@ -651,7 +651,7 @@
 
     document.getElementById('fab').onclick = () => {
       let type = (['groupset', 'wheels', 'cockpit'].includes(currentTab)) ? currentSubTab : currentTab
-      if (currentTab === 'compat' || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
+      if (currentTab === 'compat' || currentTab === 'builds' || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
       editingId = null; form.reset(); formType.value = type
       document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
       buildFormFields(type); dialog.showModal()
