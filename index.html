@@ -26,7 +26,11 @@
     .card .meta { color:var(--muted); font-size:13px; margin-bottom:8px; }
     .specs { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; font-size:13px; }
     .specs div span:first-child { color:var(--muted); }
-    .empty { color:var(--muted); text-align:center; padding:40px 0; }
+    .empty-state { text-align: center; padding: 40px 20px; background: var(--card); border-radius: 12px; border: 1px dashed var(--border); }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-title { font-size: 18px; font-weight: bold; margin-bottom: 8px; color: var(--text); }
+    .empty-desc { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+    .empty-state .btn-primary { padding: 10px 20px; font-size: 15px; }
     .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
     button { font-family:inherit; cursor:pointer; border:none; border-radius:8px; padding:8px 16px; font-size:14px; }
     .btn-primary { background:var(--accent); color:var(--bg); font-weight:600; }
@@ -131,7 +135,31 @@
     <div class="actions" style="flex-direction:column;"><button class="btn-primary" onclick="window.exportData()">Скачать базу (JSON)</button><label class="btn-edit" style="text-align:center; cursor:pointer; display:block;">Загрузить базу<input type="file" id="importFile" style="display:none;" accept=".json"></label></div>
     <div class="form-actions" style="margin-top:20px;"><button type="button" class="btn-danger" onclick="document.getElementById('exportDialog').close()">Закрыть</button></div>
   </dialog>
+  <!-- Приветственный экран (Онбординг) -->
+  <dialog id="welcomeDialog">
+    <h2 style="text-align: center; color: var(--accent); margin-bottom: 20px;">👋 Добро пожаловать!</h2>
+    <p style="font-size: 14px; color: var(--text); margin-bottom: 16px;">Это твоя личная библиотека для сборки идеального байка. Вот как это работает:</p>
+    
+    <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px;">
+      <strong style="color: var(--accent);">1. Добавляй детали</strong>
+      <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">Переходи во вкладки (Рамы, Вилки, Колёса и т.д.) и создавай свои компоненты.</div>
+    </div>
+    
+    <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px;">
+      <strong style="color: var(--accent);">2. Сохраняй в Библиотеку</strong>
+      <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">Если деталь нужна для будущих сборок, жми «💾 В библиотеку». Черновики удалятся, а сохранённые останутся.</div>
+    </div>
+    
+    <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px;">
+      <strong style="color: var(--accent);">3. Проверяй совместимость</strong>
+      <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">На главной вкладке «Совместимость» выбирай детали и смотри, подходят ли они друг другу.</div>
+    </div>
 
+    <div class="form-actions" style="justify-content: center;">
+      <button type="button" class="btn-primary" style="width: 100%; padding: 12px; font-size: 16px;" onclick="window.closeWelcome()">Понятно, поехали! 🚀</button>
+    </div>
+  </dialog>
+  
   <script type="module">
     import { get, set } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
 
@@ -245,7 +273,19 @@
     function renderListInto(container, type) {
       let list = items.filter(i => i.type === type && i.inWorkspace)
       if (['hub', 'rim', 'tire', 'rotor'].includes(type)) list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
-      if (!list.length) { container.innerHTML = '<div class="empty">Пусто. Нажмите «+», чтобы добавить.</div>'; return }
+            if (!list.length) { 
+        const icons = { frame: '🚲', fork: '🪝', crankset: '⚙️', bottomBracket: '🔩', cassette: '⚙️', rearDerailleur: '⚙️', shifter: '🎛', chain: '⛓', frontBrake: '🛑', rearBrake: '🛑', hub: '🛞', rim: '⭕', tire: '🛞', rotor: '💿', handlebar: '🛞', stem: '🔧', grips: '✊', headset: '🧭', rearShock: '🌀' }
+        const icon = icons[type] || '📦'
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">${icon}</div>
+            <div class="empty-title">Здесь пока пусто</div>
+            <div class="empty-desc">У вас еще нет добавленных деталей в этой категории. Самое время это исправить!</div>
+            <button class="btn-primary" onclick="document.getElementById('fab').click()">➕ Добавить деталь</button>
+          </div>
+        `
+        return 
+      }
       
       const fields = FIELDS[type] || []
       container.innerHTML = list.map(item => {
@@ -270,7 +310,17 @@
       
       const frames = getItems('frame'), forks = getItems('fork'), cranks = getItems('crankset'), bbs = getItems('bottomBracket'), cassettes = getItems('cassette'), rders = getItems('rearDerailleur'), shifters = getItems('shifter'), chains = getItems('chain'), fBrakes = getItems('frontBrake'), rBrakes = getItems('rearBrake'), fHubs = getWheels('hub', 'Переднее'), rHubs = getWheels('hub', 'Заднее'), fRotors = getWheels('rotor', 'Переднее'), rRotors = getWheels('rotor', 'Заднее'), handlebars = getItems('handlebar'), stems = getItems('stem'), grips = getItems('grips'), headsets = getItems('headset'), rearShocks = getItems('rearShock'), fRims = getWheels('rim', 'Переднее'), rRims = getWheels('rim', 'Заднее'), fTires = getWheels('tire', 'Переднее'), rTires = getWheels('tire', 'Заднее')
 
-      if (!frames.length) { main.innerHTML = '<div class="empty">Добавьте хотя бы одну раму (на стол или в библиотеку), чтобы начать проверку.</div>'; return }
+            if (!frames.length) { 
+        main.innerHTML = `
+          <div class="empty-state" style="margin-top: 20px;">
+            <div class="empty-icon">🔧</div>
+            <div class="empty-title">Нечего проверять</div>
+            <div class="empty-desc">Чтобы проверить совместимость, добавьте хотя бы одну раму. Без неё проверить узлы невозможно.</div>
+            <button class="btn-primary" onclick="document.querySelector('.tab[data-type=\\'frame\\']').click()">🚲 Перейти к рамам</button>
+          </div>
+        `
+        return 
+      }
       
       const opt = (arr, name, extra = '') => arr.length ? `<select id="sel${name}"><option value="">— ${name.toLowerCase()} —</option>${arr.map(f => `<option value="${f.id}">${esc(f.brand)} ${esc(f.model)} ${extra ? '('+f[extra]+')' : ''}</option>`).join('')}</select>` : ''
       
@@ -586,8 +636,18 @@
       tab.onclick = () => { document.querySelectorAll('#mainTabs .tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); currentTab = tab.dataset.type; libraryCategory = null; if (currentTab === 'groupset') currentSubTab = 'crankset'; if (currentTab === 'wheels') currentSubTab = 'hub'; if (currentTab === 'cockpit') currentSubTab = 'handlebar'; render() }
     })
 
+        window.closeWelcome = () => { 
+      document.getElementById('welcomeDialog').close(); 
+      localStorage.setItem('mbtb_onboarded', 'true'); 
+    }
+
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
-    load()
+    
+    load().then(() => {
+      if (!localStorage.getItem('mbtb_onboarded')) {
+        document.getElementById('welcomeDialog').showModal();
+      }
+    })
   </script>
 </body>
 </html>
