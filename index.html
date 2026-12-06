@@ -236,7 +236,7 @@
       } else if (currentTab === 'cockpit') {
         subTabsEl.style.display = 'flex'; renderSubTabs(COCKPIT_PARTS); renderListInto(main, currentSubTab)
       } else if (currentTab === 'compat') {
-        subTabsEl.style.display = 'none'; renderCompat()
+        subTabsEl.style.display = 'none'; ()
       } else {
         subTabsEl.style.display = 'none'; renderListInto(main, currentTab)
       }
@@ -304,13 +304,13 @@
       }).join('')
     }
 
-    function renderCompat() {
+        function renderCompat() {
       const getItems = type => items.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
       const getWheels = (type, pos) => items.filter(i => i.type === type && i.position === pos && (i.isSaved || i.inWorkspace))
       
       const frames = getItems('frame'), forks = getItems('fork'), cranks = getItems('crankset'), bbs = getItems('bottomBracket'), cassettes = getItems('cassette'), rders = getItems('rearDerailleur'), shifters = getItems('shifter'), chains = getItems('chain'), fBrakes = getItems('frontBrake'), rBrakes = getItems('rearBrake'), fHubs = getWheels('hub', 'Переднее'), rHubs = getWheels('hub', 'Заднее'), fRotors = getWheels('rotor', 'Переднее'), rRotors = getWheels('rotor', 'Заднее'), handlebars = getItems('handlebar'), stems = getItems('stem'), grips = getItems('grips'), headsets = getItems('headset'), rearShocks = getItems('rearShock'), fRims = getWheels('rim', 'Переднее'), rRims = getWheels('rim', 'Заднее'), fTires = getWheels('tire', 'Переднее'), rTires = getWheels('tire', 'Заднее')
 
-            if (!frames.length) { 
+      if (!frames.length) { 
         main.innerHTML = `
           <div class="empty-state" style="margin-top: 20px;">
             <div class="empty-icon">🔧</div>
@@ -322,22 +322,68 @@
         return 
       }
       
-            const RU_NAMES = { Frame: 'Рама', Fork: 'Вилка', RearShock: 'Зданий амортизатор', Crank: 'Система', BB: 'Каретка', Cassette: 'Кассета', RDer: 'Переключатель', Shifter: 'Манетка', Chain: 'Цепь', FBrake: 'Тормоз перед', RBrake: 'Тормоз зад', FRotor: 'Ротор перед', RRotor: 'Ротор зад', FHub: 'Втулка перед', RHub: 'Втулка зад', FRim: 'Обод перед', RRim: 'Обод зад', FTire: 'Покрышка перед', RTire: 'Покрышка зад', Handlebar: 'Руль', Stem: 'Вынос', Grips: 'Грипсы', Headset: 'Рулевая' }
+      const RU_NAMES = { Frame: 'Рама', Fork: 'Вилка', RearShock: 'Аморт', Crank: 'Система', BB: 'Каретка', Cassette: 'Кассета', RDer: 'Переключатель', Shifter: 'Манетка', Chain: 'Цепь', FBrake: 'Тормоз перед', RBrake: 'Тормоз зад', FRotor: 'Ротор перед', RRotor: 'Ротор зад', FHub: 'Втулка перед', RHub: 'Втулка зад', FRim: 'Обод перед', RRim: 'Обод зад', FTire: 'Покрышка перед', RTire: 'Покрышка зад', Handlebar: 'Руль', Stem: 'Вынос', Grips: 'Грипсы', Headset: 'Рулевая' }
+      
       const opt = (arr, name, extra = '') => {
         if (!arr.length) return ''
         const saved = localStorage.getItem('mbti_build_' + name) || ''
-        return `<select id="sel${name}"><option value="">— ${RU_NAMES[name] || name} —</option>${arr.map(f => `<option value="${f.id}" ${f.id === saved ? 'selected' : ''}>${esc(f.brand)} ${esc(f.model)} ${extra ? '('+f[extra]+')' : ''}</option>`).join('')}</select>`
+        let optionsHtml = `<option value="">— ${RU_NAMES[name] || name} —</option>`
+        arr.forEach(f => {
+          const selected = f.id === saved ? 'selected' : ''
+          const extraStr = extra ? '('+f[extra]+')' : ''
+          optionsHtml += `<option value="${f.id}" ${selected}>${esc(f.brand)} ${esc(f.model)} ${extraStr}</option>`
+        })
+        return `<select id="sel${name}">${optionsHtml}</select>`
       }
       
       main.innerHTML = `
         <div class="compat">
-          <h2>Проверка сборки</h2>
-          <select id="customGsSelect" class="preset-select" style="margin-bottom:12px;">
-            <option value="">— Выбрать сохраненный групсет —</option>
-            ${groupsets.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}
-          </select>
-          <div class="check-selects">${opt(frames, 'Frame')} ${opt(forks, 'Fork')} ${opt(cranks, 'Crank')} ${opt(bbs, 'BB')} ${opt(cassettes, 'Cassette')} ${opt(rders, 'RDer')} ${opt(shifters, 'Shifter')} ${opt(chains, 'Chain')} ${opt(fBrakes, 'FBrake', 'pistons')} ${opt(rBrakes, 'RBrake', 'pistons')} ${opt(fHubs, 'FHub')} ${opt(rHubs, 'RHub')} ${opt(fRotors, 'FRotor', 'diameter')} ${opt(rRotors, 'RRotor', 'diameter')} ${opt(fRims, 'FRim')} ${opt(rRims, 'RRim')} ${opt(fTires, 'FTire')} ${opt(rTires, 'RTire')} ${opt(handlebars, 'Handlebar')} ${opt(stems, 'Stem')} ${opt(grips, 'Grips')} ${opt(headsets, 'Headset')} ${opt(rearShocks, 'RearShock')}</div>
-          <div id="compatSummary"></div><div id="compatResult"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="margin:0;">Проверка сборки</h2>
+            <select id="customGsSelect" class="preset-select" style="margin:0; width:auto; font-size:12px;">
+              <option value="">— Мой групсет —</option>
+              ${groupsets.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}
+            </select>
+          </div>
+          
+          <div class="compat-group">
+            <div class="compat-group-title">🚲 Основное</div>
+            <div class="check-selects">
+              ${opt(frames, 'Frame')} ${opt(forks, 'Fork')} ${opt(rearShocks, 'RearShock')}
+            </div>
+          </div>
+
+          <div class="compat-group">
+            <div class="compat-group-title">⚙️ Трансмиссия</div>
+            <div class="check-selects">
+              ${opt(cranks, 'Crank')} ${opt(bbs, 'BB')} ${opt(cassettes, 'Cassette')} ${opt(rders, 'RDer')} ${opt(shifters, 'Shifter')} ${opt(chains, 'Chain')}
+            </div>
+          </div>
+
+          <div class="compat-group">
+            <div class="compat-group-title">🛑 Тормоза</div>
+            <div class="check-selects">
+              ${opt(fBrakes, 'FBrake', 'pistons')} ${opt(rBrakes, 'RBrake', 'pistons')} ${opt(fRotors, 'FRotor', 'diameter')} ${opt(rRotors, 'RRotor', 'diameter')}
+            </div>
+          </div>
+
+          <div class="compat-group">
+            <div class="compat-group-title">🛞 Колёса</div>
+            <div class="check-selects">
+              ${opt(fHubs, 'FHub')} ${opt(rHubs, 'RHub')} ${opt(fRims, 'FRim')} ${opt(rRims, 'RRim')} ${opt(fTires, 'FTire')} ${opt(rTires, 'RTire')}
+            </div>
+          </div>
+
+          <div class="compat-group">
+            <div class="compat-group-title">🎛 Рулевое</div>
+            <div class="check-selects">
+              ${opt(handlebars, 'Handlebar')} ${opt(stems, 'Stem')} ${opt(grips, 'Grips')} ${opt(headsets, 'Headset')}
+            </div>
+          </div>
+
+          <div id="compatSummary"></div>
+          <div id="compatResult"></div>
+          
           <div class="weight-box"><h3 style="font-size:14px; margin-top:0; color:var(--muted);">⚖️ Вес (граммы)</h3><div class="weight-grid"><div class="weight-input">Рама <input type="number" class="w-input"></div><div class="weight-input">Вилка <input type="number" class="w-input"></div><div class="weight-input">Групсет <input type="number" class="w-input"></div><div class="weight-input">Колёса <input type="number" class="w-input"></div><div class="weight-input">Рулевое <input type="number" class="w-input"></div><div class="weight-input">Аморт <input type="number" class="w-input"></div></div><div class="total-weight" id="totalWeight">Итого: 0 г</div></div>
           <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);"><button class="btn-primary" onclick="window.openSaveBuildDialog()">💾 Сохранить сборку</button></div>
         </div>`
@@ -354,32 +400,30 @@
       }
 
       const getSel = id => { const el = document.getElementById(id); return el ? items.find(x => x.id === el.value) : null }
-      const update = () => { renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'), getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'), getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'), getSel('selFRotor'), getSel('selRRotor'), getSel('selHandlebar'), getSel('selStem'), getSel('selGrips'), getSel('selHeadset'), getSel('selRearShock'), getSel('selFRim'), getSel('selRRim'), getSel('selFTire'), getSel('selRTire')) }
-            ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'].forEach(id => { 
+      const update = () => { 
+        ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'].forEach(id => {
+          const el = document.getElementById(id)
+          if (el) localStorage.setItem('mbti_build_' + id.replace('sel', ''), el.value)
+        })
+        renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'), getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'), getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'), getSel('selFRotor'), getSel('selRRotor'), getSel('selHandlebar'), getSel('selStem'), getSel('selGrips'), getSel('selHeadset'), getSel('selRearShock'), getSel('selFRim'), getSel('selRRim'), getSel('selFTire'), getSel('selRTire')) 
+      }
+      
+      ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'].forEach(id => { 
         const el = document.getElementById(id)
-        if (el) {
-          el.onchange = () => {
-            localStorage.setItem('mbti_build_' + id.replace('sel', ''), el.value)
-            update()
-          }
-        }
+        if (el) el.onchange = update
       })
+      
       document.querySelectorAll('.w-input').forEach(input => { input.oninput = () => { let total = 0; document.querySelectorAll('.w-input').forEach(i => total += Number(i.value) || 0); document.getElementById('totalWeight').textContent = `Итого: ${total} г`; } })
       update()
     }
-           function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
+               function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
-      // Групсет
       if (frame && frame.bb && bb && bb.standard) push(frame.bb === bb.standard ? 'ok' : 'fail', 'Каретка ↔ рама', `Рама: ${frame.bb} / Каретка: ${bb.standard}`)
       if (frame && frame.bb && crank && crank.bbStandard) push(frame.bb === crank.bbStandard ? 'ok' : 'fail', 'Система ↔ рама (каретка)', `Рама: ${frame.bb} / Система: ${crank.bbStandard}`)
       if (bb && crank && bb.spindle && crank.spindle) push(bb.spindle === crank.spindle ? 'ok' : 'fail', 'Вал каретки ↔ система', `Каретка: ${bb.spindle} / Система: ${crank.spindle}`)
-
-      // Звезда системы и рама
-      if (frame && frame.maxChainring && crank && crank.chainringSize) {
-        push(Number(crank.chainringSize) <= Number(frame.maxChainring) ? 'ok' : 'fail', 'Звезда ↔ Рама', `Система: ${crank.chainringSize}T / Рама макс: ${frame.maxChainring}T`)
-      }
+      if (frame && frame.maxChainring && crank && crank.chainringSize) push(Number(crank.chainringSize) <= Number(frame.maxChainring) ? 'ok' : 'fail', 'Звезда ↔ Рама', `Система: ${crank.chainringSize}T / Рама макс: ${frame.maxChainring}T`)
 
       const speedParts = [{ item: cassette, label: 'кассета' }, { item: rder, label: 'переключатель' }, { item: shifter, label: 'манетка' }, { item: chain, label: 'цепь' }].filter(p => p.item)
       if (speedParts.length >= 2) {
@@ -401,11 +445,9 @@
         }
       }
 
-      // Тормоза
       if (frame && frame.brakeMount && rBrake && rBrake.mount) push(frame.brakeMount === rBrake.mount ? 'ok' : 'fail', 'Задний тормоз ↔ рама', `Рама: ${frame.brakeMount} / Тормоз: ${rBrake.mount}`)
       if (fork && fork.brakeMount && fBrake && fBrake.mount) push(fork.brakeMount === fBrake.mount ? 'ok' : 'fail', 'Передний тормоз ↔ вилка', `Вилка: ${fork.brakeMount} / Тормоз: ${fBrake.mount}`)
       
-      // Колеса
       if (frame && frame.wheelSize && fork && fork.wheelSize) push(frame.wheelSize === fork.wheelSize ? 'ok' : 'fail', 'Размер колёс (рама + вилка)', `${frame.wheelSize} / ${fork.wheelSize}`)
       if (frame && frame.rearAxle && rHub && rHub.axle) push(frame.rearAxle === rHub.axle ? 'ok' : 'fail', 'Задняя втулка ↔ рама', `Рама: ${frame.rearAxle} / Втулка: ${rHub.axle}`)
       if (fork && fork.axle && fHub && fHub.axle) push(fork.axle === fHub.axle ? 'ok' : 'fail', 'Передняя втулка ↔ вилка', `Вилка: ${fork.axle} / Втулка: ${fHub.axle}`)
@@ -415,7 +457,6 @@
       if (fork && fork.maxRotor && fRotor && fRotor.diameter) push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `${fRotor.diameter} мм / макс. ${fork.maxRotor} мм`)
       if (frame && frame.maxRotor && rRotor && rRotor.diameter) push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `${rRotor.diameter} мм / макс. ${frame.maxRotor} мм`)
 
-      // Обод и покрышка (проверка по стандартам МТБ)
       if (fRim && fRim.innerWidth && fTire && fTire.width) {
         const rimW = parseFloat(fRim.innerWidth), tireW = parseFloat(fTire.width)
         if (!isNaN(rimW) && !isNaN(tireW)) {
@@ -424,7 +465,6 @@
           else if (rimW <= 28) { ideal = '2.1" - 2.5"'; if (tireW < 2.0 || tireW > 2.6) status = 'warn' }
           else if (rimW <= 34) { ideal = '2.3" - 2.6"'; if (tireW < 2.2 || tireW > 2.8) status = 'warn' }
           else { ideal = '2.5" - 3.0+"'; if (tireW < 2.4 || tireW > 3.5) status = 'warn' }
-          
           push(status, 'Переднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW}". Идеально: ${ideal}`)
         }
       }
@@ -436,12 +476,10 @@
           else if (rimW <= 28) { ideal = '2.1" - 2.5"'; if (tireW < 2.0 || tireW > 2.6) status = 'warn' }
           else if (rimW <= 34) { ideal = '2.3" - 2.6"'; if (tireW < 2.2 || tireW > 2.8) status = 'warn' }
           else { ideal = '2.5" - 3.0+"'; if (tireW < 2.4 || tireW > 3.5) status = 'warn' }
-          
           push(status, 'Заднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW}". Идеально: ${ideal}`)
         }
       }
 
-      // Рулевое
       if (handlebar && handlebar.clamp && stem && stem.barClamp) push(handlebar.clamp === stem.barClamp ? 'ok' : 'fail', 'Руль ↔ Вынос', `Руль: ${handlebar.clamp} / Вынос: ${stem.barClamp}`)
       if (stem && stem.steererClamp && fork && fork.steerer) {
         const stemSteer = stem.steererClamp === '1.5-1-1/8"' ? 'Конусный 1.5-1-1/8"' : 'Прямой 1-1/8"'
@@ -456,14 +494,12 @@
         push(frameType === headset.type ? 'ok' : 'fail', 'Рулевая ↔ Рама (тип)', `Рама: ${frame.headset} / Рулевая: ${headset.type}`)
       }
 
-      // Аморт
       if (frame && frame.isSuspension === 'true' && rearShock) {
         if (frame.shockLength && rearShock.length) push(String(frame.shockLength) === String(rearShock.length) ? 'ok' : 'fail', 'Длина аморта ↔ рама', `Рама: ${frame.shockLength} мм / Аморт: ${rearShock.length} мм`)
         if (frame.shockStroke && rearShock.stroke) push(String(frame.shockStroke) === String(rearShock.stroke) ? 'ok' : 'fail', 'Ход штока ↔ рама', `Рама: ${frame.shockStroke} мм / Аморт: ${rearShock.stroke} мм`)
         if (frame.shockMount && rearShock.mount) push(frame.shockMount === rearShock.mount ? 'ok' : 'fail', 'Крепление аморта ↔ рама', `Рама: ${frame.shockMount} / Аморт: ${rearShock.mount}`)
       }
 
-      // Умная сводка
       const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
       
       if (checks.length === 0) {
@@ -489,8 +525,7 @@
       
       const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown' }
       resultEl.innerHTML = displayChecks.map(c => `<div class="compat-row"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta">${esc(c.detail)}</div></div></div>`).join('')
-    } 
-
+    }
 
 
     // --- МЕНЮ И БИБЛИОТЕКА ---
@@ -566,22 +601,14 @@
       builds.push({ id: crypto.randomUUID(), name, notes, date: Date.now(), data: buildData })
       await saveBuilds(); document.getElementById('buildSaveDialog').close(); alert('Сборка сохранена в меню!')
     }
-        window.loadBuild = (id) => { 
+           window.loadBuild = (id) => { 
       const build = builds.find(b => b.id === id)
       if (!build) return
       Object.entries(build.data).forEach(([selId, val]) => {
-        const el = document.getElementById(selId)
-        if (el) {
-          el.value = val
-          localStorage.setItem('mbti_build_' + selId.replace('sel', ''), val) // Сохраняем в кэш
-        }
+        localStorage.setItem('mbti_build_' + selId.replace('sel', ''), val)
       })
       alert('Сборка загружена!')
-      document.querySelector('.tab[data-type="compat"]').click() // Переходим на вкладку совместимости
-      setTimeout(() => { // Небольшая задержка, чтобы DOM успел прогрузиться
-        const updateFunc = document.querySelector('#selFrame')?.onchange
-        if (updateFunc) updateFunc()
-      }, 100)
+      document.querySelector('.tab[data-type="compat"]').click()
     }
     window.deleteBuild = async (id) => { builds = builds.filter(b => b.id !== id); await saveBuilds(); renderBuilds() }
 
