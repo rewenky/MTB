@@ -163,29 +163,29 @@
   </dialog>
   
   <script type="module">
-    import { get, set } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
+    import { get, set, keys, del } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
 
     const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG', 'SRAM Eagle', 'SRAM Transmission', 'Другое / Своё']
     const FIELDS = {
-      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' } ],
-      fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }],
-      crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' } ],
+      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } } ],
       bottomBracket: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'standard', label: 'Стандарт', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }],
-      cassette: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['HG', 'Micro Spline', 'XD'] }, { key: 'range', label: 'Диапазон', type: 'text', placeholder: '10-52T' }],
-      rearDerailleur: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }],
-      shifter: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }],
-      chain: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }],
-      frontBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
-      rearBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
-      hub: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', 'Boost 148x12', '142x12', 'QR 135'] }, { key: 'rotorMount', label: 'Ротор', type: 'select', options: ['6-bolt', 'Center Lock'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['Нет (перед)', 'HG', 'Micro Spline', 'XD'] }],
-      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }],
-      tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
-      rotor: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }],
-      handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }],
-      stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }, { key: 'steererClamp', label: 'Шток', type: 'select', options: ['1-1/8"'] }],
-      grips: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }],
-      headset: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип рулевой', type: 'select', options: ['EC', 'ZS', 'IS'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }],
-      rearShock: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'DVO', 'Ohlins', 'Cane Creek', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'length', label: 'Длина (мм)', type: 'number' }, { key: 'stroke', label: 'Ход (мм)', type: 'number' }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Standard', 'Trunnion'] }]
+      cassette: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['HG', 'Micro Spline', 'XD'] }, { key: 'range', label: 'Диапазон', type: 'text', placeholder: '10-52T' }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      rearDerailleur: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      shifter: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      chain: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      frontBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      rearBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      hub: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', 'Boost 148x12', '142x12', 'QR 135'] }, { key: 'rotorMount', label: 'Ротор', type: 'select', options: ['6-bolt', 'Center Lock'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['Нет (перед)', 'HG', 'Micro Spline', 'XD'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      rotor: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }, { key: 'steererClamp', label: 'Шток', type: 'select', options: ['1-1/8"'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      grips: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      headset: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип рулевой', type: 'select', options: ['EC', 'ZS', 'IS'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }],
+      rearShock: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'DVO', 'Ohlins', 'Cane Creek', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'length', label: 'Длина (мм)', type: 'number' }, { key: 'stroke', label: 'Ход (мм)', type: 'number' }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Standard', 'Trunnion'] }, { key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }, { key: 'photoId', type: 'text', showIf: { key: 'photoId', value: 'hidden' } }]
     }
 
     const TYPE_NAMES = { frame: 'Рама', fork: 'Вилка', crankset: 'Система', bottomBracket: 'Каретка', cassette: 'Кассета', rearDerailleur: 'Переключатель', shifter: 'Манетка', chain: 'Цепь', frontBrake: 'Тормоз перед', rearBrake: 'Тормоз зад', hub: 'Втулка', rim: 'Обод', tire: 'Покрышка', rotor: 'Ротор', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Аморт' }
@@ -200,16 +200,44 @@
     }
 
     let items = [], builds = [], groupsets = []
+    let currentBuild = {}
     let currentTab = 'compat', currentSubTab = 'crankset', currentPresetKey = null, editingId = null
     let libraryCategory = null, currentLibrarySubTab = 'crankset'
     const main = document.getElementById('main'), subTabsEl = document.getElementById('subTabs')
-        async function load() {
-      items = (await get('mbtb_items')) || []
+    async function load() {
+      const isMigrated = await get('mbtb_migrated_v1')
+      
+      if (!isMigrated) {
+        // МИГРАЦИЯ: переносим старый массив mbtb_items на отдельные ключи
+        const oldItems = (await get('mbtb_items')) || []
+        const oldBuilds = (await get('mbtb_builds')) || []
+        const oldGroupsets = (await get('mbtb_groupsets')) || []
+        
+        for (const item of oldItems) {
+          // Добавляем новые поля при миграции
+          await set(`item_${item.id}`, { ...item, weight: item.weight || '', price: item.price || '', photoId: item.photoId || null })
+        }
+        if (oldBuilds.length) await set('mbtb_builds', oldBuilds)
+        if (oldGroupsets.length) await set('mbtb_groupsets', oldGroupsets)
+        
+        await set('mbtb_migrated_v1', true)
+        alert('База данных обновлена до новой версии!')
+      }
+
+      // Загружаем данные из новых ключей
+      const allKeys = await keys()
+      const itemKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('item_'))
+      items = await Promise.all(itemKeys.map(k => get(k)))
       builds = (await get('mbtb_builds')) || []
       groupsets = (await get('mbtb_groupsets')) || []
+      
+      currentBuild = (await get('mbtb_current_build')) || {}
+      
       render()
     }
-    async function save() { await set('mbtb_items', items) }
+
+    async function saveItem(item) { await set(`item_${item.id}`, item) }
+    async function deleteItemFromDb(id) { await del(`item_${id}`) }
     async function saveBuilds() { await set('mbtb_builds', builds) }
     async function saveGroupsets() { await set('mbtb_groupsets', groupsets) }
 
@@ -328,7 +356,7 @@
       
       const opt = (arr, name, extra = '') => {
         if (!arr.length) return ''
-        const saved = localStorage.getItem('mbti_build_' + name) || ''
+        const saved = currentBuild[name] || ''
         let optionsHtml = `<option value="">— ${RU_NAMES[name] || name} —</option>`
         arr.forEach(f => {
           const selected = f.id === saved ? 'selected' : ''
@@ -410,14 +438,16 @@
         renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'), getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'), getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'), getSel('selFRotor'), getSel('selRRotor'), getSel('selHandlebar'), getSel('selStem'), getSel('selGrips'), getSel('selHeadset'), getSel('selRearShock'), getSel('selFRim'), getSel('selRRim'), getSel('selFTire'), getSel('selRTire')) 
       }
       
-      ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'].forEach(id => { 
+            ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'].forEach(id => {
         const el = document.getElementById(id)
-        if (el) el.onchange = update
+        if (el) {
+          el.onchange = () => {
+            currentBuild[id.replace('sel', '')] = el.value // Запоминаем выбор в переменную
+            set('mbtb_current_build', currentBuild) // Сохраняем в базу
+            update() // Запускаем проверку совместимости
+          }
+        }
       })
-      
-      document.querySelectorAll('.w-input').forEach(input => { input.oninput = () => { let total = 0; document.querySelectorAll('.w-input').forEach(i => total += Number(i.value) || 0); document.getElementById('totalWeight').textContent = `Итого: ${total} г`; } })
-      update()
-    }
                function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
@@ -567,23 +597,40 @@
     window.backToLibraryRoot = () => { libraryCategory = 'root'; render() }
     window.openLibraryCategory = (cat) => { libraryCategory = cat; render() }
 
-    window.addToWorkspaceFromLibrary = async (id) => { const item = items.find(i => i.id === id); if (item) { item.inWorkspace = true; await save(); alert('Деталь добавлена на стол!'); } }
-    window.deleteFromLibrary = async (id) => { if(!confirm('Удалить деталь навсегда?')) return; items = items.filter(i => i.id !== id); await save(); render(); }
-    window.saveToLibrary = async (id) => { const item = items.find(i => i.id === id); if (item) { item.isSaved = true; await save(); render(); } }
+    window.addToWorkspaceFromLibrary = async (id) => { 
+      const item = items.find(i => i.id === id)
+      if (item) { item.inWorkspace = true; await saveItem(item); alert('Деталь добавлена на стол!'); } 
+    }
+    window.deleteFromLibrary = async (id) => { 
+      if(!confirm('Удалить деталь навсегда?')) return
+      await deleteItemFromDb(id) // Удаляем из базы
+      items = items.filter(i => i.id !== id) // Удаляем из памяти
+      render() 
+    }
+    window.saveToLibrary = async (id) => { 
+      const item = items.find(i => i.id === id)
+      if (item) { item.isSaved = true; await saveItem(item); render() } 
+    }
 
     window.saveCurrentGroupset = async () => {
       const currentParts = items.filter(i => i.inWorkspace && GROUPSET_PARTS.includes(i.type))
       if (!currentParts.length) return alert('На рабочем столе нет деталей групсета!')
       const name = prompt('Название для вашего набора (например: "Мой CUES 11s"):')
       if (!name) return
-      currentParts.forEach(p => p.isSaved = true)
+            for (const p of currentParts) {
+        p.isSaved = true
+        await saveItem(p) // Сохраняем каждую деталь
+      }
       groupsets.push({ id: crypto.randomUUID(), name, partIds: currentParts.map(p => p.id) })
-      await save(); await saveGroupsets(); render(); alert('Групсет сохранен!')
+      await saveGroupsets(); render(); alert('Групсет сохранен!')
     }
     window.loadGroupsetToWorkspace = async (id) => {
       const gs = groupsets.find(g => g.id === id); if (!gs) return
-      gs.partIds.forEach(pid => { const item = items.find(i => i.id === pid); if (item) item.inWorkspace = true })
-      await save(); alert('Набор добавлен на стол!'); window.backToMain()
+            for (const pid of gs.partIds) {
+        const item = items.find(i => i.id === pid)
+        if (item) { item.inWorkspace = true; await saveItem(item) }
+      }
+      alert('Набор добавлен на стол!'); window.backToMain()
     }
     window.deleteGroupset = async (id) => { if(!confirm('Удалить набор?')) return; groupsets = groupsets.filter(g => g.id !== id); await saveGroupsets(); render(); }
 
@@ -592,21 +639,48 @@
         ${builds.length ? builds.map(b => `<div class="card"><h3>📁 ${esc(b.name)}</h3><div class="meta">${new Date(b.date).toLocaleDateString()} ${b.notes ? `| ${esc(b.notes)}` : ''}</div><div class="actions"><button class="btn-primary" onclick="window.loadBuild('${b.id}')">Загрузить</button><button class="btn-danger" onclick="window.deleteBuild('${b.id}')">Удалить</button></div></div>`).join('') : '<div class="empty">Нет сохраненных сборок.</div>'}`
     }
     window.openSaveBuildDialog = () => document.getElementById('buildSaveDialog').showModal()
-    document.getElementById('buildSaveForm').onsubmit = async (e) => {
+        document.getElementById('buildSaveForm').onsubmit = async (e) => {
       e.preventDefault()
       const name = document.getElementById('buildName').value, notes = document.getElementById('buildNotes').value
-      const buildData = {}; ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'].forEach(id => { const el = document.getElementById(id); if (el) buildData[id] = el.value })
+      
+      const buildData = {}
+      const ids = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire']
+      
+      ids.forEach(id => { 
+        const el = document.getElementById(id)
+        if (el && el.value) {
+          const item = items.find(i => i.id === el.value)
+          if (item) buildData[id] = { ...item } // Копируем ВСЮ деталь, а не только ID
+        }
+      })
+
       builds.push({ id: crypto.randomUUID(), name, notes, date: Date.now(), data: buildData })
-      await saveBuilds(); document.getElementById('buildSaveDialog').close(); alert('Сборка сохранена в меню!')
+      await saveBuilds(); document.getElementById('buildSaveDialog').close(); alert('Сборка сохранена!')
     }
-           window.loadBuild = (id) => { 
+               window.loadBuild = (id) => { 
       const build = builds.find(b => b.id === id)
       if (!build) return
-      Object.entries(build.data).forEach(([selId, val]) => {
-        localStorage.setItem('mbti_build_' + selId.replace('sel', ''), val)
+      
+      const ids = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire']
+      
+      ids.forEach(selId => {
+        const el = document.getElementById(selId)
+        if (el) {
+          const snapshot = build.data[selId]
+          if (snapshot) {
+            el.value = snapshot.id
+            // Сохраняем в текущую сборку
+            localStorage.setItem('mbti_build_' + selId.replace('sel', ''), snapshot.id)
+          }
+        }
       })
+      
       alert('Сборка загружена!')
       document.querySelector('.tab[data-type="compat"]').click()
+      setTimeout(() => {
+        const updateFunc = document.querySelector('#selFrame')?.onchange
+        if (updateFunc) updateFunc()
+      }, 100)
     }
     window.deleteBuild = async (id) => { builds = builds.filter(b => b.id !== id); await saveBuilds(); renderBuilds() }
 
@@ -617,7 +691,7 @@
     }
     document.getElementById('importFile').onchange = (e) => {
       const reader = new FileReader()
-      reader.onload = async (ev) => { try { const d = JSON.parse(ev.target.result); if (d.items) { items = d.items; builds = d.builds || []; groupsets = d.groupsets || []; await save(); await saveBuilds(); await saveGroupsets(); alert('Загружено!'); location.reload() } } catch(err) { alert('Ошибка файла') } }
+      reader.onload = async (ev) => { try { const d = JSON.parse(ev.target.result); if (d.items) { items = d.items; builds = d.builds || []; groupsets = d.groupsets || []; await save(новыйОбъект); await saveBuilds(); await saveGroupsets(); alert('Загружено!'); location.reload() } } catch(err) { alert('Ошибка файла') } }
       reader.readAsText(e.target.files[0])
     }
 
@@ -647,6 +721,20 @@
       }
       form.querySelectorAll('input, select').forEach(el => el.addEventListener('change', toggleConditionals))
       toggleConditionals()
+            const ecoSelect = formFields.querySelector('select[name="ecosystem"]')
+      if (ecoSelect) {
+        ecoSelect.addEventListener('change', (e) => {
+          const isCustom = e.target.value === 'Другое / Своё'
+          let customInput = formFields.querySelector('input[name="customEcosystem"]')
+          if (isCustom && !customInput) {
+            const label = document.createElement('label')
+            label.innerHTML = `Своё семейство <input type="text" name="customEcosystem" required>`
+            formFields.appendChild(label)
+          } else if (!isCustom && customInput) {
+            customInput.parentElement.remove()
+          }
+        })
+      }
     }
 
     document.getElementById('fab').onclick = () => {
@@ -676,16 +764,28 @@
       } else { 
         items.push({ id: crypto.randomUUID(), ...processData(), isSaved: false, inWorkspace: true }) 
       }
-      await save(); form.reset(); dialog.close(); editingId = null; render()
+            const finalItem = items.find(i => i.id === editingId || i === items[items.length - 1])
+      if (finalItem) await saveItem(finalItem)
+      form.reset(); dialog.close(); editingId = null; render()
     }
 
-    window.deleteItem = async (id) => {
+            window.deleteItem = async (id) => {
       const item = items.find(i => i.id === id)
       if (!item) return
+
       if (item.isSaved) {
-        if (confirm('Убрать с рабочего стола? (Деталь останется в библиотеке)')) { item.inWorkspace = false; await save(); render() }
+        // Если деталь в библиотеке — просто убираем её с рабочего стола
+        if (confirm('Убрать с рабочего стола? (Деталь останется в библиотеке)')) {
+          item.inWorkspace = false
+          await saveItem(item) // <-- Сохраняем изменения в базу
+          render()
+        }
       } else {
-        if (confirm('Удалить этот черновик навсегда?')) { items = items.filter(i => i.id !== id); await save(); render() }
+        if (confirm('Удалить этот черновик навсегда?')) {
+          await deleteItemFromDb(id) // <-- Удаляем из базы данных
+          items = items.filter(i => i.id !== id) // <-- Удаляем из памяти
+          render()
+        }
       }
     }
 
@@ -698,8 +798,12 @@
     document.getElementById('presetForm').onsubmit = async (e) => {
       e.preventDefault(); const preset = GROUP_PRESETS[currentPresetKey]
       const checked = [...document.querySelectorAll('#presetCheckboxes input[name="part"]:checked')].map(cb => Number(cb.value))
-      for (const idx of checked) items.push({ id: crypto.randomUUID(), ...preset.parts[idx], isSaved: true, inWorkspace: true })
-      await save(); presetDialog.close(); render()
+            for (const idx of checked) {
+        const newItem = { id: crypto.randomUUID(), ...preset.parts[idx], isSaved: true, inWorkspace: true }
+        items.push(newItem)
+        await saveItem(newItem) // Сохраняем каждую новую деталь
+      }
+      presetDialog.close(); render()
     }
 
     document.querySelectorAll('#mainTabs .tab').forEach(tab => {
