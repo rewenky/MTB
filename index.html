@@ -176,8 +176,8 @@
       frontBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
       rearBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
       hub: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', 'Boost 148x12', '142x12'] }, { key: 'rotorMount', label: 'Ротор', type: 'select', options: ['6-bolt', 'Center Lock'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['Нет (перед)', 'HG', 'Micro Spline', 'XD'] }],
-      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Ширина (мм)', type: 'text' }],
-      tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина', type: 'text' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
+      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }],
+      tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
       rotor: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }],
       handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }],
       stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }, { key: 'steererClamp', label: 'Шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }],
@@ -404,18 +404,22 @@
       if (frame && frame.maxRotor && rRotor && rRotor.diameter) push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `${rRotor.diameter} мм / макс. ${frame.maxRotor} мм`)
 
       // Обод и покрышка
-      if (fRim && fRim.innerWidth && fTire && fTire.width) {
-        const rimW = parseFloat(fRim.innerWidth), tireW = parseFloat(fTire.width)
-        if (!isNaN(rimW) && !isNaN(tireW)) {
-          const ratio = rimW / tireW
-          push((ratio >= 0.45 && ratio <= 0.75) ? 'ok' : 'warn', 'Переднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW}" (соотн. ${Math.round(ratio*100)}%)`)
+     if (fRim && fRim.innerWidth && fTire && fTire.width) {
+        const rimW = parseFloat(fRim.innerWidth), tireW_inch = parseFloat(fTire.width)
+        if (!isNaN(rimW) && !isNaN(tireW_inch)) {
+          const tireW_mm = tireW_inch * 25.4 // Перевод дюймов в мм
+          const ratio = rimW / tireW_mm
+          const status = (ratio >= 0.45 && ratio <= 0.75) ? 'ok' : 'warn'
+          push(status, 'Переднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW_inch}" (~${Math.round(tireW_mm)}мм). Соотн. ${Math.round(ratio*100)}%`)
         }
       }
       if (rRim && rRim.innerWidth && rTire && rTire.width) {
-        const rimW = parseFloat(rRim.innerWidth), tireW = parseFloat(rTire.width)
-        if (!isNaN(rimW) && !isNaN(tireW)) {
-          const ratio = rimW / tireW
-          push((ratio >= 0.45 && ratio <= 0.75) ? 'ok' : 'warn', 'Заднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW}" (соотн. ${Math.round(ratio*100)}%)`)
+        const rimW = parseFloat(rRim.innerWidth), tireW_inch = parseFloat(rTire.width)
+        if (!isNaN(rimW) && !isNaN(tireW_inch)) {
+          const tireW_mm = tireW_inch * 25.4 // Перевод дюймов в мм
+          const ratio = rimW / tireW_mm
+          const status = (ratio >= 0.45 && ratio <= 0.75) ? 'ok' : 'warn'
+          push(status, 'Заднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW_inch}" (~${Math.round(tireW_mm)}мм). Соотн. ${Math.round(ratio*100)}%`)
         }
       }
 
