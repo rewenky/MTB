@@ -48,6 +48,8 @@
     
     .compat { background:var(--card); border-radius:12px; padding:16px; margin-top:20px; }
     .compat h2 { font-size:16px; margin-top:0; }
+    .compat-group { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .compat-group-title { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
     .summary-banner { padding:16px; border-radius:8px; font-size:16px; font-weight:bold; text-align:center; margin-bottom:16px; }
     .banner-ok { background:rgba(34,197,94,0.1); color:var(--ok); border:1px solid var(--ok); }
     .banner-fail { background:rgba(239,68,68,0.1); color:var(--bad); border:1px solid var(--bad); }
@@ -180,7 +182,7 @@
       tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
       rotor: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }],
       handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }],
-      stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }, { key: 'steererClamp', label: 'Шток', type: 'select', options: ['1-1/8"'] },
+      stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }, { key: 'steererClamp', label: 'Шток', type: 'select', options: ['1-1/8"'] }],
       grips: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }],
       headset: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип рулевой', type: 'select', options: ['EC', 'ZS', 'IS'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }],
       rearShock: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'DVO', 'Ohlins', 'Cane Creek', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'length', label: 'Длина (мм)', type: 'number' }, { key: 'stroke', label: 'Ход (мм)', type: 'number' }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Standard', 'Trunnion'] }]
@@ -236,7 +238,7 @@
       } else if (currentTab === 'cockpit') {
         subTabsEl.style.display = 'flex'; renderSubTabs(COCKPIT_PARTS); renderListInto(main, currentSubTab)
       } else if (currentTab === 'compat') {
-        subTabsEl.style.display = 'none'; ()
+        subTabsEl.style.display = 'none'; renderCompat()
       } else {
         subTabsEl.style.display = 'none'; renderListInto(main, currentTab)
       }
@@ -481,10 +483,6 @@
       }
 
       if (handlebar && handlebar.clamp && stem && stem.barClamp) push(handlebar.clamp === stem.barClamp ? 'ok' : 'fail', 'Руль ↔ Вынос', `Руль: ${handlebar.clamp} / Вынос: ${stem.barClamp}`)
-      if (stem && stem.steererClamp && fork && fork.steerer) {
-        const stemSteer = stem.steererClamp === '1.5-1-1/8"' ? 'Конусный 1.5-1-1/8"' : 'Прямой 1-1/8"'
-        push(stemSteer === fork.steerer ? 'ok' : 'fail', 'Вынос ↔ Вилка', `Вынос: ${stem.steererClamp} / Вилка: ${fork.steerer}`)
-      }
       if (headset && headset.steerer && fork && fork.steerer) {
         const hsSteer = headset.steerer === '1.5-1-1/8"' ? 'Конусный 1.5-1-1/8"' : 'Прямой 1-1/8"'
         push(hsSteer === fork.steerer ? 'ok' : 'fail', 'Рулевая ↔ Вилка (шток)', `Рулевая: ${headset.steerer} / Вилка: ${fork.steerer}`)
@@ -597,7 +595,7 @@
     document.getElementById('buildSaveForm').onsubmit = async (e) => {
       e.preventDefault()
       const name = document.getElementById('buildName').value, notes = document.getElementById('buildNotes').value
-      const buildData = {}; ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock'].forEach(id => { const el = document.getElementById(id); if (el) buildData[id] = el.value })
+      const buildData = {}; ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'].forEach(id => { const el = document.getElementById(id); if (el) buildData[id] = el.value })
       builds.push({ id: crypto.randomUUID(), name, notes, date: Date.now(), data: buildData })
       await saveBuilds(); document.getElementById('buildSaveDialog').close(); alert('Сборка сохранена в меню!')
     }
