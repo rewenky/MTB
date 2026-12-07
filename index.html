@@ -152,7 +152,7 @@
     const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG', 'SRAM Eagle', 'SRAM Transmission', 'Другое / Своё']
     
     const FIELDS = {
-      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' } }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }],
+      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }],
       fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }],
       crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }],
       bottomBracket: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'standard', label: 'Стандарт', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }],
@@ -213,7 +213,7 @@
       const allKeys = await keys()
       const itemKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('item_'))
       items = await Promise.all(itemKeys.map(k => get(k)))
-      items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)) // Сортируем по времени добавления
+      items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
       
       builds = (await get('mbtb_builds')) || []
       groupsets = (await get('mbtb_groupsets')) || []
@@ -292,7 +292,7 @@
       renderListInto(document.getElementById('listContainer'), currentSubTab)
     }
 
-function renderListInto(container, type) {
+    function renderListInto(container, type) {
       let list = items.filter(i => i.type === type && i.inWorkspace)
       if (['hub', 'rim', 'tire', 'rotor'].includes(type)) list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
       
@@ -358,8 +358,8 @@ function renderListInto(container, type) {
         })
         return `<select id="sel${name}">${optionsHtml}</select>`
       }
-
-main.innerHTML = `
+      
+      main.innerHTML = `
         <div class="compat">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <h2 style="margin:0;">Проверка сборки</h2>
@@ -393,7 +393,7 @@ main.innerHTML = `
           <div id="compatSummary"></div>
           <div id="compatResult"></div>
           
-                    <div class="weight-box" style="background: var(--bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-top: 16px;">
+          <div class="weight-box" style="background: var(--bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-top: 16px;">
             <h3 style="font-size: 14px; margin-top: 0; color: var(--accent);">⚖️ Итоги сборки</h3>
             <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px;">
               <span>Общий вес:</span> <strong id="autoWeight" style="color: var(--text);">0 г</strong>
@@ -422,13 +422,12 @@ main.innerHTML = `
       }
 
       const getSel = id => { const el = document.getElementById(id); return el ? items.find(x => x.id === el.value) : null }
-            const update = () => { 
+      
+      const update = () => { 
         const allIds = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire']
         
-        // 1. Сначала запускаем проверку совместимости
         renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'), getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'), getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'), getSel('selFRotor'), getSel('selRRotor'), getSel('selHandlebar'), getSel('selStem'), getSel('selGrips'), getSel('selHeadset'), getSel('selRearShock'), getSel('selFRim'), getSel('selRRim'), getSel('selFTire'), getSel('selRTire')) 
         
-        // 2. Считаем вес и цену
         let totalWeight = 0, totalPrice = 0
         let missingWeightNames = []
         
@@ -445,7 +444,6 @@ main.innerHTML = `
           }
         })
         
-        // 3. Выводим на экран
         const wEl = document.getElementById('autoWeight')
         const pEl = document.getElementById('autoPrice')
         const missEl = document.getElementById('missingWeight')
@@ -472,16 +470,13 @@ main.innerHTML = `
         }
       })
 
-      
       update()
     }
 
-     function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
+    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
-      // 1. БАЗОВАЯ ТАБЛИЦА ПАРНЫХ ПРОВЕРОК
-      // Каждая строка: { name: 'Название узла', a: объект1, fA: поле1, b: объект2, fB: поле2, msg: 'Причина ошибки' }
       const RULES = [
         { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
         { name: 'Система ↔ Рама', a: frame, fA: 'bb', b: crank, fB: 'bbStandard', msg: 'Система не подходит к каретке рамы' },
@@ -507,12 +502,14 @@ main.innerHTML = `
           if (valA === valB) {
             push('ok', r.name, `${valA}`)
           } else {
-            push('fail', r.name, `❌ ${r.msg}: ${valA} (у первой детали) ≠ ${valB} (у второй)`)
+            push('fail', r.name, `❌ ${r.msg}: ${valA} (деталь 1) ≠ ${valB} (деталь 2)`)
           }
         }
       })
 
-      // 2. ПРОВЕРКИ, КОТОРЫЕ ТРЕБУЮТ МАТЕМАТИКИ (Больше/Меньше)
+      if (frame && frame.maxChainring && crank && crank.chainringSize) {
+        push(Number(crank.chainringSize) <= Number(frame.maxChainring) ? 'ok' : 'fail', 'Звезда ↔ Рама (макс.)', `Система: ${crank.chainringSize}T / Рама макс: ${frame.maxChainring}T`)
+      }
       if (fork && fork.maxRotor && fRotor && fRotor.diameter) {
         push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `Ротор: ${fRotor.diameter} мм / Макс. вилки: ${fork.maxRotor} мм`)
       }
@@ -520,7 +517,6 @@ main.innerHTML = `
         push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `Ротор: ${rRotor.diameter} мм / Макс. рамы: ${frame.maxRotor} мм`)
       }
 
-      // 3. СКОРОСТИ И СЕМЕЙСТВО (Групповые проверки)
       const speedParts = [{ item: cassette, label: 'Кассета' }, { item: rder, label: 'Переключатель' }, { item: shifter, label: 'Манетка' }, { item: chain, label: 'Цепь' }].filter(p => p.item)
       if (speedParts.length >= 2) {
         const withSp = speedParts.filter(p => p.item.speeds), withoutSp = speedParts.filter(p => !p.item.speeds), uniq = [...new Set(withSp.map(p => p.item.speeds))]
@@ -541,7 +537,6 @@ main.innerHTML = `
         }
       }
 
-      // 4. ПРОВЕРКА UDH (по правке Клода)
       const usesTransmission = ecoParts.some(p => getEffectiveEcosystem(p.item) === 'SRAM Transmission')
       if (usesTransmission && frame) {
         if (frame.udh === 'Да') push('ok', 'UDH (Петух) для Transmission', 'Рама поддерживает UDH')
@@ -549,7 +544,6 @@ main.innerHTML = `
         else push('unknown', 'UDH (Петух) для Transmission', '❓ Не указано, есть ли UDH на раме')
       }
 
-      // 5. ОБОД И ПОКРЫШКА
       const checkTire = (rim, tire, label) => {
         if (rim && rim.innerWidth && tire && tire.width) {
           const rimW = parseFloat(rim.innerWidth), tireW = parseFloat(tire.width)
@@ -566,7 +560,6 @@ main.innerHTML = `
       checkTire(fRim, fTire, 'Переднее колесо (Обод ↔ Покрышка)')
       checkTire(rRim, rTire, 'Заднее колесо (Обод ↔ Покрышка)')
 
-      // --- СВОДКА ---
       const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
       if (checks.length === 0) {
         summaryEl.innerHTML = '<div class="summary-banner banner-warn">Выберите детали для проверки</div>'
@@ -593,7 +586,7 @@ main.innerHTML = `
       resultEl.innerHTML = displayChecks.map(c => `<div class="compat-row"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta" style="color: ${c.status === 'fail' ? 'var(--bad)' : 'inherit'}">${esc(c.detail)}</div></div></div>`).join('')
     }
 
-document.getElementById('openMenuBtn').onclick = () => document.getElementById('menuDialog').showModal()
+    document.getElementById('openMenuBtn').onclick = () => document.getElementById('menuDialog').showModal()
 
     window.openMenuSection = (section) => {
       document.getElementById('menuDialog').close()
@@ -763,7 +756,7 @@ document.getElementById('openMenuBtn').onclick = () => document.getElementById('
       }
     }
 
- document.getElementById('fab').onclick = () => {
+    document.getElementById('fab').onclick = () => {
       let type = (['groupset', 'wheels', 'cockpit'].includes(currentTab)) ? currentSubTab : currentTab
       if (currentTab === 'compat' || currentTab === 'builds' || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
       editingId = null; form.reset(); formType.value = type
@@ -786,6 +779,7 @@ document.getElementById('openMenuBtn').onclick = () => document.getElementById('
         if (idx !== -1) {
           const oldItem = items[idx]
           items[idx] = { ...processData(), id: editingId, isSaved: oldItem.isSaved, photoId: oldItem.photoId || null, createdAt: oldItem.createdAt || Date.now(), inWorkspace: true }
+        }
       } else { 
         items.push({ id: crypto.randomUUID(), ...processData(), isSaved: false, inWorkspace: true, createdAt: Date.now() }) 
       }
