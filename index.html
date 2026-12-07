@@ -232,8 +232,7 @@
 
     let tempPhotoBlob = null; 
 
-    const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (классика / AXS)', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
-
+        const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (механика)', 'SRAM Eagle AXS', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
     const HINTS = {
       chainline: "Расстояние от центра рамы до центра передней звезды. Если оно не совпадает с центром кассеты, цепь перекашивается и быстрее изнашивается. Для Boost (148) обычно нужно 52 мм, для Super Boost (157) — 55 мм.",
       ecosystem: "Указывает на совместимость хода тросика и шага кассеты. Внутри одного семейства (например, CUES) всё совместимо. CUES несовместим с HG.",
@@ -329,10 +328,11 @@
     async function saveGroupsets() { await set('mbtb_groupsets', groupsets) }
 
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
-    function getEffectiveEcosystem(item) {
+        function getEffectiveEcosystem(item) {
       if (!item || !item.ecosystem || item.ecosystem === 'Не указано') return null
       const eco = item.ecosystem
-      if (eco === 'SRAM Eagle' || eco === 'SRAM Eagle (классика / AXS)') return 'SRAM Eagle (классика / AXS)'
+      if (eco === 'SRAM Eagle' || eco === 'SRAM Eagle (механика)') return 'SRAM Eagle (механика)'
+      if (eco === 'SRAM Eagle AXS') return 'SRAM Eagle AXS'
       if (eco === 'SRAM Transmission' || eco === 'SRAM Eagle Transmission (T-Type, UDH)') return 'SRAM Eagle Transmission (T-Type, UDH)'
       if (eco === 'Shimano HG' || eco === 'Shimano HG (Deore / XT)') return 'Shimano HG (Deore / XT)'
       if (eco === 'Другое / Своё') return item.customEcosystem || 'Своё'
@@ -719,17 +719,18 @@
         }
       })
 
-      // Умная проверка колес
+            // Умная проверка колес (Mullet и совместимость)
       if (frame && frame.wheelSize && fork && fork.wheelSize) {
-        const fWheel = frame.wheelSize === 'Mullet' ? '29"' : frame.wheelSize
-        const kWheel = fork.wheelSize === 'Mullet' ? '29"' : fork.wheelSize
-        
-        if (fWheel === kWheel) {
-          push('ok', 'Размер колёс (рама + вилка)', `Совпадают: ${fWheel}`)
-        } else if (fWheel === '27.5"' && kWheel === '29"') {
-          push('warn', 'Размер колёс (рама + вилка)', `⚠️ Вилка 29" на раму 27.5". Колесо влезет, но изменится геометрия.`)
-        } else if (fWheel === '29"' && kWheel === '27.5"') {
-          push('fail', 'Размер колёс (рама + вилка)', `❌ Вилка 27.5" не подойдет для колеса 29". Колесо будет тереть.`)
+        // Определяем диаметр переднего колеса (если Mullet, значит спереди 29)
+        const frameFront = frame.wheelSize === 'Mullet' ? '29"' : frame.wheelSize;
+        const forkWheel = fork.wheelSize;
+
+        if (frameFront === forkWheel) {
+          push('ok', 'Переднее колесо (рама + вилка)', `Совпадают: ${frameFront}`);
+        } else if (frameFront === '27.5"' && forkWheel === '29"') {
+          push('warn', 'Переднее колесо (рама + вилка)', `⚠️ Вилка 29" на раму 27.5". Колесо влезет, но изменится геометрия.`);
+        } else if (frameFront === '29"' && forkWheel === '27.5"') {
+          push('fail', 'Переднее колесо (рама + вилка)', `❌ Вилка 27.5" не подойдет для колеса 29".`);
         }
       }
 
@@ -868,7 +869,7 @@
       if (fails.length > 0) { bannerClass = 'banner-fail'; bannerText = `⚠️ Найдены ошибки: ${fails.length}` } 
       else if (warns.length > 0) { bannerClass = 'banner-warn'; bannerText = `⚠️ Есть нюансы: ${warns.length}` } 
       else if (unknowns.length > 0) { bannerClass = 'banner-warn'; bannerText = `❓ Не всё удалось проверить: ${unknowns.length}` }
-      else { bannerClass = 'banner-ok'; bannerText = `✅ Всё совместимо (проверок: ${realChecks.length})` }
+      else { bannerClass = 'banner-ok'; bannerText = `✅ Все выполненные проверки пройдены (${realChecks.length})` }
       let displayChecks = realChecks
       if (fails.length > 0) displayChecks = realChecks.filter(c => c.status === 'fail' || c.status === 'warn')
       else if (warns.length > 0) displayChecks = realChecks.filter(c => c.status === 'warn' || c.status === 'unknown')
@@ -1138,6 +1139,12 @@
       window.renderBuildsTab()
     }
 
+        window.exportData = () => {
+      const data = { items, builds, groupsets }
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mbtb_backup.json`; a.click()
+    }
+    
         // --- ЭКСПОРТ В ZIP ---
     window.exportZip = async () => {
       if (!window.JSZip) return alert('Библиотека JSZip не загружена. Проверьте интернет.')
@@ -1176,7 +1183,7 @@
         if (!jsonFile) return alert('Ошибка: в архиве нет файла database.json')
         
         const d = JSON.parse(await jsonFile.async("string"))
-        if (!Array.isArray(d.items)) return alert('Ошибка формата базы')
+        if (!Array.isArray(d.items) || !Array.isArray(d.builds) || !Array.isArray(d.groupsets)) return alert('Ошибка формата базы')
         
         if (!confirm('Заменить все текущие данные данными из архива?')) return
 
@@ -1226,7 +1233,7 @@
       })
     }
 
-    document.getElementById('importFile').onchange = (e) => {
+        document.getElementById('importFile').onchange = (e) => {
       const file = e.target.files[0]; if (!file) return
       const reader = new FileReader()
       reader.onload = async (ev) => {
@@ -1234,12 +1241,18 @@
           const d = JSON.parse(ev.target.result)
           if (!Array.isArray(d.items)) throw new Error('bad')
           if (!confirm('Заменить все текущие данные данными из файла?')) return
-          for (const k of await keys()) if (typeof k === 'string' && k.startsWith('item_')) await del(k)
+          
+          // Очищаем и детали, и фото
+          for (const k of await keys()) {
+            if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
+          }
+          
           for (const it of d.items) await saveItem(it)
-          builds = d.builds || []; groupsets = d.groupsets || []
+          builds = Array.isArray(d.builds) ? d.builds : []
+          groupsets = Array.isArray(d.groupsets) ? d.groupsets : []
           await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {})
           alert('Загружено!'); location.reload()
-        } catch (err) { alert('Ошибка файла') }
+        } catch (err) { alert('Ошибка чтения JSON файла') }
       }
       reader.readAsText(file)
     }
