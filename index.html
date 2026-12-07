@@ -255,7 +255,7 @@
       handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }],
       stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }],
       grips: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }],
-      headset: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип рулевой', type: 'select', options: ['EC', 'ZS', 'IS'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }],
+      headset: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'headsetType', label: 'Тип рулевой', type: 'select', options: ['EC', 'ZS', 'IS'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }],
       rearShock: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'DVO', 'Ohlins', 'Cane Creek', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'length', label: 'Длина (мм)', type: 'number' }, { key: 'stroke', label: 'Ход (мм)', type: 'number' }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Standard', 'Trunnion'] }]
     }
 
@@ -611,7 +611,7 @@
         { name: 'Задний ротор ↔ Втулка', a: rHub, fA: 'rotorMount', b: rRotor, fB: 'mount', msg: 'Крепление ротора не совпадает' },
         { name: 'Руль ↔ Вынос', a: handlebar, fA: 'clamp', b: stem, fB: 'barClamp', msg: 'Диаметр руля не подходит к выносу' },
         { name: 'Рулевая ↔ Вилка', a: headset, fA: 'steerer', b: fork, fB: 'steerer', norm: steerType, msg: 'Шток вилки не подходит к рулевой' },
-        { name: 'Рулевая ↔ Рама', a: frame, fA: 'headset', b: headset, fB: 'type', norm: headNorm, msg: 'Тип рулевой не подходит к раме' },
+        { name: 'Рулевая ↔ Рама', a: frame, fA: 'headset', b: headset, fB: 'headsetType', norm: headNorm, msg: 'Тип рулевой не подходит к раме' },
         { name: 'Длина аморта ↔ Рама', a: frame, fA: 'shockLength', b: rearShock, fB: 'length', msg: 'Длина амортизатора не совпадает с рамой' },
         { name: 'Ход штока ↔ Рама', a: frame, fA: 'shockStroke', b: rearShock, fB: 'stroke', msg: 'Ход штока амортизатора не совпадает с рамой' },
         { name: 'Крепление аморта ↔ Рама', a: frame, fA: 'shockMount', b: rearShock, fB: 'mount', msg: 'Тип крепления амортизатора не совпадает' }
@@ -839,26 +839,6 @@
       photoFilterType = type;
       renderPhotoGallery();
     }
-    
-    function renderLibraryList() {
-      if (libraryCategory === 'root') {
-        const categories = { frame: 'Рамы', fork: 'Вилки', groupset: 'Групсет', hub: 'Втулки', rim: 'Обода', tire: 'Покрышки', rotor: 'Роторы', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Задний аморт' }
-        main.innerHTML = `<button class="btn-back" onclick="window.backToMain()" style="margin-bottom:12px;">← Назад на главную</button><div class="category-list">${Object.entries(categories).map(([key, label]) => {
-          const count = items.filter(i => (key === 'groupset' ? GROUPSET_PARTS.includes(i.type) : i.type === key) && i.isSaved).length
-          return `<div class="category-item" onclick="window.openLibraryCategory('${key}')"><div class="category-title">${label}</div><div class="category-count">${count}</div></div>`
-        }).join('')}</div>`
-      } else if (libraryCategory === 'groupsets') {
-                const html = savedItems.map(item => {
-          let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
-          const fields = FIELDS[item.type] || []
-          for (const f of fields) {
-            if (f.key === 'ecosystem') {
-              if (item.ecosystem && item.ecosystem !== 'Не указано') specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem)}</span></div>`
-            } else if (f.key === 'customBrand' || f.key === 'customEcosystem' || f.key === 'isSuspension') {
-            } else if (item[f.key]) {
-              specsHtml += `<div><span>${f.label}:</span> <span>${esc(item[f.key])}</span></div>`
-            }
-          }
           
           const thumbHtml = item.photoId ? `<img src="" class="card-thumbnail" data-photoid="${item.photoId}" style="max-height:120px; aspect-ratio:auto; margin-bottom:8px;">` : ''
 
