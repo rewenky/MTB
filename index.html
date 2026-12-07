@@ -348,14 +348,26 @@
       renderListInto(document.getElementById('listContainer'), currentSubTab)
     }
 
-    function renderListInto(container, type) {
+        function renderListInto(container, type) {
       let list = items.filter(i => i.type === type && i.inWorkspace)
       if (['hub', 'rim', 'tire', 'rotor'].includes(type)) list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
       
       if (!list.length) { 
         const icons = { frame: '🚲', fork: '🪝', crankset: '⚙️', bottomBracket: '🔩', cassette: '⚙️', rearDerailleur: '⚙️', shifter: '🎛', chain: '⛓', frontBrake: '🛑', rearBrake: '🛑', hub: '🛞', rim: '⭕', tire: '🛞', rotor: '💿', handlebar: '🛞', stem: '🔧', grips: '✊', headset: '🧭', rearShock: '🌀' }
         const icon = icons[type] || '📦'
-              container.innerHTML = list.map(item => {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">${icon}</div>
+            <div class="empty-title">Здесь пока пусто</div>
+            <div class="empty-desc">У вас еще нет добавленных деталей в этой категории. Самое время это исправить!</div>
+            <button class="btn-primary" onclick="document.getElementById('fab').click()">➕ Добавить деталь</button>
+          </div>
+        `
+        return 
+      }
+      
+      const fields = FIELDS[type] || []
+      container.innerHTML = list.map(item => {
         let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
         for (const f of fields) {
           if (f.key === 'ecosystem') {
@@ -368,7 +380,6 @@
         const badge = item.isSaved ? `<span style="color:var(--ok); font-size:12px;">(В библиотеке)</span>` : `<span style="color:var(--warn); font-size:12px;">(Черновик)</span>`
         const saveBtn = item.isSaved ? '' : `<button class="btn-save" onclick="window.saveToLibrary('${item.id}')">💾 В библиотеку</button>`
         
-        // 👇 ДОБАВЛЯЕМ МИНИАТЮРУ 👇
         const thumbHtml = item.photoId ? `<img src="" class="card-thumbnail" data-photoid="${item.photoId}" onclick="event.stopPropagation()">` : ''
         
         return `<div class="card">
@@ -380,7 +391,6 @@
         </div>`
       }).join('')
 
-      // 👇 АСИНХРОННО ЗАГРУЖАЕМ ФОТОГРАФИИ ДЛЯ КАРТОЧЕК 👇
       container.querySelectorAll('.card-thumbnail').forEach(async (img) => {
         const blob = await get(`photo_${img.dataset.photoid}`)
         if (blob) img.src = URL.createObjectURL(blob)
@@ -887,9 +897,9 @@
         form.querySelectorAll('input[type="checkbox"]').forEach(cb => { obj[cb.name] = cb.checked ? 'true' : 'false' })
         return obj
       }
-            let newPhotoId = editingId ? items.find(i => i.id === editingId)?.photoId : null;
       
-      // Если было загружено новое фото — сохраняем его
+      let newPhotoId = editingId ? items.find(i => i.id === editingId)?.photoId : null;
+      
       if (tempPhotoBlob) {
         newPhotoId = crypto.randomUUID();
         await set(`photo_${newPhotoId}`, tempPhotoBlob);
@@ -905,8 +915,13 @@
         items.push({ id: crypto.randomUUID(), ...processData(), isSaved: false, photoId: newPhotoId, inWorkspace: true, createdAt: Date.now() }) 
       }
       
-      tempPhotoBlob = null; // Сбрасываем временную переменную
-      // ... дальше твой код сохранения finalItem ...
+      tempPhotoBlob = null;
+      
+      const finalItem = editingId ? items.find(i => i.id === editingId) : items[items.length - 1]
+      if (finalItem) await saveItem(finalItem)
+      
+      form.reset(); dialog.close(); editingId = null; render()
+    }..
 
     window.deleteItem = async (id) => {
       const item = items.find(i => i.id === id)
