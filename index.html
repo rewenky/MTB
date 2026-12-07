@@ -562,7 +562,6 @@
         { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
         { name: 'Система ↔ Рама', a: frame, fA: 'bb', b: crank, fB: 'bbStandard', msg: 'Система не подходит к каретке рамы' },
         { name: 'Вал каретки ↔ Система', a: bb, fA: 'spindle', b: crank, fB: 'spindle', msg: 'Диаметр вала не совпадает' },
-        { name: 'Звезда ↔ Рама (макс)', a: frame, fA: 'maxChainring', b: crank, fB: 'chainringSize', msg: 'Звезда больше максимально допустимой для рамы' },
         { name: 'Задний тормоз ↔ Рама', a: frame, fA: 'brakeMount', b: rBrake, fB: 'mount', msg: 'Крепление калипера не совпадает с рамой' },
         { name: 'Передний тормоз ↔ Вилка', a: fork, fA: 'brakeMount', b: fBrake, fB: 'mount', msg: 'Крепление калипера не совпадает с вилкой' },
         { name: 'Задняя втулка ↔ Рама', a: frame, fA: 'rearAxle', b: rHub, fB: 'axle', msg: 'Ось втулки не подходит к дропаутам рамы' },
@@ -598,10 +597,22 @@
         push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `Ротор: ${rRotor.diameter} мм / Макс. рамы: ${frame.maxRotor} мм`)
       }
       
-      // Проверка чейнлайна (с допуском 2 мм)
+            // Проверка чейнлайна (умная логика)
       if (frame && frame.chainline && crank && crank.chainline) {
         const diff = Math.abs(Number(frame.chainline) - Number(crank.chainline))
-        push(diff <= 2 ? 'ok' : 'fail', 'Чейнлайн (Линия цепи)', `Рама: ${frame.chainline} мм / Система: ${crank.chainline} мм. Разница: ${diff} мм ${diff > 2 ? '(сильный перекос!)' : ''}`)
+        let status = 'fail'
+        let note = ''
+        
+        if (diff <= 2) {
+          status = 'ok'
+        } else if (diff <= 4) {
+          status = 'warn'
+          note = '(допустимое смещение, но цепь будет под углом)'
+        } else {
+          note = '(слишком большая разница, сильный перекос)'
+        }
+
+        push(status, 'Чейнлайн (Линия цепи)', `Рама: ${frame.chainline} мм / Система: ${crank.chainline} мм. Разница: ${diff} мм ${note}`)
       }
 
       const speedParts = [{ item: cassette, label: 'Кассета' }, { item: rder, label: 'Переключатель' }, { item: shifter, label: 'Манетка' }, { item: chain, label: 'Цепь' }].filter(p => p.item)
