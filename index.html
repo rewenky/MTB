@@ -586,7 +586,7 @@
 
       const steerType = v => /^(Конус|1\.5)/.test(v) ? 'tapered' : 'straight'
       const wheelNorm = v => v === 'Mullet' ? '29"' : v
-      const headNorm = v => String(v).split(' ')[0]
+      const headNorm = v => { const m = String(v).match(/(EC|ZS|IS)/); return m ? m[0] : null; }
 
       const RULES = [
         { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
@@ -602,20 +602,37 @@
         { name: 'Руль ↔ Вынос', a: handlebar, fA: 'clamp', b: stem, fB: 'barClamp', msg: 'Диаметр руля не подходит к выносу' },
         { name: 'Рулевая ↔ Вилка', a: headset, fA: 'steerer', b: fork, fB: 'steerer', norm: steerType, msg: 'Шток вилки не подходит к рулевой' },
         { name: 'Рулевая ↔ Рама', a: frame, fA: 'headset', b: headset, fB: 'type', norm: headNorm, msg: 'Тип рулевой не подходит к раме' },
-        { name: 'Размер колёс', a: frame, fA: 'wheelSize', b: fork, fB: 'wheelSize', norm: wheelNorm, msg: 'Размер колёс рамы и вилки не совпадает' },
         { name: 'Длина аморта ↔ Рама', a: frame, fA: 'shockLength', b: rearShock, fB: 'length', msg: 'Длина амортизатора не совпадает с рамой' },
         { name: 'Ход штока ↔ Рама', a: frame, fA: 'shockStroke', b: rearShock, fB: 'stroke', msg: 'Ход штока амортизатора не совпадает с рамой' },
         { name: 'Крепление аморта ↔ Рама', a: frame, fA: 'shockMount', b: rearShock, fB: 'mount', msg: 'Тип крепления амортизатора не совпадает' }
       ]
 
-            RULES.forEach(r => {
+                  RULES.forEach(r => {
         if (r.a && r.a[r.fA] && r.b && r.b[r.fB]) {
           const n = r.norm || (x => x)
           const valA = String(r.a[r.fA]), valB = String(r.b[r.fB])
-          const ok = n(valA) === n(valB)
+          const normA = n(valA), normB = n(valB)
+          
+          if (normA === null || normB === null || normA === 'undefined' || normB === 'undefined') return
+          
+          const ok = normA === normB
           push(ok ? 'ok' : 'fail', r.name, ok ? valA : `${r.msg}: ${valA} против ${valB}`)
         }
       })
+
+            // Умная проверка колес
+      if (frame && frame.wheelSize && fork && fork.wheelSize) {
+        const fWheel = frame.wheelSize === 'Mullet' ? '29"' : frame.wheelSize
+        const kWheel = fork.wheelSize === 'Mullet' ? '29"' : fork.wheelSize
+        
+        if (fWheel === kWheel) {
+          push('ok', 'Размер колёс (рама + вилка)', `Совпадают: ${fWheel}`)
+        } else if (fWheel === '27.5"' && kWheel === '29"') {
+          push('warn', 'Размер колёс (рама + вилка)', `⚠️ Вилка 29" на раму 27.5". Колесо влезет, но изменится геометрия.`)
+        } else if (fWheel === '29"' && kWheel === '27.5"') {
+          push('fail', 'Размер колёс (рама + вилка)', `❌ Вилка 27.5" не подойдет для колеса 29". Колесо будет тереть.`)
+        }
+      }
 
       if (frame && frame.maxChainring && crank && crank.chainringSize) {
         push(Number(crank.chainringSize) <= Number(frame.maxChainring) ? 'ok' : 'fail', 'Звезда ↔ Рама (макс.)', `Система: ${crank.chainringSize}T / Рама макс: ${frame.maxChainring}T`)
@@ -821,10 +838,40 @@
           return `<div class="category-item" onclick="window.openLibraryCategory('${key}')"><div class="category-title">${label}</div><div class="category-count">${count}</div></div>`
         }).join('')}</div>`
       } else if (libraryCategory === 'groupsets') {
+                const html = savedItems.map(item => {
+          let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
+          const fields = FIELDS[item.type] || []
+          for (const f of fields) {
+            if (f.key === 'ecosystem') {
+              if (item.ecosystem && item.ecosystem !== 'Не указано') specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem)}</span></div>`
+            } else if (f.key === 'customBrand' || f.key === 'customEcosystem' || f.key === 'isSuspension') {
+            } else if (item[f.key]) {
+              specsHtml += `<div><span>${f.label}:</span> <span>${esc(item[f.key])}</span></div>`
+            }
+          }
+          
+          const thumbHtml = item.photoId ? `<img src="" class="card-thumbnail" data-photoid="${item.photoId}" style="max-height:120px; aspect-ratio:auto; margin-bottom:8px;">` : ''
+
+          return `<div class="card">
+            ${thumbHtml}
+            <h3>${esc(displayBrand)} ${esc(item.model)} ${item.position ? `(${item.position})` : ''}</h3>
+            <div class="meta">${TYPE_NAMES[item.type]}</div>
+            <div class="specs">${specsHtml}</div>
+            <div class="actions"><button class="btn-primary" onclick="window.addToWorkspaceFromLibrary('${item.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteFromLibrary('${item.id}')">Удалить навсегда</button></div>
+          </div>`
+        }).join('')
+
         main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
-          <div class="empty">Сохраненных групсетов: ${groupsets.length}</div>
-          ${groupsets.map(g => `<div class="card"><h3>${esc(g.name)}</h3><div class="meta">Деталей в наборе: ${g.partIds.length}</div><div class="actions"><button class="btn-primary" onclick="window.loadGroupsetToWorkspace('${g.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteGroupset('${g.id}')">Удалить</button></div></div>`).join('')}
+          ${savedItems.length ? html : '<div class="empty">В этой категории пока пусто.</div>'}
         `
+        
+        // Подгружаем миниатюры
+        setTimeout(() => {
+          main.querySelectorAll('.card-thumbnail').forEach(async (img) => {
+            const blob = await get(`photo_${img.dataset.photoid}`)
+            if (blob) img.src = URL.createObjectURL(blob)
+          })
+        }, 0)
       } else if (libraryCategory === 'groupset') {
         const savedItems = items.filter(i => i.type === currentLibrarySubTab && i.isSaved)
         main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
