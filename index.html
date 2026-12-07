@@ -393,7 +393,16 @@ main.innerHTML = `
           <div id="compatSummary"></div>
           <div id="compatResult"></div>
           
-          <div class="weight-box"><h3 style="font-size:14px; margin-top:0; color:var(--muted);">⚖️ Вес (граммы)</h3><div class="weight-grid"><div class="weight-input">Рама <input type="number" class="w-input"></div><div class="weight-input">Вилка <input type="number" class="w-input"></div><div class="weight-input">Групсет <input type="number" class="w-input"></div><div class="weight-input">Колёса <input type="number" class="w-input"></div><div class="weight-input">Рулевое <input type="number" class="w-input"></div><div class="weight-input">Аморт <input type="number" class="w-input"></div></div><div class="total-weight" id="totalWeight">Итого: 0 г</div></div>
+                    <div class="weight-box" style="background: var(--bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-top: 16px;">
+            <h3 style="font-size: 14px; margin-top: 0; color: var(--accent);">⚖️ Итоги сборки</h3>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px;">
+              <span>Общий вес:</span> <strong id="autoWeight" style="color: var(--text);">0 г</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px;">
+              <span>Общая цена:</span> <strong id="autoPrice" style="color: var(--ok);">0 руб</strong>
+            </div>
+            <div id="missingWeight" style="font-size: 12px; color: var(--warn); margin-top: 8px; display: none;"></div>
+          </div>
           <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);"><button class="btn-primary" onclick="window.openSaveBuildDialog()">💾 Сохранить сборку</button></div>
         </div>`
 
@@ -413,8 +422,45 @@ main.innerHTML = `
       }
 
       const getSel = id => { const el = document.getElementById(id); return el ? items.find(x => x.id === el.value) : null }
-      const update = () => { 
+            const update = () => { 
+        const allIds = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire']
+        
+        // 1. Сначала запускаем проверку совместимости
         renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'), getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'), getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'), getSel('selFRotor'), getSel('selRRotor'), getSel('selHandlebar'), getSel('selStem'), getSel('selGrips'), getSel('selHeadset'), getSel('selRearShock'), getSel('selFRim'), getSel('selRRim'), getSel('selFTire'), getSel('selRTire')) 
+        
+        // 2. Считаем вес и цену
+        let totalWeight = 0, totalPrice = 0
+        let missingWeightNames = []
+        
+        allIds.forEach(id => {
+          const item = getSel(id)
+          if (item) {
+            if (item.weight && !isNaN(Number(item.weight))) {
+              totalWeight += Number(item.weight)
+            } else {
+              const ruNames = { selFrame: 'Рама', selFork: 'Вилка', selCrank: 'Система', selBB: 'Каретка', selCassette: 'Кассета', selRDer: 'Переключатель', selShifter: 'Манетка', selChain: 'Цепь', selFBrake: 'Тормоз перед', selRBrake: 'Тормоз зад', selFHub: 'Втулка перед', selRHub: 'Втулка зад', selFRotor: 'Ротор перед', selRRotor: 'Ротор зад', selHandlebar: 'Руль', selStem: 'Вынос', selGrips: 'Грипсы', selHeadset: 'Рулевая', selRearShock: 'Аморт', selFRim: 'Обод перед', selRRim: 'Обод зад', selFTire: 'Покрышка перед', selRTire: 'Покрышка зад' }
+              missingWeightNames.push(ruNames[id] || id)
+            }
+            if (item.price && !isNaN(Number(item.price))) totalPrice += Number(item.price)
+          }
+        })
+        
+        // 3. Выводим на экран
+        const wEl = document.getElementById('autoWeight')
+        const pEl = document.getElementById('autoPrice')
+        const missEl = document.getElementById('missingWeight')
+        
+        if (wEl) wEl.textContent = `${totalWeight.toLocaleString('ru-RU')} г`
+        if (pEl) pEl.textContent = `${totalPrice.toLocaleString('ru-RU')} руб`
+        
+        if (missEl) {
+          if (missingWeightNames.length > 0) {
+            missEl.style.display = 'block'
+            missEl.textContent = `⚠️ Вес не указан у: ${missingWeightNames.join(', ')}`
+          } else {
+            missEl.style.display = 'none'
+          }
+        }
       }
       
       ;['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'].forEach(id => {
@@ -426,7 +472,7 @@ main.innerHTML = `
         }
       })
 
-      document.querySelectorAll('.w-input').forEach(input => { input.oninput = () => { let total = 0; document.querySelectorAll('.w-input').forEach(i => total += Number(i.value) || 0); document.getElementById('totalWeight').textContent = `Итого: ${total} г` } })
+      
       update()
     }
 
