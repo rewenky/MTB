@@ -720,6 +720,51 @@
       })
 
       // Умная проверка колес
+            // --- УМНЫЕ ПРОВЕРКИ (Шаг 3) ---
+
+      // 1. Проверка ширины покрышки (Рама ↔ Покрышка)
+      const checkTireClearance = (frameMax, tire, label) => {
+        if (frameMax && tire && tire.width) {
+          const maxW = parseFloat(frameMax)
+          const tireW = parseFloat(tire.width)
+          if (!isNaN(maxW) && !isNaN(tireW)) {
+            push(tireW <= maxW ? 'ok' : 'fail', label, `Макс. рамы: ${maxW}" / Покрышка: ${tireW}" ${tireW > maxW ? '(Будет тереть!)' : ''}`)
+          }
+        }
+      }
+      if (frame) {
+        checkTireClearance(frame.maxTireWidth, fTire, 'Передняя покрышка ↔ Рама (клиренс)')
+        checkTireClearance(frame.maxTireWidth, rTire, 'Задняя покрышка ↔ Рама (клиренс)')
+      }
+
+      // 2. Проверка емкости переключателя (Кассета ↔ Переключатель)
+      if (cassette && cassette.range && rder && rder.maxCassette) {
+        // Парсим диапазон кассеты (например, из "10-52T" достаем 52)
+        const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
+        const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
+        
+        // Парсим макс. звезду переключателя (например, из "52T" достаем 52)
+        const rderMatch = String(rder.maxCassette).match(/(\d+)/)
+        const maxRder = rderMatch ? parseInt(rderMatch[1]) : null
+
+        if (maxCog && maxRder) {
+          push(maxCog <= maxRder ? 'ok' : 'fail', 'Кассета ↔ Переключатель (емкость)', `Макс. звезда кассеты: ${maxCog}T / Переключатель рассчитан на: ${maxRder}T ${maxCog > maxRder ? '(Не хватит емкости!)' : ''}`)
+        }
+      }
+
+      // 3. Калькулятор длины цепи
+      if (crank && crank.chainringSize && cassette && cassette.range) {
+        const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
+        const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
+        const frontRing = parseInt(crank.chainringSize)
+
+        if (maxCog && frontRing) {
+          // Формула: (Большая спереди + Большая сзади) + 4 звена (2 внутренних + 2 внешних) + замок
+          const recommendedLinks = frontRing + maxCog + 4
+          push('unknown', 'Рекомендуемая длина цепи', `Для ${frontRing}T спереди и ${maxCog}T сзади: ~${recommendedLinks} звеньев (метод "большая + большая + 4")`)
+        }
+      }
+      
       if (frame && frame.wheelSize && fork && fork.wheelSize) {
         const fWheel = frame.wheelSize === 'Mullet' ? '29"' : frame.wheelSize
         const kWheel = fork.wheelSize === 'Mullet' ? '29"' : fork.wheelSize
