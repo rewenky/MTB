@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f172a">
   <title>МТБ Библиотека</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
@@ -171,10 +172,25 @@
     </form>
   </dialog>
   
-  <dialog id="exportDialog">
+   <dialog id="exportDialog">
     <h2>💾 Экспорт / Импорт</h2>
-    <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">Сохраните копию всех ваших данных (детали и сборки) в файл. (Внимание: фото в JSON не сохраняются).</p>
-    <div class="actions" style="flex-direction:column;"><button class="btn-primary" onclick="window.exportData()">Скачать базу (JSON)</button><label class="btn-edit" style="text-align:center; cursor:pointer; display:block;">Загрузить базу<input type="file" id="importFile" style="display:none;" accept=".json"></label></div>
+    <p style="font-size:14px; color:var(--muted); margin-bottom:16px;">Сохраните копию всех ваших данных (детали, сборки и фотографии) в один файл.</p>
+    
+    <div class="actions" style="flex-direction:column; gap:8px;">
+      <button class="btn-primary" onclick="window.exportZip()">📦 Скачать базу с фото (ZIP)</button>
+      <button class="btn-edit" onclick="window.exportData()" style="font-size:12px; padding:6px;">Скачать только текст (JSON)</button>
+      
+      <hr style="border-color:var(--border); margin:12px 0; width:100%;">
+      
+      <label class="btn-primary" style="text-align:center; cursor:pointer; display:block; padding:10px;">
+        📂 Загрузить ZIP архив
+        <input type="file" id="importZipFile" style="display:none;" accept=".zip">
+      </label>
+      <label class="btn-edit" style="text-align:center; cursor:pointer; display:block; font-size:12px; padding:6px;">
+        Загрузить JSON
+        <input type="file" id="importFile" style="display:none;" accept=".json">
+      </label>
+    </div>
     <div class="form-actions" style="margin-top:20px;"><button type="button" class="btn-danger" onclick="document.getElementById('exportDialog').close()">Закрыть</button></div>
   </dialog>
   
@@ -468,9 +484,10 @@
         main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
           ${savedItems.length ? savedItems.map(item => `<div class="card"><h3>${esc(item.brand)} ${esc(item.model)}</h3><div class="meta">${TYPE_NAMES[item.type]}</div><div class="actions"><button class="btn-primary" onclick="window.addToWorkspaceFromLibrary('${item.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteFromLibrary('${item.id}')">Удалить навсегда</button></div></div>`).join('') : '<div class="empty">В этой категории пока пусто.</div>'}
         `
-      } else {
+            } else {
         const savedItems = items.filter(i => i.type === libraryCategory && i.isSaved)
         
+        // Генерируем HTML карточек
         const html = savedItems.map(item => {
           let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
           const fields = FIELDS[item.type] || []
@@ -484,8 +501,9 @@
           }
           
           const thumbHtml = item.photoId ? `<img src="" class="card-thumbnail" data-photoid="${item.photoId}" style="max-height:120px; aspect-ratio:auto; margin-bottom:8px;">` : ''
+          const searchText = `${displayBrand} ${item.model} ${TYPE_NAMES[item.type]}`.toLowerCase()
 
-          return `<div class="card">
+          return `<div class="card" data-searchtext="${esc(searchText)}">
             ${thumbHtml}
             <h3>${esc(displayBrand)} ${esc(item.model)} ${item.position ? `(${item.position})` : ''}</h3>
             <div class="meta">${TYPE_NAMES[item.type]}</div>
@@ -494,10 +512,18 @@
           </div>`
         }).join('')
 
+        // Отрисовываем с полем поиска
         main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
-          ${savedItems.length ? html : '<div class="empty">В этой категории пока пусто.</div>'}
+          ${savedItems.length ? `<input type="text" placeholder="🔍 Поиск по бренду или модели..." style="margin-bottom:12px; width:100%;" oninput="window.filterLibraryItems(this.value)" value="${esc(librarySearchQuery)}">` : ''}
+          <div id="libraryListContainer">
+            ${savedItems.length ? html : '<div class="empty">В этой категории пока пусто.</div>'}
+          </div>
         `
         
+        // Восстанавливаем фильтр (если пользователь вернулся назад)
+        if (librarySearchQuery) window.filterLibraryItems(librarySearchQuery)
+
+        // Загружаем миниатюры
         setTimeout(() => {
           main.querySelectorAll('.card-thumbnail').forEach(async (img) => {
             const blob = await get(`photo_${img.dataset.photoid}`)
@@ -505,7 +531,6 @@
           })
         }, 0)
       }
-    }
 
     function renderCompat() {
       const getItems = type => items.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
@@ -1059,10 +1084,93 @@
       window.renderBuildsTab()
     }
 
-    window.exportData = () => {
+        // --- ЭКСПОРТ В ZIP ---
+    window.exportZip = async () => {
+      if (!window.JSZip) return alert('Библиотека JSZip не загружена. Проверьте интернет.')
+      const zip = new JSZip()
+      
+      // Сохраняем текстовые данные
       const data = { items, builds, groupsets }
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mbtb_backup.json`; a.click()
+      zip.file("database.json", JSON.stringify(data, null, 2))
+
+      // Сохраняем фото
+      const photoFolder = zip.folder("photos")
+      const allKeys = await keys()
+      const photoKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('photo_'))
+
+      for (const key of photoKeys) {
+        const blob = await get(key)
+        if (blob) photoFolder.file(`${key}.jpg`, blob)
+      }
+
+      zip.generateAsync({ type: "blob" }).then((content) => {
+        const url = URL.createObjectURL(content)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `mbtb_backup_${new Date().toISOString().slice(0,10)}.zip`
+        a.click()
+        URL.revokeObjectURL(url)
+      })
+    }
+
+    // --- ИМПОРТ ИЗ ZIP ---
+    document.getElementById('importZipFile').onchange = async (e) => {
+      const file = e.target.files[0]; if (!file) return
+      try {
+        const zip = await JSZip.loadAsync(file)
+        const jsonFile = zip.file("database.json")
+        if (!jsonFile) return alert('Ошибка: в архиве нет файла database.json')
+        
+        const d = JSON.parse(await jsonFile.async("string"))
+        if (!Array.isArray(d.items)) return alert('Ошибка формата базы')
+        
+        if (!confirm('Заменить все текущие данные данными из архива?')) return
+
+        // Очищаем старую базу
+        for (const k of await keys()) {
+          if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
+        }
+
+        // Восстанавливаем детали
+        for (const it of d.items) await saveItem(it)
+        
+        // Восстанавливаем фото
+        const photoFolder = zip.folder("photos")
+        const photoPromises = []
+        photoFolder.forEach((relativePath, zipEntry) => {
+          if (relativePath.endsWith('.jpg')) {
+            photoPromises.push(zipEntry.async("blob").then(blob => {
+              const key = relativePath.replace('.jpg', '')
+              return { key, blob }
+            }))
+          }
+        })
+        
+        const photos = await Promise.all(photoPromises)
+        for (const p of photos) await set(p.key, p.blob)
+
+        builds = d.builds || []; groupsets = d.groupsets || []
+        await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {})
+        alert('База с фото успешно загружена!')
+        location.reload()
+      } catch (err) {
+        alert('Ошибка при чтении ZIP файла')
+      }
+    }
+
+    // --- ПОИСК ПО БИБЛИОТЕКЕ ---
+    let librarySearchQuery = ''
+    
+    window.filterLibraryItems = (query) => {
+      librarySearchQuery = query.toLowerCase()
+      const container = document.getElementById('libraryListContainer')
+      if (!container) return
+      
+      const cards = container.querySelectorAll('.card')
+      cards.forEach(card => {
+        const text = card.dataset.searchtext || ''
+        card.style.display = text.includes(librarySearchQuery) ? 'block' : 'none'
+      })
     }
 
     document.getElementById('importFile').onchange = (e) => {
