@@ -92,6 +92,11 @@
     .photo-upload-area { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; background: var(--bg); border: 1px dashed var(--border); border-radius: 8px; }
     .photo-preview { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); }
     .card-thumbnail { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; cursor: pointer; border: 1px solid var(--border); }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+    .photo-grid-item { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1px solid var(--border); }
+    .photo-filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 12px; }
+    .photo-filter-btn { padding: 6px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; font-size: 13px; white-space: nowrap; }
+    .photo-filter-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -118,6 +123,7 @@
     <div class="menu-grid">
       <div class="menu-item" onclick="window.openMenuSection('builds')">📁 Мои сборки</div>
       <div class="menu-item" onclick="window.openMenuSection('library')">📚 Библиотека деталей</div>
+      <div class="menu-item" onclick="window.openMenuSection('photos')">📸 Библиотека фото</div>
       <div class="menu-item" onclick="window.openMenuSection('groupsets')">📦 Мои групсеты</div>
       <div class="menu-item" onclick="window.openMenuSection('torque')">🔧 Моменты затяжки</div>
       <div class="menu-item" onclick="window.openMenuSection('export')">💾 Экспорт / Импорт</div>
@@ -671,8 +677,69 @@
       else if (section === 'builds') { libraryCategory = null; currentTab = 'builds'; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); renderBuilds() }
       else if (section === 'library') { libraryCategory = 'root'; render() }
       else if (section === 'groupsets') { libraryCategory = 'groupsets'; render() }
+      else if (section === 'photos') { libraryCategory = null; currentTab = 'photos'; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); renderPhotoGallery() }
     }
 
+        let photoFilterType = 'all';
+
+    async function renderPhotoGallery() {
+      // Собираем все фото из базы
+      const allKeys = await keys();
+      const photoKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('photo_'));
+      
+      // Получаем все объекты фото
+      const photos = await Promise.all(photoKeys.map(async k => {
+        const blob = await get(k);
+        const id = k.replace('photo_', '');
+        // Ищем, к какой детали относится это фото
+        const item = items.find(i => i.photoId === id);
+        return { id, blob, itemType: item ? item.type : 'other', itemName: item ? `${item.brand} ${item.model}` : 'Неизвестно' };
+      }));
+
+      // Фильтруем по выбранной категории
+      const filteredPhotos = photoFilterType === 'all' ? photos : photos.filter(p => p.itemType === photoFilterType);
+
+      // Создаем кнопки фильтров (Все, Рамы, Вилки и т.д.)
+      const categories = { all: 'Все фото', frame: 'Рамы', fork: 'Вилки', crankset: 'Система', cassette: 'Кассеты', hub: 'Втулки', rim: 'Обода', tire: 'Покрышки' };
+      
+      main.innerHTML = `
+        <button class="btn-back" onclick="window.backToMain()" style="margin-bottom:12px;">← Назад на главную</button>
+        <div class="photo-filter">
+          ${Object.entries(categories).map(([key, label]) => `
+            <button class="photo-filter-btn ${photoFilterType === key ? 'active' : ''}" onclick="window.setPhotoFilter('${key}')">${label}</button>
+          `).join('')}
+        </div>
+        
+        <div id="photoGridContainer" class="photo-grid">
+          ${filteredPhotos.length ? '' : '<div class="empty" style="grid-column: 1 / -1;">Нет фотографий в этой категории. Добавьте их в карточках деталей.</div>'}
+        </div>
+      `
+
+      // Асинхронно подгружаем картинки в сетку
+      const grid = document.getElementById('photoGridContainer');
+      filteredPhotos.forEach(async (p) => {
+        const url = URL.createObjectURL(p.blob);
+        const img = document.createElement('img');
+        img.src = url;
+        img.className = 'photo-grid-item';
+        img.title = p.itemName;
+        img.onclick = () => {
+          // Создаем временное окно для просмотра в полном размере
+          const fullDialog = document.createElement('dialog');
+          fullDialog.innerHTML = `<img src="${url}" style="width:100%; border-radius:8px; margin-bottom:12px;"><div style="text-align:center;"><button class="btn-primary" onclick="this.closest('dialog').remove()">Закрыть</button></div>`;
+          document.body.appendChild(fullDialog);
+          fullDialog.showModal();
+          fullDialog.onclose = () => fullDialog.remove();
+        };
+        grid.appendChild(img);
+      });
+    }
+
+    window.setPhotoFilter = (type) => {
+      photoFilterType = type;
+      renderPhotoGallery();
+    }
+    
     function renderLibraryList() {
       if (libraryCategory === 'root') {
         const categories = { frame: 'Рамы', fork: 'Вилки', groupset: 'Групсет', hub: 'Втулки', rim: 'Обода', tire: 'Покрышки', rotor: 'Роторы', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Задний аморт' }
