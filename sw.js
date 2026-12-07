@@ -1,4 +1,4 @@
-const CACHE = 'mbtb-v45'
+const CACHE = 'mbtb-v46'
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg']
 
 self.addEventListener('install', e => {
