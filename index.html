@@ -233,7 +233,8 @@
       rearAxle: "Стандарт задней оси. Boost 148x12 — современный, 142x12 — старый. 157x12 (Super Boost) — для ДХ/Эндуро. Должен совпадать с рамой.",
       'rotor.mount': "Крепление ротора к втулке. 6-bolt — на 6 болтов, Center Lock — на резьбовую гайку.",
       'rearShock.mount': "Крепление амортизатора: Standard (проушины) или Trunnion (втулка).",
-      'brake.mount': "Крепление тормоза. Post Mount — болты в раму. IS — через адаптер. Flat Mount — шоссе.",
+      'frontBrake.mount': "Крепление тормоза. Post Mount — болты в раму. IS — через адаптер. Flat Mount — шоссе.",
+      'rearBrake.mount': "Крепление тормоза. Post Mount — болты в раму. IS — через адаптер. Flat Mount — шоссе.",
     }
     
     const FIELDS = {
@@ -385,53 +386,62 @@
       renderListInto(document.getElementById('listContainer'), currentSubTab)
     }
 
-        function renderListInto(container, type) {
-      let list = items.filter(i => i.type === type && i.inWorkspace)
-      if (['hub', 'rim', 'tire', 'rotor'].includes(type)) list.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
-      
-      if (!list.length) { 
-        const icons = { frame: '🚲', fork: '🪝', crankset: '⚙️', bottomBracket: '🔩', cassette: '⚙️', rearDerailleur: '⚙️', shifter: '🎛', chain: '⛓', frontBrake: '🛑', rearBrake: '🛑', hub: '🛞', rim: '⭕', tire: '🛞', rotor: '💿', handlebar: '🛞', stem: '🔧', grips: '✊', headset: '🧭', rearShock: '🌀' }
-        const icon = icons[type] || '📦'
-        container.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-icon">${icon}</div>
-            <div class="empty-title">Здесь пока пусто</div>
-            <div class="empty-desc">У вас еще нет добавленных деталей в этой категории. Самое время это исправить!</div>
-            <button class="btn-primary" onclick="document.getElementById('fab').click()">➕ Добавить деталь</button>
-          </div>
+            function renderLibraryList() {
+      if (libraryCategory === 'root') {
+        const categories = { frame: 'Рамы', fork: 'Вилки', groupset: 'Групсет', hub: 'Втулки', rim: 'Обода', tire: 'Покрышки', rotor: 'Роторы', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Задний аморт' }
+        main.innerHTML = `<button class="btn-back" onclick="window.backToMain()" style="margin-bottom:12px;">← Назад на главную</button><div class="category-list">${Object.entries(categories).map(([key, label]) => {
+          const count = items.filter(i => (key === 'groupset' ? GROUPSET_PARTS.includes(i.type) : i.type === key) && i.isSaved).length
+          return `<div class="category-item" onclick="window.openLibraryCategory('${key}')"><div class="category-title">${label}</div><div class="category-count">${count}</div></div>`
+        }).join('')}</div>`
+      } else if (libraryCategory === 'groupsets') {
+        // 👇 ИСПРАВЛЕНО: Здесь снова отрисовываются ГРУПСЕТЫ
+        main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
+          <div class="empty">Сохраненных групсетов: ${groupsets.length}</div>
+          ${groupsets.map(g => `<div class="card"><h3>${esc(g.name)}</h3><div class="meta">Деталей в наборе: ${g.partIds.length}</div><div class="actions"><button class="btn-primary" onclick="window.loadGroupsetToWorkspace('${g.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteGroupset('${g.id}')">Удалить</button></div></div>`).join('')}
         `
-        return 
-      }
-      
-      const fields = FIELDS[type] || []
-      container.innerHTML = list.map(item => {
-        let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
-        for (const f of fields) {
-          if (f.key === 'ecosystem') {
-            if (item.ecosystem && item.ecosystem !== 'Не указано') specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem)}</span></div>`
-          } else if (f.key === 'customBrand' || f.key === 'customEcosystem' || f.key === 'isSuspension') {
-          } else if (item[f.key]) {
-            specsHtml += `<div><span>${f.label}:</span> <span>${esc(item[f.key])}</span></div>`
+      } else if (libraryCategory === 'groupset') {
+        const savedItems = items.filter(i => i.type === currentLibrarySubTab && i.isSaved)
+        main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
+          ${savedItems.length ? savedItems.map(item => `<div class="card"><h3>${esc(item.brand)} ${esc(item.model)}</h3><div class="meta">${TYPE_NAMES[item.type]}</div><div class="actions"><button class="btn-primary" onclick="window.addToWorkspaceFromLibrary('${item.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteFromLibrary('${item.id}')">Удалить навсегда</button></div></div>`).join('') : '<div class="empty">В этой категории пока пусто.</div>'}
+        `
+      } else {
+        // 👇 ИСПРАВЛЕНО: Здесь отрисовываются ДЕТАЛИ с характеристиками и миниатюрами
+        const savedItems = items.filter(i => i.type === libraryCategory && i.isSaved)
+        
+        const html = savedItems.map(item => {
+          let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
+          const fields = FIELDS[item.type] || []
+          for (const f of fields) {
+            if (f.key === 'ecosystem') {
+              if (item.ecosystem && item.ecosystem !== 'Не указано') specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem)}</span></div>`
+            } else if (f.key === 'customBrand' || f.key === 'customEcosystem' || f.key === 'isSuspension') {
+            } else if (item[f.key]) {
+              specsHtml += `<div><span>${f.label}:</span> <span>${esc(item[f.key])}</span></div>`
+            }
           }
-        }
-        const badge = item.isSaved ? `<span style="color:var(--ok); font-size:12px;">(В библиотеке)</span>` : `<span style="color:var(--warn); font-size:12px;">(Черновик)</span>`
-        const saveBtn = item.isSaved ? '' : `<button class="btn-save" onclick="window.saveToLibrary('${item.id}')">💾 В библиотеку</button>`
-        
-        const thumbHtml = item.photoId ? `<img src="" class="card-thumbnail" data-photoid="${item.photoId}" onclick="event.stopPropagation()">` : ''
-        
-        return `<div class="card">
-          ${thumbHtml}
-          <h3>${esc(displayBrand)} ${esc(item.model)} ${item.position ? `(${item.position})` : ''} ${badge}</h3>
-          <div class="meta">${TYPE_NAMES[item.type]}</div>
-          <div class="specs">${specsHtml}</div>
-          <div class="actions">${saveBtn}<button class="btn-edit" onclick="window.editItem('${item.id}')">Редактировать</button><button class="btn-danger" onclick="window.deleteItem('${item.id}')">Убрать со стола</button></div>
-        </div>`
-      }).join('')
+          
+          const thumbHtml = item.photoId ? `<img src="" class="card-thumbnail" data-photoid="${item.photoId}" style="max-height:120px; aspect-ratio:auto; margin-bottom:8px;">` : ''
 
-      container.querySelectorAll('.card-thumbnail').forEach(async (img) => {
-        const blob = await get(`photo_${img.dataset.photoid}`)
-        if (blob) img.src = URL.createObjectURL(blob)
-      })
+          return `<div class="card">
+            ${thumbHtml}
+            <h3>${esc(displayBrand)} ${esc(item.model)} ${item.position ? `(${item.position})` : ''}</h3>
+            <div class="meta">${TYPE_NAMES[item.type]}</div>
+            <div class="specs">${specsHtml}</div>
+            <div class="actions"><button class="btn-primary" onclick="window.addToWorkspaceFromLibrary('${item.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteFromLibrary('${item.id}')">Удалить навсегда</button></div>
+          </div>`
+        }).join('')
+
+        main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
+          ${savedItems.length ? html : '<div class="empty">В этой категории пока пусто.</div>'}
+        `
+        
+        setTimeout(() => {
+          main.querySelectorAll('.card-thumbnail').forEach(async (img) => {
+            const blob = await get(`photo_${img.dataset.photoid}`)
+            if (blob) img.src = URL.createObjectURL(blob)
+          })
+        }, 0)
+      }
     }
 
     function renderCompat() {
@@ -1084,7 +1094,7 @@
         
         if (f.type === 'select') {
           let optsHtml = ''
-          if (f.key !== 'position') optsHtml += `<option value="" disabled ${!currentVal ? 'selected' : ''}>— не указано —</option>`
+          if (f.key !== 'position') optsHtml += `<option value="" ${!currentVal ? 'selected' : ''}>— не указано —</option>`
           optsHtml += f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
           if (currentVal && !f.options.includes(currentVal) && currentVal !== '') optsHtml = `<option value="${esc(currentVal)}" selected>${esc(currentVal)}</option>` + optsHtml
           return `<label ${hiddenAttr}>${f.label} ${hintIcon}<select name="${f.key}">${optsHtml}</select></label>`
