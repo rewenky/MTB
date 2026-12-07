@@ -751,7 +751,7 @@
         }
       }
 
-      // 3. Калькулятор длины цепи (Формула Парк Тул)
+           // 3. Калькулятор длины цепи
       if (crank && crank.chainringSize && cassette && cassette.range) {
         const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
         const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
@@ -760,10 +760,12 @@
         if (maxCog && frontRing) {
           const hasChainstay = frame && frame.chainstay;
           const cs = hasChainstay ? Number(frame.chainstay) : 435;
-          const speeds = Number(crank.speeds) || 10;
-
+         
+          // Базовая формула Парк Тул
           const basePins = 2 * (cs / 12.7) + (frontRing / 4) + (maxCog / 4);
-          const k = speeds >= 11 ? 20 : 2; // 20 для 11/12 скор., 2 для старых
+          
+          // Коэффициент K: для 11/12 скоростей (современный 1x) берем 26, для 10 и ниже — 2
+          const k = maxCog >= 46 ? 26 : 2; // Если звезда огромная, добавляем запас на длинную лапку
           let totalPins = basePins + k;
           
           const finalLinks = Math.ceil(totalPins / 2) * 2;
