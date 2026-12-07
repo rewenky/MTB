@@ -690,18 +690,22 @@
     async function renderPhotoGallery() {
       const allKeys = await keys();
       const photoKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('photo_'));
-      
-      const photos = await Promise.all(photoKeys.map(async k => {
+        const allPhotos = await Promise.all(photoKeys.map(async k => {
         const blob = await get(k);
         const id = k.replace('photo_', '');
         const item = items.find(i => i.photoId === id);
         
-        // Получаем русское название типа детали
-        const typeLabel = item ? (TYPE_NAMES[item.type] || item.type) : 'Другое';
-        const itemName = item ? `${item.brand || ''} ${item.model || ''}`.trim() : 'Без названия';
+        // 👇 ВОТ ЭТА СТРОКА: Если деталь не сохранена в библиотеку, не показываем её фото
+        if (!item || !item.isSaved) return null;
         
-        return { id, blob, itemType: item ? item.type : 'other', typeLabel, itemName };
+        const typeLabel = TYPE_NAMES[item.type] || item.type;
+        const itemName = `${item.brand || ''} ${item.model || ''}`.trim() || 'Без названия';
+        
+        return { id, blob, itemType: item.type, typeLabel, itemName };
       }));
+
+      // Убираем пустые значения (черновики) из массива
+      const photos = allPhotos.filter(p => p !== null);
 
       const filteredPhotos = photoFilterType === 'all' ? photos : photos.filter(p => p.itemType === photoFilterType);
 
