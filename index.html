@@ -751,7 +751,7 @@
         }
       }
 
-           // 3. Калькулятор длины цепи
+                 // 3. Калькулятор длины цепи
       if (crank && crank.chainringSize && cassette && cassette.range) {
         const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
         const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
@@ -760,20 +760,22 @@
         if (maxCog && frontRing) {
           const hasChainstay = frame && frame.chainstay;
           const cs = hasChainstay ? Number(frame.chainstay) : 435;
-         
-          // Базовая формула Парк Тул
-          const basePins = 2 * (cs / 12.7) + (frontRing / 4) + (maxCog / 4);
+
+          // Базовая формула Парк Тул (расстояние по прямой + звезды)
+          const baseLinks = 2 * (cs / 12.7) + (frontRing / 4) + (maxCog / 4);
           
-          // Коэффициент K: для 11/12 скоростей (современный 1x) берем 26, для 10 и ниже — 2
-          const k = maxCog >= 46 ? 26 : 2; // Если звезда огромная, добавляем запас на длинную лапку
-          let totalPins = basePins + k;
+          // Коэффициент K: для современных 1x систем с длинной лапкой добавляем 30 звеньев
+          const k = 30; 
+          let totalLinks = baseLinks + k;
           
-          const finalLinks = Math.ceil(totalPins / 2) * 2;
+          const finalLinks = Math.ceil(totalLinks / 2) * 2;
           const warning = hasChainstay ? '' : ' ⚠️ (Перья не указаны, взят стандарт 435 мм)';
           
           push('info', 'Длина цепи (расчет)', `~${finalLinks} звеньев.${warning}`)
         }
       }
+            // Добавляем напоминание о ручной проверке
+      push('info', 'Проверка длины цепи (вручную)', 'По мануалу Shimano: оберните цепь вокруг большой звезды спереди и сзади (минуя переключатель), соедините, добавьте +4-5 звеньев + замок.')
       
       if (frame && frame.wheelSize && fork && fork.wheelSize) {
         const fWheel = frame.wheelSize === 'Mullet' ? '29"' : frame.wheelSize
@@ -881,7 +883,7 @@
 
       if (!displayChecks.length) { resultEl.innerHTML = '<div class="empty" style="padding:20px 0;">Нет проблем. Отличная сборка!</div>'; return }
       
-      const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓', info: '⛓️' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown', info: 'ok' }
+      const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓', info: '❗' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown', info: 'unknown' }
       resultEl.innerHTML = displayChecks.map(c => `<div class="compat-row"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta" style="color: ${c.status === 'fail' ? 'var(--bad)' : 'inherit'}">${esc(c.detail)}</div></div></div>`).join('')
     }
 
