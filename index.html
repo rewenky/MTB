@@ -680,7 +680,7 @@
       update()
     }
 
-    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
+        function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
@@ -720,63 +720,6 @@
       })
 
       // Умная проверка колес
-            // --- УМНЫЕ ПРОВЕРКИ (Шаг 3) ---
-
-            // --- УМНЫЕ ПРОВЕРКИ (Шаг 3) ---
-
-      // 1. Клиренс покрышек (Рама ↔ Покрышка)
-      const checkTireClearance = (frameMax, tire, label) => {
-        if (frameMax && tire && tire.width) {
-          const maxW = parseFloat(frameMax)
-          const tireW = parseFloat(tire.width)
-          if (!isNaN(maxW) && !isNaN(tireW)) {
-            push(tireW <= maxW ? 'ok' : 'fail', label, `Макс. рамы: ${maxW}" / Покрышка: ${tireW}" ${tireW > maxW ? '(Будет тереть!)' : ''}`)
-          }
-        }
-      }
-      if (frame) {
-        checkTireClearance(frame.maxTireWidth, fTire, 'Передняя покрышка ↔ Рама (клиренс)')
-        checkTireClearance(frame.maxTireWidth, rTire, 'Задняя покрышка ↔ Рама (клиренс)')
-      }
-
-      // 2. Емкость переключателя (Кассета ↔ Переключатель)
-      if (cassette && cassette.range && rder && rder.maxCassette) {
-        const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
-        const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
-        const rderMatch = String(rder.maxCassette).match(/(\d+)/)
-        const maxRder = rderMatch ? parseInt(rderMatch[1]) : null
-
-        if (maxCog && maxRder) {
-          push(maxCog <= maxRder ? 'ok' : 'fail', 'Кассета ↔ Переключатель (емкость)', `Макс. звезда кассеты: ${maxCog}T / Переключатель: ${maxRder}T ${maxCog > maxRder ? '(Не хватит емкости!)' : ''}`)
-        }
-      }
-
-                 // 3. Калькулятор длины цепи
-      if (crank && crank.chainringSize && cassette && cassette.range) {
-        const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
-        const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
-        const frontRing = parseInt(crank.chainringSize)
-
-        if (maxCog && frontRing) {
-          const hasChainstay = frame && frame.chainstay;
-          const cs = hasChainstay ? Number(frame.chainstay) : 435;
-
-          // Базовая формула Парк Тул (расстояние по прямой + звезды)
-          const baseLinks = 2 * (cs / 12.7) + (frontRing / 4) + (maxCog / 4);
-          
-          // Коэффициент K: для современных 1x систем с длинной лапкой добавляем 30 звеньев
-          const k = 30; 
-          let totalLinks = baseLinks + k;
-          
-          const finalLinks = Math.ceil(totalLinks / 2) * 2;
-          const warning = hasChainstay ? '' : ' ⚠️ (Перья не указаны, взят стандарт 435 мм)';
-          
-          push('info', 'Длина цепи (расчет)', `~${finalLinks} звеньев.${warning}`)
-        }
-      }
-            // Добавляем напоминание о ручной проверке
-      push('info', 'Проверка длины цепи (вручную)', 'По мануалу Shimano: оберните цепь вокруг большой звезды спереди и сзади (минуя переключатель), соедините, добавьте +4-5 звеньев + замок.')
-      
       if (frame && frame.wheelSize && fork && fork.wheelSize) {
         const fWheel = frame.wheelSize === 'Mullet' ? '29"' : frame.wheelSize
         const kWheel = fork.wheelSize === 'Mullet' ? '29"' : fork.wheelSize
@@ -790,6 +733,20 @@
         }
       }
 
+            // 1. Клиренс покрышек
+      if (fork && fork.maxTireWidth && fTire && fTire.width) {
+        const maxW = parseFloat(fork.maxTireWidth), tireW = parseFloat(fTire.width)
+        if (!isNaN(maxW) && !isNaN(tireW)) {
+          push(tireW <= maxW ? 'ok' : 'warn', 'Передняя покрышка ↔ Вилка (клиренс)', `Макс. вилки: ${maxW}" / Покрышка: ${tireW}". ${tireW > maxW ? '⚠️ Реальная ширина может быть больше, проверьте зазор вручную.' : ''}`)
+        }
+      }
+      if (frame && frame.maxTireWidth && rTire && rTire.width) {
+        const maxW = parseFloat(frame.maxTireWidth), tireW = parseFloat(rTire.width)
+        if (!isNaN(maxW) && !isNaN(tireW)) {
+          push(tireW <= maxW ? 'ok' : 'warn', 'Задняя покрышка ↔ Рама (клиренс)', `Макс. рамы: ${maxW}" / Покрышка: ${tireW}". ${tireW > maxW ? '⚠️ Реальная ширина может быть больше, проверьте зазор вручную.' : ''}`)
+        }
+      }
+
       if (frame && frame.maxChainring && crank && crank.chainringSize) {
         push(Number(crank.chainringSize) <= Number(frame.maxChainring) ? 'ok' : 'fail', 'Звезда ↔ Рама (макс.)', `Система: ${crank.chainringSize}T / Рама макс: ${frame.maxChainring}T`)
       }
@@ -800,22 +757,14 @@
         push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `Ротор: ${rRotor.diameter} мм / Макс. рамы: ${frame.maxRotor} мм`)
       }
       
-      // Проверка чейнлайна
+            // Проверка чейнлайна
       if (frame && frame.chainline && crank && crank.chainline) {
         const diff = Math.abs(Number(frame.chainline) - Number(crank.chainline))
-        let status = 'fail'
+        let status = 'warn'
         let note = ''
-        
-        if (diff <= 2) {
-          status = 'ok'
-        } else if (diff <= 4) {
-          status = 'warn'
-          note = '(допустимое смещение, но цепь будет под углом)'
-        } else {
-          note = '(слишком большая разница, сильный перекос)'
-        }
-
-        push(status, 'Чейнлайн (Линия цепи)', `Рама: ${frame.chainline} мм / Система: ${crank.chainline} мм. Разница: ${diff} мм ${note}`)
+        if (diff <= 2) { status = 'ok' } 
+        else { note = `(Разница ${diff} мм. Это допустимо на некоторых рамах, но может вызвать перекос цепи. Проверьте зазор.)` }
+        push(status, 'Чейнлайн (Линия цепи)', `Рама: ${frame.chainline} мм / Система: ${crank.chainline} мм ${note}`)
       }
 
       const speedParts = [{ item: cassette, label: 'Кассета' }, { item: rder, label: 'Переключатель' }, { item: shifter, label: 'Манетка' }, { item: chain, label: 'Цепь' }].filter(p => p.item)
@@ -861,30 +810,76 @@
       checkTire(fRim, fTire, 'Переднее колесо (Обод ↔ Покрышка)')
       checkTire(rRim, rTire, 'Заднее колесо (Обод ↔ Покрышка)')
 
+            // 2. Емкость переключателя (Кассета ↔ Переключатель)
+      if (cassette && cassette.range && rder && rder.maxCassette) {
+        const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
+        const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
+        
+        // ИСПРАВЛЕНО: ищем все числа и берем максимальное
+        const rderNumbers = String(rder.maxCassette).match(/\d+/g)
+        const maxRder = rderNumbers ? Math.max(...rderNumbers.map(Number)) : null
+
+        if (maxCog && maxRder) {
+          push(maxCog <= maxRder ? 'ok' : 'fail', 'Кассета ↔ Переключатель (емкость)', `Макс. звезда кассеты: ${maxCog}T / Переключатель: ${maxRder}T ${maxCog > maxRder ? '(Не хватит емкости!)' : ''}`)
+        }
+      }
+
+      // 3. Калькулятор длины цепи + Инфо-подсказка
+      if (crank && crank.chainringSize && cassette && cassette.range) {
+        const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
+        const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
+        const frontRing = parseInt(crank.chainringSize)
+
+        if (maxCog && frontRing) {
+          const hasChainstay = frame && frame.chainstay;
+          const cs = hasChainstay ? Number(frame.chainstay) : 435;
+
+          const basePins = 2 * (cs / 12.7) + (frontRing / 4) + (maxCog / 4);
+          const k = 26; // Коэффициент на длинную лапку
+          let totalPins = basePins + k;
+          
+          const finalLinks = Math.ceil(totalPins / 2) * 2;
+          const warning = hasChainstay ? '' : ' ⚠️ (Перья не указаны, взят стандарт 435 мм)';
+          
+          push('info', 'Длина цепи (предварительная оценка)', `~${finalLinks} звеньев.${warning} Это оценка, не заменяет подбор по инструкции производителя!`)
+        }
+      }
+      
+      // Инфо-подсказка по мануалу
+      push('info', 'Проверка длины цепи (вручную)', 'По мануалу Shimano: оберните цепь вокруг большой звезды спереди и сзади (минуя переключатель), соедините, добавьте +4-5 звеньев + замок.')
+
+            // --- УМНАЯ СВОДКА ---
       const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
-      if (checks.length === 0) {
+      
+      const realChecks = checks.filter(c => c.status !== 'info');
+      const infos = checks.filter(c => c.status === 'info');
+
+      if (realChecks.length === 0) {
         summaryEl.innerHTML = '<div class="summary-banner banner-warn">Выберите детали для проверки</div>'
-        resultEl.innerHTML = ''
+        resultEl.innerHTML = infos.map(c => `<div class="compat-row" style="opacity: 0.8; border-bottom:none;"><span class="status-icon unknown">❗</span><div><div>${c.label}</div><div class="meta">${esc(c.detail)}</div></div></div>`).join('')
         return
       }
 
-      const fails = checks.filter(c => c.status === 'fail'), warns = checks.filter(c => c.status === 'warn')
+      const fails = realChecks.filter(c => c.status === 'fail')
+      const warns = realChecks.filter(c => c.status === 'warn')
+      const unknowns = realChecks.filter(c => c.status === 'unknown') // ДОБАВИЛИ ПОДСЧЕТ НЕИЗВЕСТНЫХ
       
       let bannerClass = '', bannerText = ''
-      if (fails.length > 0) { bannerClass = 'banner-fail'; bannerText = `⚠️ Проверьте компоненты (ошибок: ${fails.length})` } 
-      else if (warns.length > 0) { bannerClass = 'banner-warn'; bannerText = `⚠️ Есть нюансы (предупреждений: ${warns.length})` } 
-      else if (checks.length > 0) { bannerClass = 'banner-ok'; bannerText = `✅ Всё совместимо (проверок: ${checks.length})` }
-      
-      summaryEl.innerHTML = bannerText ? `<div class="summary-banner ${bannerClass}">${bannerText}</div>` : ''
+      if (fails.length > 0) { bannerClass = 'banner-fail'; bannerText = `⚠️ Найдены ошибки: ${fails.length}` } 
+      else if (warns.length > 0) { bannerClass = 'banner-warn'; bannerText = `⚠️ Есть нюансы: ${warns.length}` } 
+      else if (unknowns.length > 0) { bannerClass = 'banner-warn'; bannerText = `❓ Не всё удалось проверить: ${unknowns.length}` }
+      else { bannerClass = 'banner-ok'; bannerText = `✅ Всё совместимо (проверок: ${realChecks.length})` }
+      let displayChecks = realChecks
+      if (fails.length > 0) displayChecks = realChecks.filter(c => c.status === 'fail' || c.status === 'warn')
+      else if (warns.length > 0) displayChecks = realChecks.filter(c => c.status === 'warn' || c.status === 'unknown')
 
-      let displayChecks = checks
-      if (fails.length > 0) displayChecks = checks.filter(c => c.status === 'fail' || c.status === 'warn' || c.status === 'info')
-      else if (warns.length > 0) displayChecks = checks.filter(c => c.status === 'warn' || c.status === 'unknown' || c.status === 'info')
-
-      if (!displayChecks.length) { resultEl.innerHTML = '<div class="empty" style="padding:20px 0;">Нет проблем. Отличная сборка!</div>'; return }
+      if (!displayChecks.length) { displayChecks = realChecks.filter(c => c.status === 'ok').slice(0, 5) } // Если всё ок, показываем 5 зеленых галочек
       
+      // Собираем всё вместе: реальные проверки + инфо-подсказки в конце
+      const finalRender = [...displayChecks, ...infos]
+
       const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓', info: '❗' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown', info: 'unknown' }
-      resultEl.innerHTML = displayChecks.map(c => `<div class="compat-row"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta" style="color: ${c.status === 'fail' ? 'var(--bad)' : 'inherit'}">${esc(c.detail)}</div></div></div>`).join('')
+      resultEl.innerHTML = finalRender.map(c => `<div class="compat-row" style="${c.status === 'info' ? 'opacity: 0.8; border-bottom: 1px dashed var(--border);' : ''}"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta" style="color: ${c.status === 'fail' ? 'var(--bad)' : 'inherit'}">${esc(c.detail)}</div></div></div>`).join('')
     }
 
     document.getElementById('openMenuBtn').onclick = () => document.getElementById('menuDialog').showModal()
