@@ -102,6 +102,11 @@
     .photo-filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 12px; }
     .photo-filter-btn { padding: 6px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; font-size: 13px; white-space: nowrap; }
     .photo-filter-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+    .build-photo-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 12px; }
+    .build-photo-scroll img { height: 120px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+    .build-header-box { background: var(--card); padding: 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border); }
+    .build-title { font-size: 20px; font-weight: bold; color: var(--accent); margin-bottom: 8px; }
+    .build-notes { font-size: 14px; color: var(--muted); font-style: italic; background: var(--bg); padding: 12px; border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -145,7 +150,26 @@
     <div class="form-actions" style="margin-top:20px;"><button type="button" class="btn-primary" onclick="document.getElementById('torqueDialog').close()">Закрыть</button></div>
   </dialog>
 
-  <dialog id="buildSaveDialog"><form id="buildSaveForm"><h2>Сохранить сборку</h2><label>Название сборки<input type="text" id="buildName" required placeholder="Мой байк 2024"></label><label>Заметки (опционально)<textarea id="buildNotes" rows="3" placeholder="Купить новую цепь..."></textarea></label><div class="form-actions"><button type="button" class="btn-danger" onclick="document.getElementById('buildSaveDialog').close()">Отмена</button><button type="submit" class="btn-primary">Сохранить</button></div></form></dialog>
+    <dialog id="buildSaveDialog">
+    <form id="buildSaveForm">
+      <h2>Сохранить сборку</h2>
+      <label>Название сборки<input type="text" id="buildName" required placeholder="Мой байк 2024"></label>
+      <label>Заметки (опционально)<textarea id="buildNotes" rows="3" placeholder="Купить новую цепь..."></textarea></label>
+      
+      <label class="checkbox-row" style="margin-top: 16px; background: var(--bg); padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+        <input type="checkbox" id="buildSaveDetails" checked>
+        <div>
+          <div style="color:var(--text); font-weight:bold;">Сохранить детали в библиотеку</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">Нужно для сохранения фотографий. Если снять галочку, сборка сохранит только текстовые характеристики.</div>
+        </div>
+      </label>
+
+      <div class="form-actions" style="margin-top:20px;">
+        <button type="button" class="btn-danger" onclick="document.getElementById('buildSaveDialog').close()">Отмена</button>
+        <button type="submit" class="btn-primary">Сохранить сборку</button>
+      </div>
+    </form>
+  </dialog>
   
   <dialog id="exportDialog">
     <h2>💾 Экспорт / Импорт</h2>
@@ -832,31 +856,125 @@
     }
     window.deleteGroupset = async (id) => { if(!confirm('Удалить набор?')) return; groupsets = groupsets.filter(g => g.id !== id); await saveGroupsets(); render(); }
 
-    function renderBuilds() {
+        function renderBuilds() {
       main.innerHTML = `<button class="btn-back" onclick="window.backToMain()" style="margin-bottom:12px;">← Назад</button>
-        ${builds.length ? builds.map(b => `<div class="card"><h3>📁 ${esc(b.name)}</h3><div class="meta">${new Date(b.date).toLocaleDateString()} ${b.notes ? `| ${esc(b.notes)}` : ''}</div><div class="actions"><button class="btn-primary" onclick="window.loadBuild('${b.id}')">Загрузить</button><button class="btn-danger" onclick="window.deleteBuild('${b.id}')">Удалить</button></div></div>`).join('') : '<div class="empty">Нет сохраненных сборок.</div>'}`
+        ${builds.length ? builds.map(b => `<div class="card" style="cursor:pointer;" onclick="window.openBuildDetails('${b.id}')">
+          <h3>📁 ${esc(b.name)}</h3>
+          <div class="meta">${new Date(b.date).toLocaleDateString()}</div>
+          <div style="font-size:13px; color:var(--accent); margin-top:8px;">Нажмите, чтобы посмотреть сборку →</div>
+        </div>`).join('') : '<div class="empty">Нет сохраненных сборок.</div>'}`
     }
+
+    window.openBuildDetails = (buildId) => {
+      const build = builds.find(b => b.id === buildId)
+      if (!build) return
+      
+      // Собираем фото из деталей этой сборки
+      const photos = []
+      Object.values(build.data).forEach(item => {
+        if (item.photoId) photos.push(item.photoId)
+      })
+
+      // Группируем детали по блокам (как в совместимости)
+      const groups = {
+        '🚲 Основное': ['selFrame', 'selFork', 'selRearShock'],
+        '⚙️ Трансмиссия': ['selCrank', 'selBB', 'selCassette', 'selRDer', 'selShifter', 'selChain'],
+        '🛑 Тормоза': ['selFBrake', 'selRBrake', 'selFRotor', 'selRRotor'],
+        '🛞 Колёса': ['selFHub', 'selRHub', 'selFRim', 'selRRim', 'selFTire', 'selRTire'],
+        '🎛 Рулевое': ['selHandlebar', 'selStem', 'selGrips', 'selHeadset']
+      }
+
+      let html = `
+        <button class="btn-back" onclick="window.renderBuildsTab()" style="margin-bottom:12px;">← Ко всем сборкам</button>
+        
+        <div class="build-header-box">
+          <div class="build-title">📁 ${esc(build.name)}</div>
+          <div class="build-notes">${build.notes ? esc(build.notes) : 'Заметок нет.'}</div>
+        </div>
+        
+        <div class="build-photo-scroll" id="buildPhotos"></div>
+      `
+
+      // Рендерим блоки с деталями
+      for (const [groupName, keys] of Object.entries(groups)) {
+        const groupItems = keys.map(k => build.data[k]).filter(Boolean)
+        if (!groupItems.length) continue
+
+        html += `<div class="compat-group"><div class="compat-group-title">${groupName}</div><div class="specs" style="grid-template-columns:1fr;">`
+        groupItems.forEach(item => {
+          html += `<div style="padding:4px 0; border-bottom:1px solid var(--border);">
+            <strong>${esc(item.brand)} ${esc(item.model)}</strong>
+            <span style="color:var(--muted); font-size:12px; margin-left:8px;">${TYPE_NAMES[item.type]}</span>
+          </div>`
+        })
+        html += `</div></div>`
+      }
+
+      // Кнопки управления
+      html += `
+        <div class="actions" style="margin-top:20px; justify-content:center;">
+          <button class="btn-primary" onclick="window.loadBuildToCompat('${build.id}')">⚙️ Загрузить в Совместимость</button>
+          <button class="btn-danger" onclick="window.deleteBuild('${build.id}')">Удалить сборку</button>
+        </div>
+      `
+
+      main.innerHTML = html
+
+      // Загружаем фото в блок
+      const photoContainer = document.getElementById('buildPhotos')
+      if (photos.length) {
+        photos.forEach(async (pid) => {
+          const blob = await get(`photo_${pid}`)
+          if (blob) {
+            const img = document.createElement('img')
+            img.src = URL.createObjectURL(blob)
+            photoContainer.appendChild(img)
+          }
+        })
+      }
+    }
+
+    window.renderBuildsTab = () => {
+      currentTab = 'builds'
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+      renderBuilds()
+    }
+    
     window.openSaveBuildDialog = () => document.getElementById('buildSaveDialog').showModal()
     
-    document.getElementById('buildSaveForm').onsubmit = async (e) => {
+      document.getElementById('buildSaveForm').onsubmit = async (e) => {
       e.preventDefault()
       const name = document.getElementById('buildName').value, notes = document.getElementById('buildNotes').value
+      const saveDetails = document.getElementById('buildSaveDetails').checked
+      
       const buildData = {}
       const ids = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire']
       
-      ids.forEach(id => { 
+      for (const id of ids) {
         const el = document.getElementById(id)
         if (el && el.value) {
           const item = items.find(i => i.id === el.value)
-          if (item) buildData[id] = { ...item }
+          if (item) {
+            buildData[id] = { ...item }
+            // Если тумблер включен — принудительно сохраняем деталь в библиотеку
+            if (saveDetails) {
+              let existing = items.find(i => i.id === item.id)
+              if (existing) {
+                existing.isSaved = true
+                await saveItem(existing)
+              }
+            }
+          }
         }
-      })
+      }
 
       builds.push({ id: crypto.randomUUID(), name, notes, date: Date.now(), data: buildData })
-      await saveBuilds(); document.getElementById('buildSaveDialog').close(); alert('Сборка сохранена!')
+      await saveBuilds(); 
+      document.getElementById('buildSaveDialog').close(); 
+      renderBuilds(); // Перерисовываем список сборок
     }
 
-    window.loadBuild = async (id) => { 
+      window.loadBuildToCompat = async (id) => {  
       const build = builds.find(b => b.id === id); if (!build) return
       currentBuild = {}
       for (const [selId, snap] of Object.entries(build.data)) {
