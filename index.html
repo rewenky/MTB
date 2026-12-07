@@ -921,7 +921,7 @@
       if (finalItem) await saveItem(finalItem)
       
       form.reset(); dialog.close(); editingId = null; render()
-    }..
+    }
 
     window.deleteItem = async (id) => {
       const item = items.find(i => i.id === id)
