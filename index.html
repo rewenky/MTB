@@ -584,10 +584,11 @@
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
-      const RULES = [
       const steerType = v => /^(Конус|1\.5)/.test(v) ? 'tapered' : 'straight'
       const wheelNorm = v => v === 'Mullet' ? '29"' : v
       const headNorm = v => String(v).split(' ')[0]
+
+      const RULES = [
         { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
         { name: 'Система ↔ Рама', a: frame, fA: 'bb', b: crank, fB: 'bbStandard', msg: 'Система не подходит к каретке рамы' },
         { name: 'Вал каретки ↔ Система', a: bb, fA: 'spindle', b: crank, fB: 'spindle', msg: 'Диаметр вала не совпадает' },
@@ -1025,7 +1026,7 @@
     const dialog = document.getElementById('addDialog'), form = document.getElementById('addForm'), formFields = document.getElementById('formFields'), formType = document.getElementById('formType')
     document.getElementById('cancelBtn').onclick = () => { dialog.close(); editingId = null }
 
-    function buildFormFields(type, item = null) {
+        function buildFormFields(type, item = null) {
       tempPhotoBlob = null;
       formFields.innerHTML = FIELDS[type].map(f => {
         const currentVal = item && item[f.key] !== undefined ? item[f.key] : ''
@@ -1034,13 +1035,18 @@
         const hintKey = HINTS[`${type}.${f.key}`] ? `${type}.${f.key}` : f.key
         const hintIcon = HINTS[hintKey] ? `<span class="hint-icon" onclick="event.preventDefault(); event.stopPropagation(); window.showHint('${hintKey}')">?</span>` : ''
         
-                if (f.type === 'select') {
+        if (f.type === 'select') {
           let optsHtml = ''
           if (f.key !== 'position') optsHtml += `<option value="" disabled ${!currentVal ? 'selected' : ''}>— не указано —</option>`
           optsHtml += f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
           if (currentVal && !f.options.includes(currentVal) && currentVal !== '') optsHtml = `<option value="${esc(currentVal)}" selected>${esc(currentVal)}</option>` + optsHtml
           return `<label ${hiddenAttr}>${f.label} ${hintIcon}<select name="${f.key}">${optsHtml}</select></label>`
+        } else if (f.type === 'checkbox') {
+          const checked = currentVal === true || currentVal === 'true' ? 'checked' : ''
+          return `<label class="checkbox-row" ${hiddenAttr}><input type="checkbox" name="${f.key}" ${checked}> ${f.label} ${hintIcon}</label>`
         }
+        return `<label ${hiddenAttr}>${f.label} ${hintIcon}<input type="${f.type}" name="${f.key}" value="${esc(String(currentVal))}" ${f.type === 'number' ? 'step="any"' : ''}></label>`
+      }).join('')
 
       const toggleConditionals = () => {
         formFields.querySelectorAll('[data-show-if-key]').forEach(condLabel => {
@@ -1070,7 +1076,7 @@
           }
         })
       }
-            // Добавляем блок загрузки фото
+      
       const photoHtml = `
         <div class="photo-upload-area">
           ${item && item.photoId ? `<img src="" id="currentPhotoPreview" class="photo-preview" data-photoid="${item.photoId}">` : ''}
@@ -1085,7 +1091,6 @@
       `
       formFields.insertAdjacentHTML('beforeend', photoHtml)
 
-      // Загружаем текущее фото, если оно есть
       const currentPreview = document.getElementById('currentPhotoPreview')
       if (currentPreview) {
         get(`photo_${item.photoId}`).then(blob => {
@@ -1093,20 +1098,15 @@
         })
       }
 
-      // Обработчик выбора файла
       document.getElementById('photoInput').onchange = async (e) => {
         const file = e.target.files[0]
         if (!file) return
-        
-        // Показываем превью
         let previewEl = document.getElementById('currentPhotoPreview')
         if (!previewEl) {
           formFields.querySelector('.photo-upload-area').insertAdjacentHTML('afterbegin', '<img id="currentPhotoPreview" class="photo-preview">')
           previewEl = document.getElementById('currentPhotoPreview')
         }
         previewEl.src = URL.createObjectURL(file)
-        
-        // Сжимаем и сохраняем в память
         tempPhotoBlob = await compressImage(file)
       }
     }
@@ -1158,7 +1158,7 @@
       const finalItem = editingId ? items.find(i => i.id === editingId) : items[items.length - 1]
       if (finalItem) await saveItem(finalItem)
       
-      form.reset(); dialog.close(); editingId = null; render()
+            form.reset(); dialog.close(); editingId = null; render()
     }
 
     window.deleteItem = async (id) => {
