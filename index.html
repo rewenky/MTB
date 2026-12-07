@@ -252,7 +252,7 @@
     }
     
     const FIELDS = {
-      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135', '150x12 (DH)', '157x12 (Super Boost)'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }, { key: 'chainline', label: 'Реком. чейнлайн (мм)', type: 'number' }],
+      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135', '150x12 (DH)', '157x12 (Super Boost)'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'chainstay', label: 'Длина перьев (мм)', type: 'number', placeholder: '435' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }, { key: 'chainline', label: 'Реком. чейнлайн (мм)', type: 'number' }],
       fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', '20x110 (DH)', '20x110 Boost (DH)'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.4' }],
       crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }, { key: 'chainline', label: 'Чейнлайн (мм)', type: 'number' }],
       bottomBracket: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'standard', label: 'Стандарт', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }],
@@ -722,7 +722,9 @@
       // Умная проверка колес
             // --- УМНЫЕ ПРОВЕРКИ (Шаг 3) ---
 
-      // 1. Проверка ширины покрышки (Рама ↔ Покрышка)
+            // --- УМНЫЕ ПРОВЕРКИ (Шаг 3) ---
+
+      // 1. Клиренс покрышек (Рама ↔ Покрышка)
       const checkTireClearance = (frameMax, tire, label) => {
         if (frameMax && tire && tire.width) {
           const maxW = parseFloat(frameMax)
@@ -737,31 +739,37 @@
         checkTireClearance(frame.maxTireWidth, rTire, 'Задняя покрышка ↔ Рама (клиренс)')
       }
 
-      // 2. Проверка емкости переключателя (Кассета ↔ Переключатель)
+      // 2. Емкость переключателя (Кассета ↔ Переключатель)
       if (cassette && cassette.range && rder && rder.maxCassette) {
-        // Парсим диапазон кассеты (например, из "10-52T" достаем 52)
         const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
         const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
-        
-        // Парсим макс. звезду переключателя (например, из "52T" достаем 52)
         const rderMatch = String(rder.maxCassette).match(/(\d+)/)
         const maxRder = rderMatch ? parseInt(rderMatch[1]) : null
 
         if (maxCog && maxRder) {
-          push(maxCog <= maxRder ? 'ok' : 'fail', 'Кассета ↔ Переключатель (емкость)', `Макс. звезда кассеты: ${maxCog}T / Переключатель рассчитан на: ${maxRder}T ${maxCog > maxRder ? '(Не хватит емкости!)' : ''}`)
+          push(maxCog <= maxRder ? 'ok' : 'fail', 'Кассета ↔ Переключатель (емкость)', `Макс. звезда кассеты: ${maxCog}T / Переключатель: ${maxRder}T ${maxCog > maxRder ? '(Не хватит емкости!)' : ''}`)
         }
       }
 
-      // 3. Калькулятор длины цепи
+      // 3. Калькулятор длины цепи (Формула Парк Тул)
       if (crank && crank.chainringSize && cassette && cassette.range) {
         const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
         const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
         const frontRing = parseInt(crank.chainringSize)
 
         if (maxCog && frontRing) {
-          // Формула: (Большая спереди + Большая сзади) + 4 звена (2 внутренних + 2 внешних) + замок
-          const recommendedLinks = frontRing + maxCog + 4
-          push('unknown', 'Рекомендуемая длина цепи', `Для ${frontRing}T спереди и ${maxCog}T сзади: ~${recommendedLinks} звеньев (метод "большая + большая + 4")`)
+          const hasChainstay = frame && frame.chainstay;
+          const cs = hasChainstay ? Number(frame.chainstay) : 435;
+          const speeds = Number(crank.speeds) || 10;
+
+          const basePins = 2 * (cs / 12.7) + (frontRing / 4) + (maxCog / 4);
+          const k = speeds >= 11 ? 20 : 2; // 20 для 11/12 скор., 2 для старых
+          let totalPins = basePins + k;
+          
+          const finalLinks = Math.ceil(totalPins / 2) * 2;
+          const warning = hasChainstay ? '' : ' ⚠️ (Перья не указаны, взят стандарт 435 мм)';
+          
+          push('unknown', 'Длина цепи (расчет)', `~${finalLinks} звеньев.${warning}`)
         }
       }
       
