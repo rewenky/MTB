@@ -215,25 +215,33 @@
     import { get, set, keys, del } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
 
     async function compressImage(file, maxSize = 1200) {
-      return new Promise((resolve) => {
-        const img = new Image();
+      if (!file || !file.type || !file.type.startsWith('image/')) throw new Error('Выберите файл изображения')
+      return new Promise((resolve, reject) => {
+        const img = new Image(), sourceUrl = URL.createObjectURL(file)
         img.onload = () => {
-          let width = img.width, height = img.height;
-          if (width > height && width > maxSize) { height *= maxSize / width; width = maxSize; }
-          else if (height > maxSize) { width *= maxSize / height; height = maxSize; }
-          const canvas = document.createElement('canvas');
-          canvas.width = width; canvas.height = height;
-          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-          canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.8);
-        };
-        img.src = URL.createObjectURL(file);
-      });
+          try {
+            let width = img.width, height = img.height
+            if (width > height && width > maxSize) { height *= maxSize / width; width = maxSize }
+            else if (height > maxSize) { width *= maxSize / height; height = maxSize }
+            const canvas = document.createElement('canvas')
+            canvas.width = Math.max(1, Math.round(width)); canvas.height = Math.max(1, Math.round(height))
+            const ctx = canvas.getContext('2d')
+            if (!ctx) throw new Error('Не удалось обработать изображение')
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Не удалось сжать изображение')), 'image/jpeg', 0.8)
+          } catch (err) { reject(err) }
+          finally { URL.revokeObjectURL(sourceUrl) }
+        }
+        img.onerror = () => { URL.revokeObjectURL(sourceUrl); reject(new Error('Файл не удалось открыть как изображение')) }
+        img.src = sourceUrl
+      })
     }
 
     let tempPhotoBlob = null; 
 
-        const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (механика)', 'SRAM Eagle AXS', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
-    const HINTS = {
+    const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (механика)', 'SRAM Eagle AXS', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
+
+   const HINTS = {
       chainline: "Расстояние от центра рамы до центра передней звезды. Если оно не совпадает с центром кассеты, цепь перекашивается и быстрее изнашивается. Для Boost (148) обычно нужно 52 мм, для Super Boost (157) — 55 мм.",
       ecosystem: "Указывает на совместимость хода тросика и шага кассеты. Внутри одного семейства (например, CUES) всё совместимо. CUES несовместим с HG.",
       freehub: "Стандарт крепления кассеты. HG — старый стандарт. Micro Spline — Shimano 12s. XD — SRAM.",
@@ -262,7 +270,7 @@
       frontBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
       rearBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
       hub: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', '20x110 (DH)', '20x110 Boost (DH)', 'Boost 148x12', '142x12', 'QR 135', '150x12 (DH)', '157x12 (Super Boost)'] }, { key: 'rotorMount', label: 'Ротор', type: 'select', options: ['6-bolt', 'Center Lock'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['Нет (перед)', 'HG', 'Micro Spline', 'XD'] }],
-      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }],
+      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'wheelSize', label: 'Диаметр колеса', type: 'select', options: ['26"', '27.5"', '29"'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }],
       tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
       rotor: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }],
       handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }],
@@ -283,13 +291,14 @@
     const COCKPIT_PARTS = ['handlebar', 'stem', 'grips', 'headset']
 
     const GROUP_PRESETS = {
-      'shimano-cues-10': { label: 'Shimano CUES 10-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG', range: '11-39T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' } ] },
-      'shimano-hg-12': { label: 'Shimano HG 12-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'Deore FC-M6100-1', ecosystem: 'Shimano HG', speeds: '12', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'Deore CS-M6100', ecosystem: 'Shimano HG', speeds: '12', freehub: 'Micro Spline', range: '10-51T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'Deore RD-M6100-SGS', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'shifter', brand: 'Shimano', model: 'Deore SL-M6100', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'chain', brand: 'Shimano', model: 'CN-M6100', ecosystem: 'Shimano HG', speeds: '12' } ] },
-      'sram-eagle-12': { label: 'SRAM Eagle 12-speed', parts: [ { type: 'crankset', brand: 'SRAM', model: 'GX Eagle DUB', ecosystem: 'SRAM Eagle', speeds: '12', bbStandard: 'BSA 68/73', spindle: 'DUB' }, { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' }, { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Eagle', ecosystem: 'SRAM Eagle', speeds: '12', freehub: 'XD', range: '10-52T' }, { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' }, { type: 'shifter', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' }, { type: 'chain', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' } ] }
+      'shimano-cues-10': { label: 'Shimano CUES 10-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG', range: '11-39T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10', maxCassette: '39T' }, { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' } ] },
+      'shimano-hg-12': { label: 'Shimano HG 12-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'Deore FC-M6100-1', ecosystem: 'Shimano HG', speeds: '12', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'Deore CS-M6100', ecosystem: 'Shimano HG', speeds: '12', freehub: 'Micro Spline', range: '10-51T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'Deore RD-M6100-SGS', ecosystem: 'Shimano HG', speeds: '12', maxCassette: '51T' }, { type: 'shifter', brand: 'Shimano', model: 'Deore SL-M6100', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'chain', brand: 'Shimano', model: 'CN-M6100', ecosystem: 'Shimano HG', speeds: '12' } ] },
+      'sram-eagle-12': { label: 'SRAM Eagle 12-speed', parts: [ { type: 'crankset', brand: 'SRAM', model: 'GX Eagle DUB', ecosystem: 'SRAM Eagle', speeds: '12', bbStandard: 'BSA 68/73', spindle: 'DUB' }, { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' }, { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Eagle', ecosystem: 'SRAM Eagle', speeds: '12', freehub: 'XD', range: '10-52T' }, { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12', maxCassette: '52T' }, { type: 'shifter', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' }, { type: 'chain', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' } ] }
     }
 
     let items = [], builds = [], groupsets = []
     let currentBuild = {}
+    let currentBuildItems = [] // Временный массив для деталей из загруженной сборки
     let librarySearchQuery = ''
     let currentTab = 'compat', currentSubTab = 'crankset', currentPresetKey = null, editingId = null
     let libraryCategory = null, currentLibrarySubTab = 'crankset'
@@ -318,6 +327,9 @@
       builds = (await get('mbtb_builds')) || []
       groupsets = (await get('mbtb_groupsets')) || []
       currentBuild = (await get('mbtb_current_build')) || {}
+      currentBuildItems = (await get('mbtb_current_build_items')) || []
+      if (!Array.isArray(currentBuildItems)) currentBuildItems = []
+      if (!currentBuild || typeof currentBuild !== 'object' || Array.isArray(currentBuild)) currentBuild = {}
       
       render()
     }
@@ -328,10 +340,12 @@
     async function saveGroupsets() { await set('mbtb_groupsets', groupsets) }
 
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
-        function getEffectiveEcosystem(item) {
+    function getEffectiveEcosystem(item) {
       if (!item || !item.ecosystem || item.ecosystem === 'Не указано') return null
       const eco = item.ecosystem
-      if (eco === 'SRAM Eagle' || eco === 'SRAM Eagle (механика)') return 'SRAM Eagle (механика)'
+      if (eco === 'SRAM Eagle (классика / AXS)') return 'SRAM Eagle (не уточнено)'
+      if (eco === 'SRAM Eagle') return 'SRAM Eagle (не уточнено)'
+      if (eco === 'SRAM Eagle (механика)') return 'SRAM Eagle (механика)'
       if (eco === 'SRAM Eagle AXS') return 'SRAM Eagle AXS'
       if (eco === 'SRAM Transmission' || eco === 'SRAM Eagle Transmission (T-Type, UDH)') return 'SRAM Eagle Transmission (T-Type, UDH)'
       if (eco === 'Shimano HG' || eco === 'Shimano HG (Deore / XT)') return 'Shimano HG (Deore / XT)'
@@ -339,22 +353,12 @@
       return eco
     }
 
-    // КАСКАДНОЕ УДАЛЕНИЕ: Проверяем, используется ли фото в сборках
-    async function cleanupOrphanPhotos(photoId) {
-      if (!photoId) return;
-      let isUsedInBuild = false;
-      for (const b of builds) {
-        for (const item of Object.values(b.data)) {
-          if (item.photoId === photoId) {
-            isUsedInBuild = true;
-            break;
-          }
-        }
-        if (isUsedInBuild) break;
-      }
-      if (!isUsedInBuild) {
-        await del(`photo_${photoId}`);
-      }
+    // Удаляем фото только если на него не ссылаются библиотека или сохранённые сборки.
+    async function cleanupOrphanPhotos(photoId, excludeItemId = null) {
+      if (!photoId) return
+      const usedByLibrary = items.some(i => i && i.id !== excludeItemId && i.photoId === photoId)
+      const usedByBuild = builds.some(b => b && b.data && Object.values(b.data).some(item => item && item.photoId === photoId))
+      if (!usedByLibrary && !usedByBuild) await del(`photo_${photoId}`)
     }
 
     function render() {
@@ -385,7 +389,7 @@
       }
     }
 
-    function renderSubTabs(partsList) {
+function renderSubTabs(partsList) {
       subTabsEl.innerHTML = partsList.map(p => `<button class="sub-tab ${currentSubTab === p ? 'active' : ''}" data-sub="${p}">${TYPE_NAMES[p]}</button>`).join('')
       subTabsEl.querySelectorAll('.sub-tab').forEach(btn => { btn.onclick = () => { currentSubTab = btn.dataset.sub; render() } })
     }
@@ -485,10 +489,9 @@
         main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
           ${savedItems.length ? savedItems.map(item => `<div class="card"><h3>${esc(item.brand)} ${esc(item.model)}</h3><div class="meta">${TYPE_NAMES[item.type]}</div><div class="actions"><button class="btn-primary" onclick="window.addToWorkspaceFromLibrary('${item.id}')">Добавить на стол</button><button class="btn-danger" onclick="window.deleteFromLibrary('${item.id}')">Удалить навсегда</button></div></div>`).join('') : '<div class="empty">В этой категории пока пусто.</div>'}
         `
-            } else {
+      } else {
         const savedItems = items.filter(i => i.type === libraryCategory && i.isSaved)
         
-        // Генерируем HTML карточек
         const html = savedItems.map(item => {
           let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
           const fields = FIELDS[item.type] || []
@@ -513,7 +516,6 @@
           </div>`
         }).join('')
 
-        // Отрисовываем с полем поиска
         main.innerHTML = `<button class="btn-back" onclick="window.backToLibraryRoot()" style="margin-bottom:12px;">← Назад</button>
           ${savedItems.length ? `<input type="text" placeholder="🔍 Поиск по бренду или модели..." style="margin-bottom:12px; width:100%;" oninput="window.filterLibraryItems(this.value)" value="${esc(librarySearchQuery)}">` : ''}
           <div id="libraryListContainer">
@@ -521,10 +523,8 @@
           </div>
         `
         
-        // Восстанавливаем фильтр (если пользователь вернулся назад)
         if (librarySearchQuery) window.filterLibraryItems(librarySearchQuery)
 
-        // Загружаем миниатюры
         setTimeout(() => {
           main.querySelectorAll('.card-thumbnail').forEach(async (img) => {
             const blob = await get(`photo_${img.dataset.photoid}`)
@@ -535,8 +535,14 @@
     }
 
     function renderCompat() {
-      const getItems = type => items.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
-      const getWheels = (type, pos) => items.filter(i => i.type === type && i.position === pos && (i.isSaved || i.inWorkspace))
+      // ОБЪЕДИНЯЕМ ОСНОВНУЮ БАЗУ И ВРЕМЕННЫЕ ДЕТАЛИ ИЗ СБОРКИ ЧЕРЕЗ MAP (БЕЗ ДУБЛЕЙ)
+      const itemsMap = new Map();
+      items.forEach(i => itemsMap.set(i.id, i));
+      currentBuildItems.forEach(i => itemsMap.set(i.id, i));
+      const allItems = Array.from(itemsMap.values());
+
+      const getItems = type => allItems.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
+      const getWheels = (type, pos) => allItems.filter(i => i.type === type && i.position === pos && (i.isSaved || i.inWorkspace))
       
       const frames = getItems('frame'), forks = getItems('fork'), cranks = getItems('crankset'), bbs = getItems('bottomBracket'), cassettes = getItems('cassette'), rders = getItems('rearDerailleur'), shifters = getItems('shifter'), chains = getItems('chain'), fBrakes = getItems('frontBrake'), rBrakes = getItems('rearBrake'), fHubs = getWheels('hub', 'Переднее'), rHubs = getWheels('hub', 'Заднее'), fRotors = getWheels('rotor', 'Переднее'), rRotors = getWheels('rotor', 'Заднее'), handlebars = getItems('handlebar'), stems = getItems('stem'), grips = getItems('grips'), headsets = getItems('headset'), rearShocks = getItems('rearShock'), fRims = getWheels('rim', 'Переднее'), rRims = getWheels('rim', 'Заднее'), fTires = getWheels('tire', 'Переднее'), rTires = getWheels('tire', 'Заднее')
 
@@ -613,12 +619,12 @@
           <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);"><button class="btn-primary" onclick="window.openSaveBuildDialog()">💾 Сохранить сборку</button></div>
         </div>`
 
-      document.getElementById('customGsSelect').onchange = (e) => {
+document.getElementById('customGsSelect').onchange = (e) => {
         const gs = groupsets.find(g => g.id === e.target.value)
         if (!gs) return
         const map = { crankset: 'selCrank', bottomBracket: 'selBB', cassette: 'selCassette', rearDerailleur: 'selRDer', shifter: 'selShifter', chain: 'selChain', frontBrake: 'selFBrake', rearBrake: 'selRBrake' }
         Object.entries(map).forEach(([type, selId]) => {
-          const part = items.find(i => i.id === gs.partIds.find(pid => items.find(x => x.id === pid)?.type === type))
+          const part = allItems.find(i => i.id === gs.partIds.find(pid => allItems.find(x => x.id === pid)?.type === type))
           if (part && document.getElementById(selId)) {
             document.getElementById(selId).value = part.id
             currentBuild[selId.replace('sel','')] = part.id
@@ -628,7 +634,7 @@
         update()
       }
 
-      const getSel = id => { const el = document.getElementById(id); return el ? items.find(x => x.id === el.value) : null }
+      const getSel = id => { const el = document.getElementById(id); return el ? allItems.find(x => x.id === el.value) : null }
       
       const update = () => { 
         const allIds = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire']
@@ -680,7 +686,7 @@
       update()
     }
 
-        function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
+    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
@@ -690,9 +696,10 @@
       const RULES = [
         { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
         { name: 'Система ↔ Рама', a: frame, fA: 'bb', b: crank, fB: 'bbStandard', msg: 'Система не подходит к каретке рамы' },
+        { name: 'Каретка ↔ Система', a: bb, fA: 'standard', b: crank, fB: 'bbStandard', msg: 'Стандарт каретки не совпадает с требованием системы' },
         { name: 'Вал каретки ↔ Система', a: bb, fA: 'spindle', b: crank, fB: 'spindle', msg: 'Диаметр вала не совпадает' },
-        { name: 'Задний тормоз ↔ Рама', a: frame, fA: 'brakeMount', b: rBrake, fB: 'mount', msg: 'Крепление калипера не совпадает с рамой' },
-        { name: 'Передний тормоз ↔ Вилка', a: fork, fA: 'brakeMount', b: fBrake, fB: 'mount', msg: 'Крепление калипера не совпадает с вилкой' },
+        { name: 'Задний тормоз ↔ Рама', a: frame, fA: 'brakeMount', b: rBrake, fB: 'mount', adaptable: true, msg: 'Крепления различаются; проверьте наличие подходящего адаптера' },
+        { name: 'Передний тормоз ↔ Вилка', a: fork, fA: 'brakeMount', b: fBrake, fB: 'mount', adaptable: true, msg: 'Крепления различаются; проверьте наличие подходящего адаптера' },
         { name: 'Задняя втулка ↔ Рама', a: frame, fA: 'rearAxle', b: rHub, fB: 'axle', msg: 'Ось втулки не подходит к дропаутам рамы' },
         { name: 'Передняя втулка ↔ Вилка', a: fork, fA: 'axle', b: fHub, fB: 'axle', msg: 'Ось втулки не подходит к дропаутам вилки' },
         { name: 'Кассета ↔ Барабан', a: cassette, fA: 'freehub', b: rHub, fB: 'freehub', msg: 'Барабан втулки не подходит для этой кассеты' },
@@ -707,34 +714,50 @@
       ]
 
       RULES.forEach(r => {
-        if (r.a && r.a[r.fA] && r.b && r.b[r.fB]) {
-          const n = r.norm || (x => x)
-          const valA = String(r.a[r.fA]), valB = String(r.b[r.fB])
-          const normA = n(valA), normB = n(valB)
-          
-          if (normA === null || normB === null || normA === 'undefined' || normB === 'undefined') return
-          
-          const ok = normA === normB
-          push(ok ? 'ok' : 'fail', r.name, ok ? valA : `${r.msg}: ${valA} против ${valB}`)
+        if (!r.a || !r.b) return
+        const rawA = r.a[r.fA], rawB = r.b[r.fB]
+        if (!rawA || !rawB) {
+          push('unknown', r.name, `Не хватает данных для проверки: ${!rawA ? (r.a === frame ? 'рамы/первого компонента' : 'первого компонента') : ''}${!rawA && !rawB ? ' и ' : ''}${!rawB ? 'второго компонента' : ''}`)
+          return
         }
+        const n = r.norm || (x => x)
+        const valA = String(rawA), valB = String(rawB)
+        const normA = n(valA), normB = n(valB)
+        if (normA === null || normB === null || normA === 'undefined' || normB === 'undefined') {
+          push('unknown', r.name, 'Не удалось распознать один из стандартов')
+          return
+        }
+        const ok = normA === normB
+        push(ok ? 'ok' : (r.adaptable ? 'warn' : 'fail'), r.name, ok ? valA : `${r.msg}: ${valA} против ${valB}`)
       })
 
-            // Умная проверка колес (Mullet и совместимость)
+      // Умная проверка колес (Mullet)
       if (frame && frame.wheelSize && fork && fork.wheelSize) {
-        // Определяем диаметр переднего колеса (если Mullet, значит спереди 29)
         const frameFront = frame.wheelSize === 'Mullet' ? '29"' : frame.wheelSize;
-        const forkWheel = fork.wheelSize;
+        const frameRear = frame.wheelSize === 'Mullet' ? '27.5"' : frame.wheelSize;
+        const forkFront = fork.wheelSize === 'Mullet' ? '29"' : fork.wheelSize;
+        
+        if (frameFront === forkFront) {
+          push('ok', 'Переднее колесо (рама + вилка)', `Совпадают: ${frameFront}`)
+        } else if (frameFront === '27.5"' && forkFront === '29"') {
+          push('warn', 'Переднее колесо (рама + вилка)', `Вилка рассчитана на 29", рама — на 27.5". Возможны изменения геометрии и клиренса; совместимость нужно подтвердить у производителя рамы/вилки.`)
+        } else {
+          push('fail', 'Переднее колесо (рама + вилка)', `Размер вилки 27.5" не соответствует переднему колесу 29".`)
+        }
 
-        if (frameFront === forkWheel) {
-          push('ok', 'Переднее колесо (рама + вилка)', `Совпадают: ${frameFront}`);
-        } else if (frameFront === '27.5"' && forkWheel === '29"') {
-          push('warn', 'Переднее колесо (рама + вилка)', `⚠️ Вилка 29" на раму 27.5". Колесо влезет, но изменится геометрия.`);
-        } else if (frameFront === '29"' && forkWheel === '27.5"') {
-          push('fail', 'Переднее колесо (рама + вилка)', `❌ Вилка 27.5" не подойдет для колеса 29".`);
+        if (fRim && fRim.wheelSize) {
+          push(fRim.wheelSize === frameFront ? 'ok' : 'fail', 'Передний обод ↔ Рама', `Рама ожидает ${frameFront}, обод указан ${fRim.wheelSize}`)
+        } else {
+          push('unknown', 'Передний обод ↔ Рама', `Не указан диаметр переднего обода; ожидается ${frameFront}.`)
+        }
+        if (rRim && rRim.wheelSize) {
+          push(rRim.wheelSize === frameRear ? 'ok' : 'fail', 'Задний обод ↔ Рама', `Рама ожидает ${frameRear}, обод указан ${rRim.wheelSize}`)
+        } else {
+          push('unknown', 'Задний обод ↔ Рама', `Не указан диаметр заднего обода; ожидается ${frameRear}.`)
         }
       }
 
-            // 1. Клиренс покрышек
+      // 1. Клиренс покрышек
       if (fork && fork.maxTireWidth && fTire && fTire.width) {
         const maxW = parseFloat(fork.maxTireWidth), tireW = parseFloat(fTire.width)
         if (!isNaN(maxW) && !isNaN(tireW)) {
@@ -758,7 +781,7 @@
         push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `Ротор: ${rRotor.diameter} мм / Макс. рамы: ${frame.maxRotor} мм`)
       }
       
-            // Проверка чейнлайна
+      // Проверка чейнлайна
       if (frame && frame.chainline && crank && crank.chainline) {
         const diff = Math.abs(Number(frame.chainline) - Number(crank.chainline))
         let status = 'warn'
@@ -767,25 +790,26 @@
         else { note = `(Разница ${diff} мм. Это допустимо на некоторых рамах, но может вызвать перекос цепи. Проверьте зазор.)` }
         push(status, 'Чейнлайн (Линия цепи)', `Рама: ${frame.chainline} мм / Система: ${crank.chainline} мм ${note}`)
       }
+      else if (frame && crank) push('unknown', 'Чейнлайн (Линия цепи)', 'Не хватает значения рекомендованного чейнлайна рамы или фактического чейнлайна системы.')
 
       const speedParts = [{ item: cassette, label: 'Кассета' }, { item: rder, label: 'Переключатель' }, { item: shifter, label: 'Манетка' }, { item: chain, label: 'Цепь' }].filter(p => p.item)
       if (speedParts.length >= 2) {
         const withSp = speedParts.filter(p => p.item.speeds), withoutSp = speedParts.filter(p => !p.item.speeds), uniq = [...new Set(withSp.map(p => p.item.speeds))]
-        if (withSp.length > 0) {
-          if (withoutSp.length === 0 && uniq.length === 1) push('ok', 'Количество скоростей', `Все: ${uniq[0]}-speed`)
-          else if (uniq.length > 1) push('fail', 'Количество скоростей', `❌ Разные стандарты: ${uniq.join(' / ')}`)
-          else if (withoutSp.length > 0) push('unknown', 'Количество скоростей', `У части не указано: ${withoutSp.map(p => p.label).join(', ')}`)
-        }
+        if (uniq.length > 1) push('fail', 'Количество скоростей', `Разные стандарты: ${uniq.join(' / ')}`)
+        else if (withoutSp.length > 0) push('unknown', 'Количество скоростей', `Не указано у: ${withoutSp.map(p => p.label).join(', ')}`)
+        else if (uniq.length === 1) push('ok', 'Количество скоростей', `Все: ${uniq[0]}-speed`)
       }
 
       const ecoParts = [{ role: 'crankset', item: crank, label: 'Система' }, { role: 'cassette', item: cassette, label: 'Кассета' }, { role: 'rearDerailleur', item: rder, label: 'Переключатель' }, { role: 'shifter', item: shifter, label: 'Манетка' }, { role: 'chain', item: chain, label: 'Цепь' }].filter(p => p.item)
       if (ecoParts.length >= 2) {
-        const withEco = ecoParts.map(p => ({ ...p, eco: getEffectiveEcosystem(p.item) })).filter(p => p.eco), withoutEco = ecoParts.filter(p => !getEffectiveEcosystem(p.item)), uniq = [...new Set(withEco.map(p => p.eco))]
-        if (withEco.length > 0) {
-          if (withoutEco.length === 0 && uniq.length === 1) push('ok', 'Семейство групсета', `Все из: ${uniq[0]}`)
-          else if (uniq.length > 1) push('fail', 'Семейство групсета', `❌ Разные экосистемы (разный ход тросика): ${uniq.join(' / ')}`)
-          else if (withoutEco.length > 0) push('unknown', 'Семейство групсета', `Не указано у: ${withoutEco.map(p => p.label).join(', ')}`)
-        }
+        const normalizedEco = ecoParts.map(p => ({ ...p, eco: getEffectiveEcosystem(p.item) }))
+        const ambiguousEco = normalizedEco.filter(p => p.eco === 'SRAM Eagle (не уточнено)')
+        const withEco = normalizedEco.filter(p => p.eco && p.eco !== 'SRAM Eagle (не уточнено)')
+        const withoutEco = normalizedEco.filter(p => !p.eco)
+        const uniq = [...new Set(withEco.map(p => p.eco))]
+        if (uniq.length > 1) push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')}`)
+        else if (withoutEco.length || ambiguousEco.length) push('unknown', 'Семейство групсета', `Нужно уточнить: ${[...withoutEco, ...ambiguousEco].map(p => p.label).join(', ')} (старое значение SRAM Eagle не различает механику и AXS)`)
+        else if (uniq.length === 1) push('ok', 'Семейство групсета', `Все из: ${uniq[0]}`)
       }
 
       const usesTransmission = ecoParts.some(p => getEffectiveEcosystem(p.item) === 'SRAM Eagle Transmission (T-Type, UDH)')
@@ -811,45 +835,29 @@
       checkTire(fRim, fTire, 'Переднее колесо (Обод ↔ Покрышка)')
       checkTire(rRim, rTire, 'Заднее колесо (Обод ↔ Покрышка)')
 
-            // 2. Емкость переключателя (Кассета ↔ Переключатель)
+      // 2. Емкость переключателя (Кассета ↔ Переключатель)
       if (cassette && cassette.range && rder && rder.maxCassette) {
         const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
         const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
         
-        // ИСПРАВЛЕНО: ищем все числа и берем максимальное
         const rderNumbers = String(rder.maxCassette).match(/\d+/g)
         const maxRder = rderNumbers ? Math.max(...rderNumbers.map(Number)) : null
 
         if (maxCog && maxRder) {
-          push(maxCog <= maxRder ? 'ok' : 'fail', 'Кассета ↔ Переключатель (емкость)', `Макс. звезда кассеты: ${maxCog}T / Переключатель: ${maxRder}T ${maxCog > maxRder ? '(Не хватит емкости!)' : ''}`)
+          push(maxCog <= maxRder ? 'ok' : 'fail', 'Максимальная звезда кассеты ↔ Переключатель', `Макс. звезда кассеты: ${maxCog}T / Переключатель: ${maxRder}T ${maxCog > maxRder ? '(превышен допустимый размер звезды!)' : ''}`)
         }
       }
 
-      // 3. Калькулятор длины цепи + Инфо-подсказка
-      if (crank && crank.chainringSize && cassette && cassette.range) {
-        const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
-        const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
-        const frontRing = parseInt(crank.chainringSize)
-
-        if (maxCog && frontRing) {
-          const hasChainstay = frame && frame.chainstay;
-          const cs = hasChainstay ? Number(frame.chainstay) : 435;
-
-          const basePins = 2 * (cs / 12.7) + (frontRing / 4) + (maxCog / 4);
-          const k = 26; // Коэффициент на длинную лапку
-          let totalPins = basePins + k;
-          
-          const finalLinks = Math.ceil(totalPins / 2) * 2;
-          const warning = hasChainstay ? '' : ' ⚠️ (Перья не указаны, взят стандарт 435 мм)';
-          
-          push('info', 'Длина цепи (предварительная оценка)', `~${finalLinks} звеньев.${warning} Это оценка, не заменяет подбор по инструкции производителя!`)
-        }
+      // Длину цепи нельзя надёжно вычислить только по длине перьев и звёздам:
+      // метод зависит от конструкции рамы, переключателя и инструкции производителя.
+      if (crank && cassette) {
+        push('info', 'Длина цепи', 'Автоматический расчёт отключён: используйте метод и допуск из инструкции производителя цепи/переключателя.')
       }
       
       // Инфо-подсказка по мануалу
       push('info', 'Проверка длины цепи (вручную)', 'По мануалу Shimano: оберните цепь вокруг большой звезды спереди и сзади (минуя переключатель), соедините, добавьте +4-5 звеньев + замок.')
 
-            // --- УМНАЯ СВОДКА ---
+      // --- УМНАЯ СВОДКА ---
       const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
       
       const realChecks = checks.filter(c => c.status !== 'info');
@@ -863,20 +871,19 @@
 
       const fails = realChecks.filter(c => c.status === 'fail')
       const warns = realChecks.filter(c => c.status === 'warn')
-      const unknowns = realChecks.filter(c => c.status === 'unknown') // ДОБАВИЛИ ПОДСЧЕТ НЕИЗВЕСТНЫХ
+      const unknowns = realChecks.filter(c => c.status === 'unknown')
       
       let bannerClass = '', bannerText = ''
       if (fails.length > 0) { bannerClass = 'banner-fail'; bannerText = `⚠️ Найдены ошибки: ${fails.length}` } 
       else if (warns.length > 0) { bannerClass = 'banner-warn'; bannerText = `⚠️ Есть нюансы: ${warns.length}` } 
       else if (unknowns.length > 0) { bannerClass = 'banner-warn'; bannerText = `❓ Не всё удалось проверить: ${unknowns.length}` }
-      else { bannerClass = 'banner-ok'; bannerText = `✅ Все выполненные проверки пройдены (${realChecks.length})` }
-      let displayChecks = realChecks
-      if (fails.length > 0) displayChecks = realChecks.filter(c => c.status === 'fail' || c.status === 'warn')
-      else if (warns.length > 0) displayChecks = realChecks.filter(c => c.status === 'warn' || c.status === 'unknown')
-
-      if (!displayChecks.length) { displayChecks = realChecks.filter(c => c.status === 'ok').slice(0, 5) } // Если всё ок, показываем 5 зеленых галочек
+      else { bannerClass = 'banner-ok'; bannerText = `✅ Все выполненные проверки пройдены (${realChecks.length}). Это не гарантирует совместимость непроверенных параметров.` }
       
-      // Собираем всё вместе: реальные проверки + инфо-подсказки в конце
+      summaryEl.innerHTML = `<div class="summary-banner ${bannerClass}">${bannerText}</div>`
+
+      let displayChecks = realChecks
+      if (!fails.length && !warns.length && !unknowns.length) displayChecks = realChecks.filter(c => c.status === 'ok').slice(0, 8)
+      
       const finalRender = [...displayChecks, ...infos]
 
       const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓', info: '❗' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown', info: 'unknown' }
@@ -896,8 +903,10 @@
     }
 
     let photoFilterType = 'all';
+    let photoGalleryUrls = [];
 
     async function renderPhotoGallery() {
+      photoGalleryUrls.forEach(url => URL.revokeObjectURL(url)); photoGalleryUrls = [];
       const allKeys = await keys();
       const photoKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('photo_'));
         const allPhotos = await Promise.all(photoKeys.map(async k => {
@@ -916,7 +925,7 @@
       const photos = allPhotos.filter(p => p !== null);
       const filteredPhotos = photoFilterType === 'all' ? photos : photos.filter(p => p.itemType === photoFilterType);
 
-      const categories = { all: 'Все фото', frame: 'Рамы', fork: 'Вилки', crankset: 'Система', cassette: 'Кассеты', hub: 'Втулки', rim: 'Обода', tire: 'Покрышки' };
+      const categories = { all: 'Все фото', frame: 'Рамы', fork: 'Вилки', rearShock: 'Амортизаторы', crankset: 'Система', bottomBracket: 'Каретки', cassette: 'Кассеты', rearDerailleur: 'Переключатели', shifter: 'Манетки', chain: 'Цепи', frontBrake: 'Передние тормоза', rearBrake: 'Задние тормоза', hub: 'Втулки', rim: 'Обода', tire: 'Покрышки', rotor: 'Роторы', handlebar: 'Рули', stem: 'Выносы', grips: 'Грипсы', headset: 'Рулевые' };
       
       main.innerHTML = `
         <button class="btn-back" onclick="window.backToMain()" style="margin-bottom:12px;">← Назад на главную</button>
@@ -933,7 +942,7 @@
 
       const grid = document.getElementById('photoGridContainer');
       filteredPhotos.forEach(async (p) => {
-        const url = URL.createObjectURL(p.blob);
+        const url = URL.createObjectURL(p.blob); photoGalleryUrls.push(url);
         const card = document.createElement('div');
         card.className = 'photo-card';
         
@@ -975,16 +984,25 @@
       renderPhotoGallery();
     }
 
-    window.backToMain = () => { libraryCategory = null; currentTab = 'compat'; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelector('.tab[data-type="compat"]').classList.add('active'); render() }
+    window.backToMain = async () => { 
+      currentBuildItems = []; currentBuild = {};
+      await set('mbtb_current_build_items', []); await set('mbtb_current_build', {});
+      libraryCategory = null; 
+      currentTab = 'compat'; 
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); 
+      document.querySelector('.tab[data-type="compat"]').classList.add('active'); 
+      render() 
+    }
+    
     window.backToLibraryRoot = () => { libraryCategory = 'root'; render() }
     window.openLibraryCategory = (cat) => { libraryCategory = cat; render() }
 
-    window.addToWorkspaceFromLibrary = async (id) => { const item = items.find(i => i.id === id); if (item) { item.inWorkspace = true; await saveItem(item); alert('Деталь добавлена на стол!'); } }
+    window.addToWorkspaceFromLibrary = async (id) => { const item = items.find(i => i.id === id); if (item) { item.inWorkspace = true; await saveItem(item); render(); alert('Деталь добавлена на стол!'); } }
     window.deleteFromLibrary = async (id) => { 
       if(!confirm('Удалить деталь навсегда?')) return; 
       const item = items.find(i => i.id === id);
       if (item) {
-        await cleanupOrphanPhotos(item.photoId);
+        await cleanupOrphanPhotos(item.photoId, id);
       }
       await deleteItemFromDb(id); 
       items = items.filter(i => i.id !== id); 
@@ -993,11 +1011,16 @@
     window.saveToLibrary = async (id) => { const item = items.find(i => i.id === id); if (item) { item.isSaved = true; await saveItem(item); render(); } }
 
     window.saveCurrentGroupset = async () => {
-      const currentParts = items.filter(i => i.inWorkspace && GROUPSET_PARTS.includes(i.type))
+      const merged = new Map(items.map(i => [i.id, i])); currentBuildItems.forEach(i => merged.set(i.id, i))
+      const currentParts = [...merged.values()].filter(i => i.inWorkspace && GROUPSET_PARTS.includes(i.type))
       if (!currentParts.length) return alert('На рабочем столе нет деталей групсета!')
       const name = prompt('Название для вашего набора (например: "Мой CUES 11s"):')
       if (!name) return
-      for (const p of currentParts) { p.isSaved = true; await saveItem(p) }
+      for (const p of currentParts) {
+        const existing = items.find(i => i.id === p.id)
+        if (existing) { existing.isSaved = true; await saveItem(existing) }
+        else { const copy = { ...p, isSaved: true, inWorkspace: false }; items.push(copy); await saveItem(copy) }
+      }
       groupsets.push({ id: crypto.randomUUID(), name, partIds: currentParts.map(p => p.id) })
       await saveGroupsets(); render(); alert('Групсет сохранен!')
     }
@@ -1100,15 +1123,13 @@
       for (const id of ids) {
         const el = document.getElementById(id)
         if (el && el.value) {
-          const item = items.find(i => i.id === el.value)
+          const item = currentBuildItems.find(i => i.id === el.value) || items.find(i => i.id === el.value)
           if (item) {
             buildData[id] = { ...item }
             if (saveDetails) {
               let existing = items.find(i => i.id === item.id)
-              if (existing) {
-                existing.isSaved = true
-                await saveItem(existing)
-              }
+              if (existing) { existing.isSaved = true; await saveItem(existing) }
+              else { const libraryCopy = { ...item, isSaved: true, inWorkspace: false }; items.push(libraryCopy); await saveItem(libraryCopy) }
             }
           }
         }
@@ -1122,13 +1143,20 @@
 
     window.loadBuildToCompat = async (id) => {  
       const build = builds.find(b => b.id === id); if (!build) return
+      
       currentBuild = {}
+      currentBuildItems = [] // Очищаем временное хранилище
+      
       for (const [selId, snap] of Object.entries(build.data)) {
-        let item = items.find(i => i.id === snap.id)
-        if (!item) { item = { ...snap, isSaved: true, inWorkspace: true }; items.push(item); await saveItem(item) }
-        currentBuild[selId.replace('sel', '')] = item.id
+        // Создаем временную копию детали (в памяти, без сохранения в базу)
+        const tempItem = { ...snap, isSaved: true, inWorkspace: true }
+        
+        currentBuildItems.push(tempItem) // Кидаем в временный массив
+        currentBuild[selId.replace('sel', '')] = tempItem.id
       }
+      
       await set('mbtb_current_build', currentBuild)
+      await set('mbtb_current_build_items', currentBuildItems)
       document.querySelector('.tab[data-type="compat"]').click()
     }
     
@@ -1139,13 +1167,18 @@
       window.renderBuildsTab()
     }
 
-        window.exportData = () => {
-      const data = { items, builds, groupsets }
+    // JSON-экспорт без фотографий (фото доступны в ZIP-резервной копии).
+    window.exportData = () => {
+      const data = { version: 1, items, builds, groupsets }
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mbtb_backup.json`; a.click()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a'); a.href = url
+      a.download = `mbtb_data_${new Date().toISOString().slice(0,10)}.json`
+      document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
-    
-        // --- ЭКСПОРТ В ZIP ---
+
+    // --- ЭКСПОРТ В ZIP ---
     window.exportZip = async () => {
       if (!window.JSZip) return alert('Библиотека JSZip не загружена. Проверьте интернет.')
       const zip = new JSZip()
@@ -1169,58 +1202,43 @@
         const a = document.createElement('a')
         a.href = url
         a.download = `mbtb_backup_${new Date().toISOString().slice(0,10)}.zip`
-        a.click()
-        URL.revokeObjectURL(url)
+        document.body.appendChild(a); a.click(); a.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
       })
     }
 
-    // --- ИМПОРТ ИЗ ZIP ---
+// --- ИМПОРТ ИЗ ZIP ---
     document.getElementById('importZipFile').onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return
       try {
+        if (!window.JSZip) throw new Error('Библиотека JSZip не загружена')
         const zip = await JSZip.loadAsync(file)
-        const jsonFile = zip.file("database.json")
-        if (!jsonFile) return alert('Ошибка: в архиве нет файла database.json')
-        
-        const d = JSON.parse(await jsonFile.async("string"))
-        if (!Array.isArray(d.items) || !Array.isArray(d.builds) || !Array.isArray(d.groupsets)) return alert('Ошибка формата базы')
-        
-        if (!confirm('Заменить все текущие данные данными из архива?')) return
-
-        // Очищаем старую базу
-        for (const k of await keys()) {
-          if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
-        }
-
-        // Восстанавливаем детали
-        for (const it of d.items) await saveItem(it)
-        
-        // Восстанавливаем фото
-        const photoFolder = zip.folder("photos")
+        const jsonFile = zip.file('database.json')
+        if (!jsonFile) throw new Error('В архиве нет database.json')
+        const parsed = JSON.parse(await jsonFile.async('string'))
+        const d = validateBackupData(parsed)
+        const photoFolder = zip.folder('photos')
         const photoPromises = []
-        photoFolder.forEach((relativePath, zipEntry) => {
-          if (relativePath.endsWith('.jpg')) {
-            photoPromises.push(zipEntry.async("blob").then(blob => {
-              const key = relativePath.replace('.jpg', '')
-              return { key, blob }
-            }))
-          }
+        if (photoFolder) photoFolder.forEach((relativePath, zipEntry) => {
+          if (!zipEntry.dir && /\.(jpg|jpeg|png|webp)$/i.test(relativePath)) photoPromises.push(zipEntry.async('blob').then(blob => ({ key: relativePath.split('/').pop().replace(/\.(jpg|jpeg|png|webp)$/i, ''), blob })))
         })
-        
         const photos = await Promise.all(photoPromises)
-        for (const p of photos) await set(p.key, p.blob)
-
-        builds = d.builds || []; groupsets = d.groupsets || []
-        await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {})
-        alert('База с фото успешно загружена!')
-        location.reload()
-      } catch (err) {
-        alert('Ошибка при чтении ZIP файла')
-      }
+        const photoIds = new Set(photos.map(p => p.key.slice(6)))
+        for (const it of d.items) if (it.photoId && !photoIds.has(it.photoId)) throw new Error(`Не найден файл фото для детали ${it.id}`)
+        for (const build of d.builds) for (const snap of Object.values(build.data || {})) if (snap && snap.photoId && !photoIds.has(snap.photoId)) throw new Error(`Не найден файл фото в сборке «${build.name || build.id}»`)
+        if (!confirm('⚠️ ВНИМАНИЕ! Текущая база данных будет полностью заменена. Продолжить?')) return
+        // Все данные заранее проверены; только теперь очищаем старые записи.
+        for (const k of await keys()) if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
+        for (const it of d.items) await saveItem(it)
+        for (const ph of photos) await set(ph.key, ph.blob)
+        builds = d.builds; groupsets = d.groupsets
+        await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {}); await set('mbtb_current_build_items', [])
+        alert('База с фото успешно загружена!'); location.reload()
+      } catch (err) { alert(`Не удалось импортировать ZIP: ${err.message || 'ошибка чтения архива'}`) }
+      finally { e.target.value = '' }
     }
 
     // --- ПОИСК ПО БИБЛИОТЕКЕ ---
-    
     window.filterLibraryItems = (query) => {
       librarySearchQuery = query.toLowerCase()
       const container = document.getElementById('libraryListContainer')
@@ -1233,27 +1251,22 @@
       })
     }
 
-        document.getElementById('importFile').onchange = (e) => {
+    document.getElementById('importFile').onchange = (e) => {
       const file = e.target.files[0]; if (!file) return
       const reader = new FileReader()
       reader.onload = async (ev) => {
         try {
-          const d = JSON.parse(ev.target.result)
-          if (!Array.isArray(d.items)) throw new Error('bad')
-          if (!confirm('Заменить все текущие данные данными из файла?')) return
-          
-          // Очищаем и детали, и фото
-          for (const k of await keys()) {
-            if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
-          }
-          
-          for (const it of d.items) await saveItem(it)
-          builds = Array.isArray(d.builds) ? d.builds : []
-          groupsets = Array.isArray(d.groupsets) ? d.groupsets : []
-          await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {})
-          alert('Загружено!'); location.reload()
-        } catch (err) { alert('Ошибка чтения JSON файла') }
+          const d = validateBackupData(JSON.parse(ev.target.result))
+          if (!confirm('Заменить все текущие данные данными из JSON? Фотографии будут удалены; для переноса фото используйте ZIP.')) return
+          for (const k of await keys()) if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
+          for (const it of d.items) await saveItem({ ...it, photoId: null })
+          builds = d.builds.map(b => ({ ...b, data: Object.fromEntries(Object.entries(b.data || {}).map(([slot, snap]) => [slot, { ...snap, photoId: null }])) })); groupsets = d.groupsets
+          await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {}); await set('mbtb_current_build_items', [])
+          alert('Данные загружены!'); location.reload()
+        } catch (err) { alert(`Ошибка импорта JSON: ${err.message || 'неверный файл'}`) }
+        finally { e.target.value = '' }
       }
+      reader.onerror = () => { alert('Не удалось прочитать файл'); e.target.value = '' }
       reader.readAsText(file)
     }
 
@@ -1340,8 +1353,9 @@
           formFields.querySelector('.photo-upload-area').insertAdjacentHTML('afterbegin', '<img id="currentPhotoPreview" class="photo-preview">')
           previewEl = document.getElementById('currentPhotoPreview')
         }
-        previewEl.src = URL.createObjectURL(file)
-        tempPhotoBlob = await compressImage(file)
+        if (previewEl.dataset.objectUrl) URL.revokeObjectURL(previewEl.dataset.objectUrl)
+        previewEl.dataset.objectUrl = URL.createObjectURL(file); previewEl.src = previewEl.dataset.objectUrl
+        try { tempPhotoBlob = await compressImage(file) } catch (err) { tempPhotoBlob = null; alert(err.message || 'Ошибка обработки фото') }
       }
     }
 
@@ -1382,7 +1396,7 @@
         if (idx !== -1) {
           const oldItem = items[idx]
           if (oldItem.photoId && oldItem.photoId !== newPhotoId) {
-            await cleanupOrphanPhotos(oldItem.photoId)
+            await cleanupOrphanPhotos(oldItem.photoId, editingId)
           }
           items[idx] = { ...processData(), id: editingId, isSaved: oldItem.isSaved, photoId: newPhotoId, createdAt: oldItem.createdAt || Date.now(), inWorkspace: true }
         }
@@ -1409,7 +1423,7 @@
         }
       } else {
         if (confirm('Удалить этот черновик навсегда?')) {
-          await cleanupOrphanPhotos(item.photoId);
+          await cleanupOrphanPhotos(item.photoId, id);
           await deleteItemFromDb(id)
           items = items.filter(i => i.id !== id)
           render()
