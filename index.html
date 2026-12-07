@@ -152,7 +152,7 @@
     const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG', 'SRAM Eagle', 'SRAM Transmission', 'Другое / Своё']
     
     const FIELDS = {
-      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }],
+      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' } }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }],
       fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }],
       crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }],
       bottomBracket: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'standard', label: 'Стандарт', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }],
@@ -476,86 +476,97 @@ main.innerHTML = `
       update()
     }
 
-    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
+     function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
-      if (frame && frame.bb && bb && bb.standard) push(frame.bb === bb.standard ? 'ok' : 'fail', 'Каретка ↔ рама', `Рама: ${frame.bb} / Каретка: ${bb.standard}`)
-      if (frame && frame.bb && crank && crank.bbStandard) push(frame.bb === crank.bbStandard ? 'ok' : 'fail', 'Система ↔ рама (каретка)', `Рама: ${frame.bb} / Система: ${crank.bbStandard}`)
-      if (bb && crank && bb.spindle && crank.spindle) push(bb.spindle === crank.spindle ? 'ok' : 'fail', 'Вал каретки ↔ система', `Каретка: ${bb.spindle} / Система: ${crank.spindle}`)
-      if (frame && frame.maxChainring && crank && crank.chainringSize) push(Number(crank.chainringSize) <= Number(frame.maxChainring) ? 'ok' : 'fail', 'Звезда ↔ Рама', `Система: ${crank.chainringSize}T / Рама макс: ${frame.maxChainring}T`)
+      // 1. БАЗОВАЯ ТАБЛИЦА ПАРНЫХ ПРОВЕРОК
+      // Каждая строка: { name: 'Название узла', a: объект1, fA: поле1, b: объект2, fB: поле2, msg: 'Причина ошибки' }
+      const RULES = [
+        { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
+        { name: 'Система ↔ Рама', a: frame, fA: 'bb', b: crank, fB: 'bbStandard', msg: 'Система не подходит к каретке рамы' },
+        { name: 'Вал каретки ↔ Система', a: bb, fA: 'spindle', b: crank, fB: 'spindle', msg: 'Диаметр вала не совпадает' },
+        { name: 'Звезда ↔ Рама (макс)', a: frame, fA: 'maxChainring', b: crank, fB: 'chainringSize', msg: 'Звезда больше максимально допустимой для рамы' },
+        { name: 'Задний тормоз ↔ Рама', a: frame, fA: 'brakeMount', b: rBrake, fB: 'mount', msg: 'Крепление калипера не совпадает с рамой' },
+        { name: 'Передний тормоз ↔ Вилка', a: fork, fA: 'brakeMount', b: fBrake, fB: 'mount', msg: 'Крепление калипера не совпадает с вилкой' },
+        { name: 'Задняя втулка ↔ Рама', a: frame, fA: 'rearAxle', b: rHub, fB: 'axle', msg: 'Ось втулки не подходит к дропаутам рамы' },
+        { name: 'Передняя втулка ↔ Вилка', a: fork, fA: 'axle', b: fHub, fB: 'axle', msg: 'Ось втулки не подходит к дропаутам вилки' },
+        { name: 'Кассета ↔ Барабан', a: cassette, fA: 'freehub', b: rHub, fB: 'freehub', msg: 'Барабан втулки не подходит для этой кассеты' },
+        { name: 'Передний ротор ↔ Втулка', a: fHub, fA: 'rotorMount', b: fRotor, fB: 'mount', msg: 'Крепление ротора (6-bolt/Center Lock) не совпадает' },
+        { name: 'Задний ротор ↔ Втулка', a: rHub, fA: 'rotorMount', b: rRotor, fB: 'mount', msg: 'Крепление ротора не совпадает' },
+        { name: 'Руль ↔ Вынос', a: handlebar, fA: 'clamp', b: stem, fB: 'barClamp', msg: 'Диаметр руля не подходит к выносу' },
+        { name: 'Рулевая ↔ Вилка', a: headset, fA: 'steerer', b: fork, fB: 'steerer', msg: 'Тип штока вилки не совпадает с рулевой' },
+        { name: 'Длина аморта ↔ Рама', a: frame, fA: 'shockLength', b: rearShock, fB: 'length', msg: 'Длина амортизатора не совпадает с рамой' },
+        { name: 'Ход штока ↔ Рама', a: frame, fA: 'shockStroke', b: rearShock, fB: 'stroke', msg: 'Ход штока амортизатора не совпадает с рамой' },
+        { name: 'Крепление аморта ↔ Рама', a: frame, fA: 'shockMount', b: rearShock, fB: 'mount', msg: 'Тип крепления амортизатора не совпадает' }
+      ]
 
-      const speedParts = [{ item: cassette, label: 'кассета' }, { item: rder, label: 'переключатель' }, { item: shifter, label: 'манетка' }, { item: chain, label: 'цепь' }].filter(p => p.item)
+      RULES.forEach(r => {
+        if (r.a && r.a[r.fA] && r.b && r.b[r.fB]) {
+          const valA = String(r.a[r.fA]), valB = String(r.b[r.fB])
+          if (valA === valB) {
+            push('ok', r.name, `${valA}`)
+          } else {
+            push('fail', r.name, `❌ ${r.msg}: ${valA} (у первой детали) ≠ ${valB} (у второй)`)
+          }
+        }
+      })
+
+      // 2. ПРОВЕРКИ, КОТОРЫЕ ТРЕБУЮТ МАТЕМАТИКИ (Больше/Меньше)
+      if (fork && fork.maxRotor && fRotor && fRotor.diameter) {
+        push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `Ротор: ${fRotor.diameter} мм / Макс. вилки: ${fork.maxRotor} мм`)
+      }
+      if (frame && frame.maxRotor && rRotor && rRotor.diameter) {
+        push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `Ротор: ${rRotor.diameter} мм / Макс. рамы: ${frame.maxRotor} мм`)
+      }
+
+      // 3. СКОРОСТИ И СЕМЕЙСТВО (Групповые проверки)
+      const speedParts = [{ item: cassette, label: 'Кассета' }, { item: rder, label: 'Переключатель' }, { item: shifter, label: 'Манетка' }, { item: chain, label: 'Цепь' }].filter(p => p.item)
       if (speedParts.length >= 2) {
         const withSp = speedParts.filter(p => p.item.speeds), withoutSp = speedParts.filter(p => !p.item.speeds), uniq = [...new Set(withSp.map(p => p.item.speeds))]
         if (withSp.length > 0) {
-          if (withoutSp.length === 0 && uniq.length === 1) push('ok', 'Скорости компонентов', `Все: ${uniq[0]}-speed`)
-          else if (uniq.length > 1) push('fail', 'Скорости компонентов', `Разные: ${uniq.join(' / ')}`)
-          else if (withoutSp.length > 0) push('unknown', 'Скорости компонентов', `Не указано у: ${withoutSp.map(p => p.label).join(', ')}`)
+          if (withoutSp.length === 0 && uniq.length === 1) push('ok', 'Количество скоростей', `Все: ${uniq[0]}-speed`)
+          else if (uniq.length > 1) push('fail', 'Количество скоростей', `❌ Разные стандарты: ${uniq.join(' / ')}`)
+          else if (withoutSp.length > 0) push('unknown', 'Количество скоростей', `У части не указано: ${withoutSp.map(p => p.label).join(', ')}`)
         }
       }
 
-      const ecoParts = [{ role: 'crankset', item: crank, label: 'система' }, { role: 'cassette', item: cassette, label: 'кассета' }, { role: 'rearDerailleur', item: rder, label: 'переключатель' }, { role: 'shifter', item: shifter, label: 'манетка' }, { role: 'chain', item: chain, label: 'цепь' }].filter(p => p.item)
+      const ecoParts = [{ role: 'crankset', item: crank, label: 'Система' }, { role: 'cassette', item: cassette, label: 'Кассета' }, { role: 'rearDerailleur', item: rder, label: 'Переключатель' }, { role: 'shifter', item: shifter, label: 'Манетка' }, { role: 'chain', item: chain, label: 'Цепь' }].filter(p => p.item)
       if (ecoParts.length >= 2) {
         const withEco = ecoParts.map(p => ({ ...p, eco: getEffectiveEcosystem(p.item) })).filter(p => p.eco), withoutEco = ecoParts.filter(p => !getEffectiveEcosystem(p.item)), uniq = [...new Set(withEco.map(p => p.eco))]
         if (withEco.length > 0) {
-          if (withoutEco.length === 0 && uniq.length === 1) push('ok', 'Семейство групсета', `Все: ${uniq[0]}`)
-          else if (uniq.length > 1) push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')}`)
+          if (withoutEco.length === 0 && uniq.length === 1) push('ok', 'Семейство групсета', `Все из: ${uniq[0]}`)
+          else if (uniq.length > 1) push('fail', 'Семейство групсета', `❌ Разные экосистемы (разный ход тросика): ${uniq.join(' / ')}`)
           else if (withoutEco.length > 0) push('unknown', 'Семейство групсета', `Не указано у: ${withoutEco.map(p => p.label).join(', ')}`)
         }
       }
 
-      if (frame && frame.brakeMount && rBrake && rBrake.mount) push(frame.brakeMount === rBrake.mount ? 'ok' : 'fail', 'Задний тормоз ↔ рама', `Рама: ${frame.brakeMount} / Тормоз: ${rBrake.mount}`)
-      if (fork && fork.brakeMount && fBrake && fBrake.mount) push(fork.brakeMount === fBrake.mount ? 'ok' : 'fail', 'Передний тормоз ↔ вилка', `Вилка: ${fork.brakeMount} / Тормоз: ${fBrake.mount}`)
-      
-      if (frame && frame.wheelSize && fork && fork.wheelSize) push(frame.wheelSize === fork.wheelSize ? 'ok' : 'fail', 'Размер колёс (рама + вилка)', `${frame.wheelSize} / ${fork.wheelSize}`)
-      if (frame && frame.rearAxle && rHub && rHub.axle) push(frame.rearAxle === rHub.axle ? 'ok' : 'fail', 'Задняя втулка ↔ рама', `Рама: ${frame.rearAxle} / Втулка: ${rHub.axle}`)
-      if (fork && fork.axle && fHub && fHub.axle) push(fork.axle === fHub.axle ? 'ok' : 'fail', 'Передняя втулка ↔ вилка', `Вилка: ${fork.axle} / Втулка: ${fHub.axle}`)
-      if (cassette && cassette.freehub && rHub && rHub.freehub) push(cassette.freehub === rHub.freehub ? 'ok' : 'fail', 'Кассета ↔ барабан втулки', `Кассета: ${cassette.freehub} / Втулка: ${rHub.freehub}`)
-      if (fHub && fHub.rotorMount && fRotor && fRotor.mount) push(fHub.rotorMount === fRotor.mount ? 'ok' : 'fail', 'Передний ротор ↔ втулка', `Втулка: ${fHub.rotorMount} / Ротор: ${fRotor.mount}`)
-      if (rHub && rHub.rotorMount && rRotor && rRotor.mount) push(rHub.rotorMount === rRotor.mount ? 'ok' : 'fail', 'Задний ротор ↔ втулка', `Втулка: ${rHub.rotorMount} / Ротор: ${rRotor.mount}`)
-      if (fork && fork.maxRotor && fRotor && fRotor.diameter) push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `${fRotor.diameter} мм / макс. ${fork.maxRotor} мм`)
-      if (frame && frame.maxRotor && rRotor && rRotor.diameter) push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `${rRotor.diameter} мм / макс. ${frame.maxRotor} мм`)
+      // 4. ПРОВЕРКА UDH (по правке Клода)
+      const usesTransmission = ecoParts.some(p => getEffectiveEcosystem(p.item) === 'SRAM Transmission')
+      if (usesTransmission && frame) {
+        if (frame.udh === 'Да') push('ok', 'UDH (Петух) для Transmission', 'Рама поддерживает UDH')
+        else if (frame.udh === 'Нет') push('fail', 'UDH (Петух) для Transmission', '❌ SRAM Transmission требует раму с UDH. У этой рамы его нет.')
+        else push('unknown', 'UDH (Петух) для Transmission', '❓ Не указано, есть ли UDH на раме')
+      }
 
-      if (fRim && fRim.innerWidth && fTire && fTire.width) {
-        const rimW = parseFloat(fRim.innerWidth), tireW = parseFloat(fTire.width)
-        if (!isNaN(rimW) && !isNaN(tireW)) {
-          let status = 'ok', ideal = ''
-          if (rimW <= 23) { ideal = '2.0" - 2.25"'; if (tireW < 1.9 || tireW > 2.4) status = 'warn' }
-          else if (rimW <= 28) { ideal = '2.1" - 2.5"'; if (tireW < 2.0 || tireW > 2.6) status = 'warn' }
-          else if (rimW <= 34) { ideal = '2.3" - 2.6"'; if (tireW < 2.2 || tireW > 2.8) status = 'warn' }
-          else { ideal = '2.5" - 3.0+"'; if (tireW < 2.4 || tireW > 3.5) status = 'warn' }
-          push(status, 'Переднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW}". Идеально: ${ideal}`)
+      // 5. ОБОД И ПОКРЫШКА
+      const checkTire = (rim, tire, label) => {
+        if (rim && rim.innerWidth && tire && tire.width) {
+          const rimW = parseFloat(rim.innerWidth), tireW = parseFloat(tire.width)
+          if (!isNaN(rimW) && !isNaN(tireW)) {
+            let status = 'ok', ideal = ''
+            if (rimW <= 23) { ideal = '2.0" - 2.25"'; if (tireW < 1.9 || tireW > 2.4) status = 'warn' }
+            else if (rimW <= 28) { ideal = '2.1" - 2.5"'; if (tireW < 2.0 || tireW > 2.6) status = 'warn' }
+            else if (rimW <= 34) { ideal = '2.3" - 2.6"'; if (tireW < 2.2 || tireW > 2.8) status = 'warn' }
+            else { ideal = '2.5" - 3.0+"'; if (tireW < 2.4 || tireW > 3.5) status = 'warn' }
+            push(status, label, `Обод: ${rimW}мм / Покрышка: ${tireW}". Идеально: ${ideal}`)
+          }
         }
       }
-      if (rRim && rRim.innerWidth && rTire && rTire.width) {
-        const rimW = parseFloat(rRim.innerWidth), tireW = parseFloat(rTire.width)
-        if (!isNaN(rimW) && !isNaN(tireW)) {
-          let status = 'ok', ideal = ''
-          if (rimW <= 23) { ideal = '2.0" - 2.25"'; if (tireW < 1.9 || tireW > 2.4) status = 'warn' }
-          else if (rimW <= 28) { ideal = '2.1" - 2.5"'; if (tireW < 2.0 || tireW > 2.6) status = 'warn' }
-          else if (rimW <= 34) { ideal = '2.3" - 2.6"'; if (tireW < 2.2 || tireW > 2.8) status = 'warn' }
-          else { ideal = '2.5" - 3.0+"'; if (tireW < 2.4 || tireW > 3.5) status = 'warn' }
-          push(status, 'Заднее колесо (Обод ↔ Покрышка)', `Обод: ${rimW}мм / Покрышка: ${tireW}". Идеально: ${ideal}`)
-        }
-      }
+      checkTire(fRim, fTire, 'Переднее колесо (Обод ↔ Покрышка)')
+      checkTire(rRim, rTire, 'Заднее колесо (Обод ↔ Покрышка)')
 
-      if (handlebar && handlebar.clamp && stem && stem.barClamp) push(handlebar.clamp === stem.barClamp ? 'ok' : 'fail', 'Руль ↔ Вынос', `Руль: ${handlebar.clamp} / Вынос: ${stem.barClamp}`)
-      if (headset && headset.steerer && fork && fork.steerer) {
-        const hsSteer = headset.steerer === '1.5-1-1/8"' ? 'Конусный 1.5-1-1/8"' : 'Прямой 1-1/8"'
-        push(hsSteer === fork.steerer ? 'ok' : 'fail', 'Рулевая ↔ Вилка (шток)', `Рулевая: ${headset.steerer} / Вилка: ${fork.steerer}`)
-      }
-      if (headset && frame && frame.headset && headset.type) {
-        const frameType = frame.headset.split(' ')[0]
-        push(frameType === headset.type ? 'ok' : 'fail', 'Рулевая ↔ Рама (тип)', `Рама: ${frame.headset} / Рулевая: ${headset.type}`)
-      }
-
-      if (frame && frame.isSuspension === 'true' && rearShock) {
-        if (frame.shockLength && rearShock.length) push(String(frame.shockLength) === String(rearShock.length) ? 'ok' : 'fail', 'Длина аморта ↔ рама', `Рама: ${frame.shockLength} мм / Аморт: ${rearShock.length} мм`)
-        if (frame.shockStroke && rearShock.stroke) push(String(frame.shockStroke) === String(rearShock.stroke) ? 'ok' : 'fail', 'Ход штока ↔ рама', `Рама: ${frame.shockStroke} мм / Аморт: ${rearShock.stroke} мм`)
-        if (frame.shockMount && rearShock.mount) push(frame.shockMount === rearShock.mount ? 'ok' : 'fail', 'Крепление аморта ↔ рама', `Рама: ${frame.shockMount} / Аморт: ${rearShock.mount}`)
-      }
-
+      // --- СВОДКА ---
       const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
       if (checks.length === 0) {
         summaryEl.innerHTML = '<div class="summary-banner banner-warn">Выберите детали для проверки</div>'
@@ -571,6 +582,7 @@ main.innerHTML = `
       else if (checks.length > 0) { bannerClass = 'banner-ok'; bannerText = `✅ Всё совместимо (проверок: ${checks.length})` }
       
       summaryEl.innerHTML = bannerText ? `<div class="summary-banner ${bannerClass}">${bannerText}</div>` : ''
+
       let displayChecks = checks
       if (fails.length > 0) displayChecks = checks.filter(c => c.status === 'fail' || c.status === 'warn')
       else if (warns.length > 0) displayChecks = checks.filter(c => c.status === 'warn' || c.status === 'unknown')
@@ -578,7 +590,7 @@ main.innerHTML = `
       if (!displayChecks.length) { resultEl.innerHTML = '<div class="empty" style="padding:20px 0;">Нет проблем. Отличная сборка!</div>'; return }
       
       const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown' }
-      resultEl.innerHTML = displayChecks.map(c => `<div class="compat-row"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta">${esc(c.detail)}</div></div></div>`).join('')
+      resultEl.innerHTML = displayChecks.map(c => `<div class="compat-row"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta" style="color: ${c.status === 'fail' ? 'var(--bad)' : 'inherit'}">${esc(c.detail)}</div></div></div>`).join('')
     }
 
 document.getElementById('openMenuBtn').onclick = () => document.getElementById('menuDialog').showModal()
@@ -773,8 +785,7 @@ document.getElementById('openMenuBtn').onclick = () => document.getElementById('
         const idx = items.findIndex(i => i.id === editingId)
         if (idx !== -1) {
           const oldItem = items[idx]
-          items[idx] = { ...processData(), id: editingId, isSaved: oldItem.isSaved, photoId: oldItem.photoId || null, inWorkspace: true }
-        } 
+          items[idx] = { ...processData(), id: editingId, isSaved: oldItem.isSaved, photoId: oldItem.photoId || null, createdAt: oldItem.createdAt || Date.now(), inWorkspace: true }
       } else { 
         items.push({ id: crypto.randomUUID(), ...processData(), isSaved: false, inWorkspace: true, createdAt: Date.now() }) 
       }
