@@ -769,7 +769,7 @@
           const finalLinks = Math.ceil(totalPins / 2) * 2;
           const warning = hasChainstay ? '' : ' ⚠️ (Перья не указаны, взят стандарт 435 мм)';
           
-          push('unknown', 'Длина цепи (расчет)', `~${finalLinks} звеньев.${warning}`)
+          push('info', 'Длина цепи (расчет)', `~${finalLinks} звеньев.${warning}`)
         }
       }
       
@@ -874,12 +874,12 @@
       summaryEl.innerHTML = bannerText ? `<div class="summary-banner ${bannerClass}">${bannerText}</div>` : ''
 
       let displayChecks = checks
-      if (fails.length > 0) displayChecks = checks.filter(c => c.status === 'fail' || c.status === 'warn')
-      else if (warns.length > 0) displayChecks = checks.filter(c => c.status === 'warn' || c.status === 'unknown')
+      if (fails.length > 0) displayChecks = checks.filter(c => c.status === 'fail' || c.status === 'warn' || c.status === 'info')
+      else if (warns.length > 0) displayChecks = checks.filter(c => c.status === 'warn' || c.status === 'unknown' || c.status === 'info')
 
       if (!displayChecks.length) { resultEl.innerHTML = '<div class="empty" style="padding:20px 0;">Нет проблем. Отличная сборка!</div>'; return }
       
-      const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown' }
+      const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓', info: '⛓️' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown', info: 'ok' }
       resultEl.innerHTML = displayChecks.map(c => `<div class="compat-row"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta" style="color: ${c.status === 'fail' ? 'var(--bad)' : 'inherit'}">${esc(c.detail)}</div></div></div>`).join('')
     }
 
