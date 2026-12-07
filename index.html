@@ -32,6 +32,8 @@
     .empty-desc { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
     .empty-state .btn-primary { padding: 10px 20px; font-size: 15px; }
     .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+    .hint-icon { display:inline-flex; justify-content:center; align-items:center; width:16px; height:16px; border-radius:50%; background:var(--muted); color:var(--bg); font-size:11px; font-weight:bold; cursor:pointer; margin-left:6px; vertical-align:middle; }
+    .hint-icon:hover { background:var(--accent); }
     button { font-family:inherit; cursor:pointer; border:none; border-radius:8px; padding:8px 16px; font-size:14px; }
     .btn-primary { background:var(--accent); color:var(--bg); font-weight:600; }
     .btn-edit { background:transparent; color:var(--accent); border:1px solid var(--accent); }
@@ -137,6 +139,14 @@
     <div class="form-actions" style="margin-top:20px;"><button type="button" class="btn-danger" onclick="document.getElementById('exportDialog').close()">Закрыть</button></div>
   </dialog>
   
+  <dialog id="hintDialog">
+    <h3 style="color:var(--accent); margin-top:0;">💡 Подсказка</h3>
+    <p id="hintText" style="font-size:14px; line-height:1.5; color:var(--text);"></p>
+    <div class="form-actions" style="margin-top:20px;">
+      <button type="button" class="btn-primary" onclick="document.getElementById('hintDialog').close()">Понятно</button>
+    </div>
+  </dialog>
+  
   <dialog id="welcomeDialog">
     <h2 style="text-align: center; color: var(--accent); margin-bottom: 20px;">👋 Добро пожаловать!</h2>
     <p style="font-size: 14px; color: var(--text); margin-bottom: 16px;">Это твоя личная библиотека для сборки идеального байка. Вот как это работает:</p>
@@ -150,9 +160,22 @@
     import { get, set, keys, del } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
 
         const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (классика / AXS)', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
+
+        const HINTS = {
+      chainline: "Расстояние от центра рамы до центра передней звезды. Если оно не совпадает с центром кассеты, цепь перекашивается и быстрее изнашивается. Для Boost (148) обычно нужно 52 мм, для Super Boost (157) — 55 мм.",
+      ecosystem: "Указывает на совместимость хода тросика и шага кассеты. Внутри одного семейства (например, CUES) всё совместимо. CUES несовместим с HG.",
+      freehub: "Стандарт крепления кассеты. HG — старый стандарт. Micro Spline — Shimano 12s. XD — SRAM.",
+      innerWidth: "Влияет на форму покрышки. Слишком узкий обод с широкой покрышкой будет подламываться в поворотах, а широкий обод с узкой — испортит профиль.",
+      udh: "Universal Derailleur Hanger. Обязателен для новых переключателей SRAM Transmission.",
+      headset: "EC — чашки снаружи. ZS — подшипники внутри стакана (полуинтегра). IS — подшипники прямо в раме.",
+      bb: "Стандарт каретки. BSA — резьба. PF/BB — запрессовка. Влияет на выбор системы.",
+      steerer: "Тип штока вилки. Прямой (1-1/8) или конусный (1.5-1/8). Влияет на выбор рулевой.",
+      axle: "Стандарт оси. Boost (шире) или классический. Должен совпадать с рамой/вилкой.",
+      mount: "Крепление тормоза. Post Mount — болты в раму. IS — через адаптер. Flat Mount — шоссе."
+    }
     
     const FIELDS = {
-      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }],
+      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] } }, { key: 'chainline', label: 'Реком. чейнлайн (мм)', type: 'number' }],
       fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }],
       crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }],
       bottomBracket: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'standard', label: 'Стандарт', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }],
@@ -167,7 +190,7 @@
       tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
       rotor: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }],
       handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }],
-      stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }, { key: 'steererClamp', label: 'Шток', type: 'select', options: ['1-1/8"'] }],
+      stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }],
       grips: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }],
       headset: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип рулевой', type: 'select', options: ['EC', 'ZS', 'IS'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }],
       rearShock: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'DVO', 'Ohlins', 'Cane Creek', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'length', label: 'Длина (мм)', type: 'number' }, { key: 'stroke', label: 'Ход (мм)', type: 'number' }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Standard', 'Trunnion'] }]
@@ -525,6 +548,11 @@
       if (frame && frame.maxRotor && rRotor && rRotor.diameter) {
         push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `Ротор: ${rRotor.diameter} мм / Макс. рамы: ${frame.maxRotor} мм`)
       }
+            // Проверка чейнлайна (с допуском 2 мм)
+      if (frame && frame.chainline && crank && crank.chainline) {
+        const diff = Math.abs(Number(frame.chainline) - Number(crank.chainline))
+        push(diff <= 2 ? 'ok' : 'fail', 'Чейнлайн (Линия цепи)', `Рама: ${frame.chainline} мм / Система: ${crank.chainline} мм. Разница: ${diff} мм ${diff > 2 ? '(сильный перекос!)' : ''}`)
+      }
 
       const speedParts = [{ item: cassette, label: 'Кассета' }, { item: rder, label: 'Переключатель' }, { item: shifter, label: 'Манетка' }, { item: chain, label: 'Цепь' }].filter(p => p.item)
       if (speedParts.length >= 2) {
@@ -724,15 +752,19 @@
       formFields.innerHTML = FIELDS[type].map(f => {
         const currentVal = item && item[f.key] !== undefined ? item[f.key] : ''
         const style = f.showIf ? 'display:none;' : '', hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
+        
+        // Проверяем, есть ли подсказка для этого поля
+        const hintIcon = HINTS[f.key] ? `<span class="hint-icon" onclick="window.showHint('${esc(HINTS[f.key])}')">?</span>` : ''
+        
         if (f.type === 'select') {
           let optsHtml = f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
           if (currentVal && !f.options.includes(currentVal) && currentVal !== '') optsHtml = `<option value="${esc(currentVal)}" selected>${esc(currentVal)}</option>` + optsHtml
-          return `<label ${hiddenAttr}>${f.label}<select name="${f.key}">${optsHtml}</select></label>`
+          return `<label ${hiddenAttr}>${f.label} ${hintIcon}<select name="${f.key}">${optsHtml}</select></label>`
         } else if (f.type === 'checkbox') {
           const checked = currentVal === true || currentVal === 'true' ? 'checked' : ''
-          return `<label class="checkbox-row" ${hiddenAttr}><input type="checkbox" name="${f.key}" ${checked}> ${f.label}</label>`
+          return `<label class="checkbox-row" ${hiddenAttr}><input type="checkbox" name="${f.key}" ${checked}> ${f.label} ${hintIcon}</label>`
         }
-        return `<label ${hiddenAttr}>${f.label}<input type="${f.type}" name="${f.key}" value="${esc(String(currentVal))}" ${f.type === 'number' ? 'step="any"' : ''}></label>`
+        return `<label ${hiddenAttr}>${f.label} ${hintIcon}<input type="${f.type}" name="${f.key}" value="${esc(String(currentVal))}" ${f.type === 'number' ? 'step="any"' : ''}></label>`
       }).join('')
 
       const toggleConditionals = () => {
@@ -763,6 +795,11 @@
           }
         })
       }
+    }
+
+    window.showHint = (text) => {
+      document.getElementById('hintText').innerHTML = text
+      document.getElementById('hintDialog').showModal()
     }
 
     document.getElementById('fab').onclick = () => {
