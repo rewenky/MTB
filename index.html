@@ -149,7 +149,7 @@
   <script type="module">
     import { get, set, keys, del } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
 
-    const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG', 'SRAM Eagle', 'SRAM Transmission', 'Другое / Своё']
+        const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (классика / AXS)', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
     
     const FIELDS = {
       frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }],
@@ -228,7 +228,16 @@
     async function saveGroupsets() { await set('mbtb_groupsets', groupsets) }
 
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
-    function getEffectiveEcosystem(item) { return (!item || !item.ecosystem || item.ecosystem === 'Не указано') ? null : item.ecosystem === 'Другое / Своё' ? (item.customEcosystem || 'Своё') : item.ecosystem }
+    function getEffectiveEcosystem(item) {
+      if (!item || !item.ecosystem || item.ecosystem === 'Не указано') return null
+      const eco = item.ecosystem
+      // Связываем старые и новые названия
+      if (eco === 'SRAM Eagle' || eco === 'SRAM Eagle (классика / AXS)') return 'SRAM Eagle (классика / AXS)'
+      if (eco === 'SRAM Transmission' || eco === 'SRAM Eagle Transmission (T-Type, UDH)') return 'SRAM Eagle Transmission (T-Type, UDH)'
+      if (eco === 'Shimano HG' || eco === 'Shimano HG (Deore / XT)') return 'Shimano HG (Deore / XT)'
+      if (eco === 'Другое / Своё') return item.customEcosystem || 'Своё'
+      return eco
+    }
 
     function render() {
       if (libraryCategory) { 
@@ -537,7 +546,7 @@
         }
       }
 
-      const usesTransmission = ecoParts.some(p => getEffectiveEcosystem(p.item) === 'SRAM Transmission')
+      const usesTransmission = ecoParts.some(p => getEffectiveEcosystem(p.item) === 'SRAM Eagle Transmission (T-Type, UDH)')
       if (usesTransmission && frame) {
         if (frame.udh === 'Да') push('ok', 'UDH (Петух) для Transmission', 'Рама поддерживает UDH')
         else if (frame.udh === 'Нет') push('fail', 'UDH (Петух) для Transmission', '❌ SRAM Transmission требует раму с UDH. У этой рамы его нет.')
