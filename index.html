@@ -753,7 +753,7 @@
         const currentVal = item && item[f.key] !== undefined ? item[f.key] : ''
         const style = f.showIf ? 'display:none;' : '', hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
         
-        const hintIcon = HINTS[f.key] ? `<span class="hint-icon" onclick="window.showHint('${esc(HINTS[f.key])}')">?</span>` : ''
+                const hintIcon = HINTS[f.key] ? `<span class="hint-icon" onclick="event.preventDefault(); event.stopPropagation(); window.showHint('${esc(HINTS[f.key])}')">?</span>` : ''
         
         if (f.type === 'select') {
           let optsHtml = f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
