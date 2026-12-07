@@ -231,7 +231,9 @@
       steerer: "Тип штока вилки. Прямой (1-1/8) или конусный (1.5-1/8). Влияет на выбор рулевой.",
       axle: "Стандарт оси. Boost (шире) или классический. Должен совпадать с рамой/вилкой.",
       rearAxle: "Стандарт задней оси. Boost 148x12 — современный, 142x12 — старый. 157x12 (Super Boost) — для ДХ/Эндуро. Должен совпадать с рамой.",
-      mount: "Крепление тормоза. Post Mount — болты в раму. IS — через адаптер. Flat Mount — шоссе."
+      'rotor.mount': "Крепление ротора к втулке. 6-bolt — на 6 болтов, Center Lock — на резьбовую гайку.",
+      'rearShock.mount': "Крепление амортизатора: Standard (проушины) или Trunnion (втулка).",
+      'brake.mount': "Крепление тормоза. Post Mount — болты в раму. IS — через адаптер. Flat Mount — шоссе.",
     }
     
     const FIELDS = {
@@ -583,6 +585,9 @@
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
       const RULES = [
+      const steerType = v => /^(Конус|1\.5)/.test(v) ? 'tapered' : 'straight'
+      const wheelNorm = v => v === 'Mullet' ? '29"' : v
+      const headNorm = v => String(v).split(' ')[0]
         { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
         { name: 'Система ↔ Рама', a: frame, fA: 'bb', b: crank, fB: 'bbStandard', msg: 'Система не подходит к каретке рамы' },
         { name: 'Вал каретки ↔ Система', a: bb, fA: 'spindle', b: crank, fB: 'spindle', msg: 'Диаметр вала не совпадает' },
@@ -594,20 +599,20 @@
         { name: 'Передний ротор ↔ Втулка', a: fHub, fA: 'rotorMount', b: fRotor, fB: 'mount', msg: 'Крепление ротора (6-bolt/Center Lock) не совпадает' },
         { name: 'Задний ротор ↔ Втулка', a: rHub, fA: 'rotorMount', b: rRotor, fB: 'mount', msg: 'Крепление ротора не совпадает' },
         { name: 'Руль ↔ Вынос', a: handlebar, fA: 'clamp', b: stem, fB: 'barClamp', msg: 'Диаметр руля не подходит к выносу' },
-        { name: 'Рулевая ↔ Вилка', a: headset, fA: 'steerer', b: fork, fB: 'steerer', msg: 'Тип штока вилки не совпадает с рулевой' },
+        { name: 'Рулевая ↔ Вилка', a: headset, fA: 'steerer', b: fork, fB: 'steerer', norm: steerType, msg: 'Шток вилки не подходит к рулевой' },
+        { name: 'Рулевая ↔ Рама', a: frame, fA: 'headset', b: headset, fB: 'type', norm: headNorm, msg: 'Тип рулевой не подходит к раме' },
+        { name: 'Размер колёс', a: frame, fA: 'wheelSize', b: fork, fB: 'wheelSize', norm: wheelNorm, msg: 'Размер колёс рамы и вилки не совпадает' },
         { name: 'Длина аморта ↔ Рама', a: frame, fA: 'shockLength', b: rearShock, fB: 'length', msg: 'Длина амортизатора не совпадает с рамой' },
         { name: 'Ход штока ↔ Рама', a: frame, fA: 'shockStroke', b: rearShock, fB: 'stroke', msg: 'Ход штока амортизатора не совпадает с рамой' },
         { name: 'Крепление аморта ↔ Рама', a: frame, fA: 'shockMount', b: rearShock, fB: 'mount', msg: 'Тип крепления амортизатора не совпадает' }
       ]
 
-      RULES.forEach(r => {
+            RULES.forEach(r => {
         if (r.a && r.a[r.fA] && r.b && r.b[r.fB]) {
+          const n = r.norm || (x => x)
           const valA = String(r.a[r.fA]), valB = String(r.b[r.fB])
-          if (valA === valB) {
-            push('ok', r.name, `${valA}`)
-          } else {
-            push('fail', r.name, `❌ ${r.msg}: ${valA} (деталь 1) ≠ ${valB} (деталь 2)`)
-          }
+          const ok = n(valA) === n(valB)
+          push(ok ? 'ok' : 'fail', r.name, ok ? valA : `${r.msg}: ${valA} против ${valB}`)
         }
       })
 
@@ -986,7 +991,12 @@
       document.querySelector('.tab[data-type="compat"]').click()
     }
     
-    window.deleteBuild = async (id) => { builds = builds.filter(b => b.id !== id); await saveBuilds(); renderBuilds() }
+       window.deleteBuild = async (id) => { 
+      if (!confirm('Удалить эту сборку?')) return
+      builds = builds.filter(b => b.id !== id)
+      await saveBuilds()
+      window.renderBuildsTab()
+    }
 
     window.exportData = () => {
       const data = { items, builds, groupsets }
@@ -1016,22 +1026,21 @@
     document.getElementById('cancelBtn').onclick = () => { dialog.close(); editingId = null }
 
     function buildFormFields(type, item = null) {
+      tempPhotoBlob = null;
       formFields.innerHTML = FIELDS[type].map(f => {
         const currentVal = item && item[f.key] !== undefined ? item[f.key] : ''
         const style = f.showIf ? 'display:none;' : '', hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
         
-                const hintIcon = HINTS[f.key] ? `<span class="hint-icon" onclick="event.preventDefault(); event.stopPropagation(); window.showHint('${esc(HINTS[f.key])}')">?</span>` : ''
+        const hintKey = HINTS[`${type}.${f.key}`] ? `${type}.${f.key}` : f.key
+        const hintIcon = HINTS[hintKey] ? `<span class="hint-icon" onclick="event.preventDefault(); event.stopPropagation(); window.showHint('${hintKey}')">?</span>` : ''
         
-        if (f.type === 'select') {
-          let optsHtml = f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
+                if (f.type === 'select') {
+          let optsHtml = ''
+          if (f.key !== 'position') optsHtml += `<option value="" disabled ${!currentVal ? 'selected' : ''}>— не указано —</option>`
+          optsHtml += f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
           if (currentVal && !f.options.includes(currentVal) && currentVal !== '') optsHtml = `<option value="${esc(currentVal)}" selected>${esc(currentVal)}</option>` + optsHtml
           return `<label ${hiddenAttr}>${f.label} ${hintIcon}<select name="${f.key}">${optsHtml}</select></label>`
-        } else if (f.type === 'checkbox') {
-          const checked = currentVal === true || currentVal === 'true' ? 'checked' : ''
-          return `<label class="checkbox-row" ${hiddenAttr}><input type="checkbox" name="${f.key}" ${checked}> ${f.label} ${hintIcon}</label>`
         }
-        return `<label ${hiddenAttr}>${f.label} ${hintIcon}<input type="${f.type}" name="${f.key}" value="${esc(String(currentVal))}" ${f.type === 'number' ? 'step="any"' : ''}></label>`
-      }).join('')
 
       const toggleConditionals = () => {
         formFields.querySelectorAll('[data-show-if-key]').forEach(condLabel => {
@@ -1102,14 +1111,15 @@
       }
     }
 
-    window.showHint = (text) => {
+       window.showHint = (key) => {
+      const text = HINTS[key] || HINTS[key.split('.')[1]] || key
       document.getElementById('hintText').innerHTML = text
       document.getElementById('hintDialog').showModal()
     }
 
     document.getElementById('fab').onclick = () => {
       let type = (['groupset', 'wheels', 'cockpit'].includes(currentTab)) ? currentSubTab : currentTab
-      if (currentTab === 'compat' || currentTab === 'builds' || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
+      if (['compat', 'builds', 'photos'].includes(currentTab) || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
       editingId = null; form.reset(); formType.value = type
       document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
       buildFormFields(type); dialog.showModal()
