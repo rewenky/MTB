@@ -291,6 +291,7 @@
 
     let items = [], builds = [], groupsets = []
     let currentBuild = {}
+    let librarySearchQuery = ''
     let currentTab = 'compat', currentSubTab = 'crankset', currentPresetKey = null, editingId = null
     let libraryCategory = null, currentLibrarySubTab = 'crankset'
     const main = document.getElementById('main'), subTabsEl = document.getElementById('subTabs')
@@ -531,6 +532,7 @@
           })
         }, 0)
       }
+    }
 
     function renderCompat() {
       const getItems = type => items.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
