@@ -159,9 +159,9 @@
   <script type="module">
     import { get, set, keys, del } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
 
-        const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (классика / AXS)', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
+    const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (классика / AXS)', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
 
-        const HINTS = {
+    const HINTS = {
       chainline: "Расстояние от центра рамы до центра передней звезды. Если оно не совпадает с центром кассеты, цепь перекашивается и быстрее изнашивается. Для Boost (148) обычно нужно 52 мм, для Super Boost (157) — 55 мм.",
       ecosystem: "Указывает на совместимость хода тросика и шага кассеты. Внутри одного семейства (например, CUES) всё совместимо. CUES несовместим с HG.",
       freehub: "Стандарт крепления кассеты. HG — старый стандарт. Micro Spline — Shimano 12s. XD — SRAM.",
@@ -175,9 +175,9 @@
     }
     
     const FIELDS = {
-      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] } }, { key: 'chainline', label: 'Реком. чейнлайн (мм)', type: 'number' }],
+      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }, { key: 'chainline', label: 'Реком. чейнлайн (мм)', type: 'number' }],
       fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }],
-      crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }],
+      crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }, { key: 'chainline', label: 'Чейнлайн (мм)', type: 'number' }],
       bottomBracket: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'standard', label: 'Стандарт', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }],
       cassette: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['HG', 'Micro Spline', 'XD'] }, { key: 'range', label: 'Диапазон', type: 'text', placeholder: '10-52T' }],
       rearDerailleur: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }],
@@ -254,7 +254,6 @@
     function getEffectiveEcosystem(item) {
       if (!item || !item.ecosystem || item.ecosystem === 'Не указано') return null
       const eco = item.ecosystem
-      // Связываем старые и новые названия
       if (eco === 'SRAM Eagle' || eco === 'SRAM Eagle (классика / AXS)') return 'SRAM Eagle (классика / AXS)'
       if (eco === 'SRAM Transmission' || eco === 'SRAM Eagle Transmission (T-Type, UDH)') return 'SRAM Eagle Transmission (T-Type, UDH)'
       if (eco === 'Shimano HG' || eco === 'Shimano HG (Deore / XT)') return 'Shimano HG (Deore / XT)'
@@ -548,7 +547,8 @@
       if (frame && frame.maxRotor && rRotor && rRotor.diameter) {
         push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `Ротор: ${rRotor.diameter} мм / Макс. рамы: ${frame.maxRotor} мм`)
       }
-            // Проверка чейнлайна (с допуском 2 мм)
+      
+      // Проверка чейнлайна (с допуском 2 мм)
       if (frame && frame.chainline && crank && crank.chainline) {
         const diff = Math.abs(Number(frame.chainline) - Number(crank.chainline))
         push(diff <= 2 ? 'ok' : 'fail', 'Чейнлайн (Линия цепи)', `Рама: ${frame.chainline} мм / Система: ${crank.chainline} мм. Разница: ${diff} мм ${diff > 2 ? '(сильный перекос!)' : ''}`)
@@ -753,7 +753,6 @@
         const currentVal = item && item[f.key] !== undefined ? item[f.key] : ''
         const style = f.showIf ? 'display:none;' : '', hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
         
-        // Проверяем, есть ли подсказка для этого поля
         const hintIcon = HINTS[f.key] ? `<span class="hint-icon" onclick="window.showHint('${esc(HINTS[f.key])}')">?</span>` : ''
         
         if (f.type === 'select') {
