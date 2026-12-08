@@ -924,6 +924,8 @@
     function validateBackupData(d) {
       const okId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
       if (!d || !Array.isArray(d.items)) throw new Error('В файле нет списка деталей')
+      // Экспорты без version считаются legacy-форматом v1 для обратной совместимости.
+      if (d.version !== undefined && d.version !== 1) throw new Error(`Неподдерживаемая версия резервной копии: ${String(d.version)}`)
       const itemIds = new Set()
       for (const item of d.items) {
         if (!item || !okId(item.id) || !FIELDS[item.type] || itemIds.has(item.id)) throw new Error('Некорректная деталь в файле')
@@ -947,7 +949,20 @@
         if (!group || !okId(group.id) || groupsetIds.has(group.id) || !Array.isArray(group.partIds) || group.partIds.some(id => !okId(id))) throw new Error('Некорректный групсет в файле')
         groupsetIds.add(group.id)
       }
-      return { items: d.items, builds, groupsets }
+      return { version: 1, items: d.items, builds, groupsets }
+    }
+
+    // Создаёт временный URL для Blob и освобождает его после загрузки изображения.
+    function setBlobImage(img, blob) {
+      const objectUrl = URL.createObjectURL(blob)
+      const release = () => {
+        URL.revokeObjectURL(objectUrl)
+        img.removeEventListener('load', release)
+        img.removeEventListener('error', release)
+      }
+      img.addEventListener('load', release, { once: true })
+      img.addEventListener('error', release, { once: true })
+      img.src = objectUrl
     }
 
     const TYPE_NAMES = { frame: 'Рама', fork: 'Вилка', crankset: 'Система', bottomBracket: 'Каретка', cassette: 'Кассета', rearDerailleur: 'Переключатель', shifter: 'Манетка', chain: 'Цепь', frontBrake: 'Тормоз перед', rearBrake: 'Тормоз зад', hub: 'Втулка', rim: 'Обод', tire: 'Покрышка', rotor: 'Ротор', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Аморт' }
@@ -1243,7 +1258,7 @@ function renderHelpPage() {
 
       container.querySelectorAll('.card-thumbnail').forEach(async (img) => {
         const blob = await get(`photo_${img.dataset.photoid}`)
-        if (blob) img.src = URL.createObjectURL(blob)
+        if (blob) setBlobImage(img, blob)
       })
     }
 
@@ -1303,7 +1318,7 @@ function renderHelpPage() {
         setTimeout(() => {
           main.querySelectorAll('.card-thumbnail').forEach(async (img) => {
             const blob = await get(`photo_${img.dataset.photoid}`)
-            if (blob) img.src = URL.createObjectURL(blob)
+            if (blob) setBlobImage(img, blob)
           })
         }, 0)
       }
@@ -1886,7 +1901,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
           const blob = await get(`photo_${pid}`)
           if (blob) {
             const img = document.createElement('img')
-            img.src = URL.createObjectURL(blob)
+            setBlobImage(img, blob)
             photoContainer.appendChild(img)
           }
         })
@@ -1973,7 +1988,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       const zip = new JSZip()
       
       // Сохраняем текстовые данные
-      const data = { items, builds, groupsets }
+      const data = { version: 1, items, builds, groupsets }
       zip.file("database.json", JSON.stringify(data, null, 2))
 
       // Сохраняем фото
@@ -2009,23 +2024,10 @@ document.getElementById('customGsSelect').onchange = (e) => {
         const photoFolder = zip.folder('photos')
         const photoPromises = []
         if (photoFolder) photoFolder.forEach((relativePath, zipEntry) => {
-          if (zipEntry.dir || !/\.(jpg|jpeg|png|webp)$/i.test(relativePath)) return
-          const filename = relativePath.split('/').pop()
-          const match = filename.match(/^(photo_[A-Za-z0-9_-]{1,64})\.(jpg|jpeg|png|webp)$/i)
-          // В резервной копии принимаем только файлы с корректными photo_ID именами.
-          if (!match) return
-          const key = match[1]
-          const ext = filename.split('.').pop().toLowerCase()
-          const mime = ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' })[ext]
-          photoPromises.push(zipEntry.async('blob').then(blob => ({ key, blob: new Blob([blob], { type: mime }) })))
+          if (!zipEntry.dir && /\.(jpg|jpeg|png|webp)$/i.test(relativePath)) photoPromises.push(zipEntry.async('blob').then(blob => ({ key: relativePath.split('/').pop().replace(/\.(jpg|jpeg|png|webp)$/i, ''), blob: new Blob([blob], { type: 'image/jpeg' }) })))
         })
         const photos = await Promise.all(photoPromises)
-        const photoIds = new Set()
-        for (const photo of photos) {
-          const id = photo.key.slice(6)
-          if (photoIds.has(id)) throw new Error(`В архиве повторяется файл фотографии: ${photo.key}`)
-          photoIds.add(id)
-        }
+        const photoIds = new Set(photos.map(p => p.key.slice(6)))
         let lostPhotos = 0
         for (const it of d.items) if (it.photoId && !photoIds.has(it.photoId)) { it.photoId = null; lostPhotos++ }
         for (const b of d.builds) for (const snap of Object.values(b.data || {})) if (snap && snap.photoId && !photoIds.has(snap.photoId)) { snap.photoId = null; lostPhotos++ }
@@ -2146,7 +2148,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       const currentPreview = document.getElementById('currentPhotoPreview')
       if (currentPreview) {
         get(`photo_${item.photoId}`).then(blob => {
-          if (blob) currentPreview.src = URL.createObjectURL(blob)
+          if (blob) setBlobImage(currentPreview, blob)
         })
       }
 
@@ -2281,9 +2283,6 @@ document.getElementById('customGsSelect').onchange = (e) => {
       if (!localStorage.getItem('mbtb_onboarded')) {
         document.getElementById('welcomeDialog').showModal();
       }
-    }).catch(err => {
-      console.error('Не удалось загрузить базу MTB Library:', err)
-      main.innerHTML = `<section class="card"><h2>Не удалось открыть библиотеку</h2><p class="meta">Возможно, браузер заблокировал локальное хранилище или база временно недоступна.</p><p class="meta">Не очищай данные браузера. Попробуй перезагрузить страницу или открыть резервную копию.</p><button class="btn-primary" onclick="location.reload()">Повторить загрузку</button></section>`
     })
   </script>
 </body>
