@@ -2076,8 +2076,19 @@ document.getElementById('customGsSelect').onchange = (e) => {
     }
 
     const dialog = document.getElementById('addDialog'), form = document.getElementById('addForm'), formFields = document.getElementById('formFields'), formType = document.getElementById('formType')
-    document.getElementById('cancelBtn').onclick = () => { dialog.close(); editingId = null }
 
+dialog.addEventListener('close', () => {
+  const preview = document.getElementById('currentPhotoPreview')
+  if (preview && preview.dataset.objectUrl) {
+    URL.revokeObjectURL(preview.dataset.objectUrl)
+    delete preview.dataset.objectUrl
+  }
+})
+
+document.getElementById('cancelBtn').onclick = () => {
+  dialog.close()
+  editingId = null
+}
     function buildFormFields(type, item = null) {
       tempPhotoBlob = null;
       removeExistingPhoto = false;
