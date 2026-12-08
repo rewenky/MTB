@@ -3,15 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0b0d10">
   <title>МТБ Библиотека</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --unknown:#94a3b8; --border:#334155; }
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d10;
+      --card: #15191e;
+      --text: #e7e9ec;
+      --muted: #9aa3ad;
+      --accent: #c3c9d1;
+      --ok: #48b987;
+      --bad: #e36d70;
+      --warn: #d9a85b;
+      --unknown: #89939f;
+      --border: #303740;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:80px; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(176, 188, 202, 0.10), transparent 58%),
+        linear-gradient(180deg, #0e1115 0%, var(--bg) 58%, #090b0e 100%);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
     header { padding:16px; background:var(--card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; }
     h1 { margin:0; font-size:18px; }
     .menu-btn { background:none; border:none; color:var(--text); font-size:24px; cursor:pointer; padding:0 8px; }
@@ -108,6 +133,553 @@
     .build-header-box { background: var(--card); padding: 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border); }
     .build-title { font-size: 20px; font-weight: bold; color: var(--accent); margin-bottom: 8px; }
     .build-notes { font-size: 14px; color: var(--muted); font-style: italic; background: var(--bg); padding: 12px; border-radius: 8px; }
+
+
+    /* Dark Glass · Stage 2: buttons and interactive states */
+    button {
+      border-radius: 10px;
+      transition:
+        transform 190ms cubic-bezier(.2,.75,.25,1),
+        background-color 190ms ease,
+        color 190ms ease,
+        border-color 190ms ease,
+        box-shadow 190ms ease,
+        opacity 190ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible,
+    .tab:focus-visible,
+    .sub-tab:focus-visible,
+    .menu-item:focus-visible {
+      outline: 2px solid rgba(220, 226, 234, .82);
+      outline-offset: 3px;
+    }
+    button:disabled {
+      opacity: .42;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #aeb7c2 0%, #8994a2 48%, #737f8e 100%);
+      color: #0e1116;
+      border: 1px solid rgba(220, 227, 236, .38);
+      box-shadow:
+        0 5px 18px rgba(165, 179, 196, .13),
+        0 0 30px rgba(176, 190, 207, .075),
+        inset 0 1px 0 rgba(255,255,255,.28),
+        inset 0 -7px 14px rgba(30, 37, 46, .16);
+      font-weight: 650;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #c0c8d2 0%, #9da8b6 48%, #8793a2 100%);
+      border-color: rgba(238, 243, 249, .62);
+      box-shadow:
+        0 0 0 1px rgba(210, 219, 229, .09),
+        0 6px 23px rgba(190, 201, 214, .22),
+        0 0 42px rgba(190, 204, 221, .13),
+        inset 0 1px 0 rgba(255,255,255,.38),
+        inset 0 -7px 15px rgba(30, 37, 46, .12);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px) scale(.985);
+      box-shadow: inset 0 2px 5px rgba(20, 24, 30, .22);
+    }
+
+    .btn-edit,
+    .btn-back {
+      background: linear-gradient(145deg, rgba(198, 207, 218, .075), rgba(130, 143, 158, .035));
+      border: 1px solid rgba(183, 194, 207, .34);
+      color: #cbd2db;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .btn-edit:hover:not(:disabled),
+    .btn-back:hover:not(:disabled) {
+      background: rgba(194, 204, 216, .12);
+      border-color: rgba(210, 219, 229, .68);
+      color: #f0f2f5;
+      box-shadow: 0 0 13px rgba(190, 201, 214, .09);
+      transform: translateY(-1px);
+    }
+    .btn-edit:active:not(:disabled),
+    .btn-back:active:not(:disabled) {
+      transform: scale(.985);
+    }
+
+    .btn-danger {
+      background: rgba(227, 109, 112, .045);
+      border: 1px solid rgba(227, 109, 112, .48);
+      color: #e8898c;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(227, 109, 112, .12);
+      border-color: rgba(239, 139, 142, .78);
+      box-shadow: 0 0 14px rgba(227, 109, 112, .10);
+      transform: translateY(-1px);
+    }
+    .btn-danger:active:not(:disabled) { transform: scale(.985); }
+
+    .btn-save {
+      background: rgba(72, 185, 135, .045);
+      border: 1px solid rgba(72, 185, 135, .45);
+      color: #69c99e;
+    }
+    .btn-save:hover:not(:disabled) {
+      background: rgba(72, 185, 135, .12);
+      border-color: rgba(105, 201, 158, .75);
+      box-shadow: 0 0 14px rgba(72, 185, 135, .10);
+      transform: translateY(-1px);
+    }
+    .btn-save:active:not(:disabled) { transform: scale(.985); }
+
+    .tab,
+    .sub-tab,
+    .photo-filter-btn {
+      background: linear-gradient(145deg, rgba(190, 201, 214, .055), rgba(120, 132, 147, .025));
+      border-color: rgba(155, 168, 184, .22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+    }
+    .tab:hover:not(.active),
+    .sub-tab:hover:not(.active),
+    .photo-filter-btn:hover:not(.active) {
+      color: var(--text);
+      border-color: rgba(194, 205, 218, .55);
+      background: rgba(190, 201, 214, .09);
+      transform: translateY(-1px);
+    }
+    .tab.active,
+    .sub-tab.active,
+    .photo-filter-btn.active {
+      background: linear-gradient(135deg, #aeb7c2, #7d8998);
+      color: #0e1116;
+      border-color: rgba(220, 227, 236, .48);
+      box-shadow: 0 4px 20px rgba(190, 201, 214, .17), 0 0 32px rgba(190, 204, 221, .08), inset 0 1px 0 rgba(255,255,255,.30), inset 0 -5px 10px rgba(30,37,46,.13);
+    }
+    .tab:active,
+    .sub-tab:active,
+    .photo-filter-btn:active { transform: scale(.975); }
+
+    .menu-btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      transition: background-color 190ms ease, border-color 190ms ease, transform 190ms ease;
+    }
+    .menu-btn:hover {
+      background: rgba(190, 201, 214, .09);
+      border-color: rgba(183, 194, 207, .24);
+    }
+    .menu-btn:active { transform: scale(.94); }
+
+    .fab {
+      border: 1px solid rgba(245, 248, 252, .48);
+      background: linear-gradient(135deg, #b2bbc6 0%, #8d99a7 52%, #748191 100%);
+      box-shadow: 0 5px 20px rgba(0,0,0,.42), 0 0 28px rgba(190, 201, 214, .18), 0 0 42px rgba(190, 204, 221, .07), inset 0 1px 0 rgba(255,255,255,.34), inset 0 -7px 14px rgba(30,37,46,.15);
+    }
+    .fab:hover {
+      transform: translateY(-2px) scale(1.035);
+      box-shadow: 0 7px 24px rgba(0,0,0,.46), 0 0 34px rgba(200, 211, 224, .28), 0 0 52px rgba(200, 211, 224, .11), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -7px 14px rgba(30,37,46,.12);
+    }
+    .fab:active { transform: translateY(1px) scale(.96); }
+
+    .menu-item {
+      transition: transform 190ms ease, background-color 190ms ease, border-color 190ms ease, box-shadow 190ms ease;
+    }
+    .menu-item:hover {
+      background: rgba(190, 201, 214, .07);
+      border-color: rgba(194, 205, 218, .52);
+      box-shadow: 0 0 15px rgba(190, 201, 214, .07);
+      transform: translateY(-1px);
+    }
+    .menu-item:active { transform: scale(.99); }
+
+    @media (prefers-reduced-motion: reduce) {
+      button, .menu-item {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+
+
+
+    /* Dark Glass · Stage 3.1: more visible Liquid Glass surfaces */
+    .card,
+    .compat,
+    .compat-group,
+    .photo-card,
+    .category-item,
+    .build-header-box,
+    .weight-box,
+    .empty-state {
+      background:
+        linear-gradient(132deg, rgba(220, 229, 240, .17) 0%, rgba(147, 161, 179, .075) 23%, rgba(49, 57, 68, .24) 58%, rgba(17, 21, 28, .58) 100%),
+        rgba(35, 41, 50, .64);
+      border: 1px solid rgba(201, 214, 230, .30);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, .30),
+        0 0 22px rgba(176, 193, 214, .055),
+        inset 0 1px 0 rgba(248, 251, 255, .19),
+        inset 0 -1px 0 rgba(0, 0, 0, .28);
+    }
+
+    .card,
+    .compat,
+    .compat-group,
+    .photo-card,
+    .category-item,
+    .build-header-box {
+      border-radius: 16px;
+      transition:
+        transform 240ms cubic-bezier(.2,.75,.25,1),
+        border-color 240ms ease,
+        box-shadow 240ms ease,
+        background-color 240ms ease;
+    }
+
+    .card, .compat, .photo-card, .category-item, .build-header-box {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    /* Broad, soft reflection across the upper glass surface */
+    .card::before,
+    .compat::before,
+    .photo-card::before,
+    .category-item::before,
+    .build-header-box::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(239, 245, 252, .19), transparent 43%),
+        linear-gradient(116deg, rgba(233, 240, 249, .105) 0%, rgba(196, 209, 225, .035) 28%, transparent 54%, rgba(184, 199, 218, .055) 100%);
+      opacity: 1;
+    }
+    .card > *, .compat > *, .photo-card > *, .category-item > *, .build-header-box > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card h3 { letter-spacing: .01em; }
+    .card .meta { color: #b7c1ce; }
+    .specs { row-gap: 7px; column-gap: 14px; }
+    .specs > div { min-width: 0; padding: 3px 0; }
+    .specs div span:first-child { color: #a7b2c0; }
+
+    .card-thumbnail {
+      border-radius: 12px;
+      border: 1px solid rgba(205, 217, 232, .30);
+      box-shadow: 0 6px 20px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.13);
+      background: rgba(10, 13, 18, .72);
+      transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+    }
+    .photo-card { border-color: rgba(208, 220, 235, .28); }
+    .photo-grid-item { border-color: rgba(190, 205, 223, .22); }
+    .photo-caption { background: linear-gradient(180deg, rgba(28,34,43,.78), rgba(13,17,23,.94)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .photo-caption-type { color: #c4ceda; }
+
+    .compat { border-color: rgba(201, 214, 230, .27); }
+    .compat-group {
+      background: linear-gradient(140deg, rgba(173, 189, 208, .13), rgba(49, 58, 70, .30) 48%, rgba(18, 23, 30, .58));
+      border-color: rgba(180, 196, 215, .24);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 5px 16px rgba(0,0,0,.14);
+    }
+    .compat-group-title { color: #d0d9e4; }
+    .compat-row { border-bottom-color: rgba(177, 193, 212, .19); }
+    .summary-banner { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+    .category-item { background-color: rgba(37, 44, 54, .62); }
+    .category-count {
+      background: linear-gradient(135deg, #aeb8c4, #778493);
+      box-shadow: 0 2px 12px rgba(180, 193, 208, .12), inset 0 1px 0 rgba(255,255,255,.28);
+    }
+    .build-title { color: #d7dfe9; }
+    .build-notes { background: rgba(12, 16, 22, .52); border: 1px solid rgba(190, 205, 223, .18); }
+    .weight-input { background: rgba(12, 16, 22, .48); border: 1px solid rgba(190, 205, 223, .16); }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .card, .compat, .compat-group, .photo-card, .category-item, .build-header-box {
+        -webkit-backdrop-filter: blur(16px) saturate(138%);
+        backdrop-filter: blur(16px) saturate(138%);
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover,
+      .photo-card:hover,
+      .category-item:hover,
+      .build-header-box:hover {
+        border-color: rgba(220, 231, 245, .48);
+        box-shadow:
+          0 16px 38px rgba(0, 0, 0, .34),
+          0 0 30px rgba(190, 207, 228, .10),
+          inset 0 1px 0 rgba(248, 251, 255, .23),
+          inset 0 -1px 0 rgba(0, 0, 0, .24);
+        transform: translateY(-2px);
+      }
+      .card-thumbnail:hover {
+        border-color: rgba(220, 231, 245, .54);
+        box-shadow: 0 8px 24px rgba(0,0,0,.34), 0 0 20px rgba(190,207,228,.12);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .card, .compat, .compat-group, .photo-card, .category-item, .build-header-box { border-radius: 14px; }
+      .card { padding: 14px; }
+      .specs { column-gap: 10px; font-size: 12.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .photo-card, .category-item, .build-header-box, .card-thumbnail { transition-duration: .01ms !important; }
+    }
+
+  
+
+    /* Dark Glass · Stage 3.2: make the glass readable on dark backgrounds */
+    body {
+      background:
+        radial-gradient(ellipse 62% 38% at 8% 42%, rgba(111, 143, 177, .19), transparent 76%),
+        radial-gradient(ellipse 54% 42% at 94% 67%, rgba(142, 153, 174, .16), transparent 74%),
+        radial-gradient(ellipse 78% 34% at 50% -8%, rgba(190, 204, 222, .12), transparent 72%),
+        linear-gradient(180deg, #10141a 0%, #0b0e12 58%, #080a0d 100%);
+      background-color: var(--bg);
+      background-attachment: fixed;
+    }
+
+    /* Empty states are prominent cards too; previously they missed the blur layer. */
+    .empty-state {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        linear-gradient(128deg, rgba(210, 223, 239, .22) 0%, rgba(135, 157, 184, .12) 25%, rgba(48, 61, 78, .30) 62%, rgba(13, 19, 28, .40) 100%),
+        rgba(30, 39, 51, .42);
+      border: 1px solid rgba(211, 224, 240, .40);
+      box-shadow:
+        0 16px 42px rgba(0,0,0,.34),
+        0 0 34px rgba(145, 174, 207, .12),
+        inset 0 1px 0 rgba(250,252,255,.32),
+        inset 1px 0 0 rgba(232,240,250,.10),
+        inset 0 -1px 0 rgba(0,0,0,.28);
+      -webkit-backdrop-filter: blur(25px) saturate(155%);
+      backdrop-filter: blur(25px) saturate(155%);
+    }
+    .empty-state::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 46% at 8% 0%, rgba(245,249,255,.27), transparent 68%),
+        radial-gradient(ellipse 55% 60% at 100% 100%, rgba(125,158,195,.14), transparent 72%),
+        linear-gradient(112deg, rgba(239,246,255,.12), transparent 34%, transparent 68%, rgba(213,226,242,.08));
+      opacity: .95;
+    }
+    .empty-state::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      top: -38%;
+      left: -24%;
+      width: 76%;
+      height: 74%;
+      border-radius: 50%;
+      background: rgba(224,237,253,.09);
+      filter: blur(30px);
+      transform: rotate(-18deg);
+    }
+    .empty-state > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Give nested glass panels a visible edge reflection as well. */
+    .compat-group {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+    }
+    .compat-group::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(238,245,253,.16), transparent 58%),
+        linear-gradient(115deg, rgba(224,235,248,.07), transparent 46%, rgba(194,211,232,.05));
+    }
+    .compat-group > * { position: relative; z-index: 1; }
+
+    @media (max-width: 520px) {
+      .empty-state { -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); }
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .empty-state { background: linear-gradient(130deg, rgba(77,91,109,.88), rgba(22,29,39,.94)); }
+    }
+
+
+    /* Dark Glass · Stage 3.3: visible glass without blur on every card */
+    body {
+      background:
+        radial-gradient(ellipse 58% 34% at 7% 36%, rgba(116, 145, 177, .17), transparent 76%),
+        radial-gradient(ellipse 52% 38% at 94% 68%, rgba(142, 153, 174, .14), transparent 76%),
+        radial-gradient(ellipse 76% 32% at 50% -6%, rgba(190, 204, 222, .11), transparent 74%),
+        linear-gradient(180deg, #10141a 0%, #0b0e12 58%, #080a0d 100%);
+      background-color: var(--bg);
+      background-attachment: scroll;
+    }
+
+    /* Glass is created by translucent layers, edge reflections and lighting.
+       Keep backdrop blur off repeated scrolling cards for mobile performance. */
+    .card,
+    .compat,
+    .compat-group,
+    .photo-card,
+    .category-item,
+    .build-header-box,
+    .weight-box,
+    .empty-state,
+    .summary-banner,
+    .photo-caption {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background-color: rgba(25, 32, 41, .70);
+      border-color: rgba(202, 216, 234, .27);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, .28),
+        0 0 20px rgba(166, 188, 214, .055),
+        inset 0 1px 0 rgba(248, 251, 255, .20),
+        inset 1px 0 0 rgba(230, 239, 250, .055),
+        inset 0 -1px 0 rgba(0, 0, 0, .30);
+    }
+
+    .card,
+    .compat,
+    .compat-group,
+    .photo-card,
+    .category-item,
+    .build-header-box,
+    .empty-state {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        linear-gradient(128deg,
+          rgba(224, 234, 246, .17) 0%,
+          rgba(157, 174, 196, .085) 22%,
+          rgba(63, 76, 94, .17) 52%,
+          rgba(17, 23, 31, .48) 100%),
+        rgba(25, 32, 41, .72);
+      border: 1px solid rgba(202, 216, 234, .30);
+    }
+
+    .card::before,
+    .compat::before,
+    .compat-group::before,
+    .photo-card::before,
+    .category-item::before,
+    .build-header-box::before,
+    .empty-state::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse 78% 48% at 8% 0%, rgba(244, 248, 255, .20), transparent 68%),
+        radial-gradient(ellipse 48% 58% at 100% 100%, rgba(127, 157, 191, .075), transparent 72%),
+        linear-gradient(112deg, rgba(235, 243, 252, .085), transparent 34%, transparent 68%, rgba(209, 224, 243, .055));
+    }
+
+    .card > *,
+    .compat > *,
+    .compat-group > *,
+    .photo-card > *,
+    .category-item > *,
+    .build-header-box > *,
+    .empty-state > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .compat {
+      background:
+        linear-gradient(135deg, rgba(183, 199, 219, .12), rgba(38, 48, 61, .38) 54%, rgba(15, 20, 27, .58)),
+        rgba(25, 32, 41, .72);
+    }
+
+    .compat-group {
+      background:
+        linear-gradient(135deg, rgba(196, 211, 231, .13), rgba(67, 81, 100, .25) 48%, rgba(17, 23, 31, .50)),
+        rgba(27, 34, 43, .76);
+      border-color: rgba(194, 210, 230, .26);
+      box-shadow:
+        0 5px 16px rgba(0, 0, 0, .18),
+        inset 0 1px 0 rgba(248, 251, 255, .17),
+        inset 1px 0 0 rgba(230, 239, 250, .045);
+    }
+
+    .empty-state {
+      background:
+        linear-gradient(130deg, rgba(224, 235, 248, .21), rgba(126, 149, 176, .12) 36%, rgba(30, 40, 53, .42) 72%, rgba(14, 19, 27, .54)),
+        rgba(27, 35, 46, .74);
+      border-style: solid;
+      border-color: rgba(211, 225, 243, .36);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, .32),
+        0 0 28px rgba(145, 174, 207, .10),
+        inset 0 1px 0 rgba(250, 252, 255, .28),
+        inset 1px 0 0 rgba(232, 240, 250, .09),
+        inset 0 -1px 0 rgba(0, 0, 0, .28);
+    }
+
+    .photo-caption {
+      background: linear-gradient(180deg, rgba(31, 39, 50, .88), rgba(13, 17, 23, .96));
+    }
+
+    /* Reserve actual backdrop blur for the two surfaces where it adds value. */
+    header {
+      background: rgba(17, 22, 29, .72);
+      border-bottom-color: rgba(202, 216, 234, .24);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .20), inset 0 1px 0 rgba(255,255,255,.10);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+    }
+
+    dialog {
+      background:
+        linear-gradient(135deg, rgba(210, 224, 242, .16), rgba(39, 49, 63, .34) 48%, rgba(13, 18, 25, .78)),
+        rgba(20, 26, 34, .90);
+      border-color: rgba(211, 225, 243, .34);
+      box-shadow: 0 22px 60px rgba(0,0,0,.52), inset 0 1px 0 rgba(250,252,255,.22);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      backdrop-filter: blur(22px) saturate(150%);
+    }
+
+    @media (max-width: 520px) {
+      .card, .compat, .compat-group, .photo-card, .category-item,
+      .build-header-box, .empty-state { border-radius: 14px; }
+      .card { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .compat, .compat-group, .photo-card, .category-item,
+      .build-header-box, .empty-state { transition-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -243,7 +815,7 @@
 
    const HINTS = {
       chainline: "Расстояние от центра рамы до центра передней звезды. Если оно не совпадает с центром кассеты, цепь перекашивается и быстрее изнашивается. Для Boost (148) обычно нужно 52 мм, для Super Boost (157) — 55 мм.",
-      ecosystem: "Указывает на совместимость хода тросика и шага кассеты. Внутри одного семейства (например, CUES) всё совместимо. CUES несовместим с HG.",
+      ecosystem: "Указывает на совместимость трансмиссии. У SRAM Eagle механическая и AXS-версии используют общую платформу кассеты/цепи/системы, но манетка и переключатель должны быть одной версии. CUES несовместим с HG.",
       freehub: "Стандарт крепления кассеты. HG — старый стандарт. Micro Spline — Shimano 12s. XD — SRAM.",
       innerWidth: "Влияет на форму покрышки. Слишком узкий обод с широкой покрышкой будет подламываться в поворотах, а широкий обод с узкой — испортит профиль.",
       udh: "Universal Derailleur Hanger. Обязателен для новых переключателей SRAM Transmission.",
@@ -261,14 +833,14 @@
     const FIELDS = {
       frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135', '150x12 (DH)', '157x12 (Super Boost)'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'chainstay', label: 'Длина перьев (мм)', type: 'number', placeholder: '435' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }, { key: 'chainline', label: 'Реком. чейнлайн (мм)', type: 'number' }],
       fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', '20x110 (DH)', '20x110 Boost (DH)'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.4' }],
-      crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'bbStandard', label: 'Каретка', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }, { key: 'chainline', label: 'Чейнлайн (мм)', type: 'number' }],
+      crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }, { key: 'chainline', label: 'Чейнлайн (мм)', type: 'number' }],
       bottomBracket: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'standard', label: 'Стандарт', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }],
       cassette: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['HG', 'Micro Spline', 'XD'] }, { key: 'range', label: 'Диапазон', type: 'text', placeholder: '10-52T' }],
       rearDerailleur: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'maxCassette', label: 'Макс. звезда кассеты (T)', type: 'text', placeholder: '52T' }],
       shifter: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }],
       chain: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }],
-      frontBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
-      rearBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'type', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
+      frontBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'brakeType', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
+      rearBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'brakeType', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
       hub: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', '20x110 (DH)', '20x110 Boost (DH)', 'Boost 148x12', '142x12', 'QR 135', '150x12 (DH)', '157x12 (Super Boost)'] }, { key: 'rotorMount', label: 'Ротор', type: 'select', options: ['6-bolt', 'Center Lock'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['Нет (перед)', 'HG', 'Micro Spline', 'XD'] }],
       rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'wheelSize', label: 'Диаметр колеса', type: 'select', options: ['26"', '27.5"', '29"'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }],
       tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
@@ -285,15 +857,31 @@
       FIELDS[k] = FIELDS[k].filter(f => !['weight', 'price', 'photoId'].includes(f.key)).concat(COMMON_FIELDS)
     }
 
+    function validateBackupData(d) {
+      const okId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
+      if (!d || !Array.isArray(d.items)) throw new Error('В файле нет списка деталей')
+      const seen = new Set()
+      for (const item of d.items) {
+        if (!item || !okId(item.id) || !FIELDS[item.type] || seen.has(item.id)) throw new Error('Некорректная деталь в файле')
+        if (item.photoId && !okId(item.photoId)) throw new Error('Некорректный id фото')
+        seen.add(item.id)
+      }
+      const builds = Array.isArray(d.builds) ? d.builds : []
+      const groupsets = Array.isArray(d.groupsets) ? d.groupsets : []
+      if (builds.some(build => !build || !okId(build.id) || !build.data || typeof build.data !== 'object' || Array.isArray(build.data))) throw new Error('Некорректная сборка в файле')
+      if (groupsets.some(group => !group || !okId(group.id) || !Array.isArray(group.partIds))) throw new Error('Некорректный групсет в файле')
+      return { items: d.items, builds, groupsets }
+    }
+
     const TYPE_NAMES = { frame: 'Рама', fork: 'Вилка', crankset: 'Система', bottomBracket: 'Каретка', cassette: 'Кассета', rearDerailleur: 'Переключатель', shifter: 'Манетка', chain: 'Цепь', frontBrake: 'Тормоз перед', rearBrake: 'Тормоз зад', hub: 'Втулка', rim: 'Обод', tire: 'Покрышка', rotor: 'Ротор', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Аморт' }
     const GROUPSET_PARTS = ['crankset', 'bottomBracket', 'cassette', 'rearDerailleur', 'shifter', 'chain', 'frontBrake', 'rearBrake']
     const WHEEL_PARTS = ['hub', 'rim', 'tire', 'rotor']
     const COCKPIT_PARTS = ['handlebar', 'stem', 'grips', 'headset']
 
     const GROUP_PRESETS = {
-      'shimano-cues-10': { label: 'Shimano CUES 10-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG', range: '11-39T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10', maxCassette: '39T' }, { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' } ] },
-      'shimano-hg-12': { label: 'Shimano HG 12-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'Deore FC-M6100-1', ecosystem: 'Shimano HG', speeds: '12', bbStandard: 'BSA 68/73', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'Deore CS-M6100', ecosystem: 'Shimano HG', speeds: '12', freehub: 'Micro Spline', range: '10-51T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'Deore RD-M6100-SGS', ecosystem: 'Shimano HG', speeds: '12', maxCassette: '51T' }, { type: 'shifter', brand: 'Shimano', model: 'Deore SL-M6100', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'chain', brand: 'Shimano', model: 'CN-M6100', ecosystem: 'Shimano HG', speeds: '12' } ] },
-      'sram-eagle-12': { label: 'SRAM Eagle 12-speed', parts: [ { type: 'crankset', brand: 'SRAM', model: 'GX Eagle DUB', ecosystem: 'SRAM Eagle', speeds: '12', bbStandard: 'BSA 68/73', spindle: 'DUB' }, { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' }, { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Eagle', ecosystem: 'SRAM Eagle', speeds: '12', freehub: 'XD', range: '10-52T' }, { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12', maxCassette: '52T' }, { type: 'shifter', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' }, { type: 'chain', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle', speeds: '12' } ] }
+      'shimano-cues-10': { label: 'Shimano CUES 10-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG', range: '11-39T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10', maxCassette: '39T' }, { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' } ] },
+      'shimano-hg-12': { label: 'Shimano HG 12-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'Deore FC-M6100-1', ecosystem: 'Shimano HG', speeds: '12', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'Deore CS-M6100', ecosystem: 'Shimano HG', speeds: '12', freehub: 'Micro Spline', range: '10-51T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'Deore RD-M6100-SGS', ecosystem: 'Shimano HG', speeds: '12', maxCassette: '51T' }, { type: 'shifter', brand: 'Shimano', model: 'Deore SL-M6100', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'chain', brand: 'Shimano', model: 'CN-M6100', ecosystem: 'Shimano HG', speeds: '12' } ] },
+      'sram-eagle-12': { label: 'SRAM Eagle 12-speed', parts: [ { type: 'crankset', brand: 'SRAM', model: 'GX Eagle DUB', ecosystem: 'SRAM Eagle (механика)', speeds: '12', spindle: 'DUB' }, { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' }, { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Eagle', ecosystem: 'SRAM Eagle (механика)', speeds: '12', freehub: 'XD', range: '10-52T' }, { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика)', speeds: '12', maxCassette: '52T' }, { type: 'shifter', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика)', speeds: '12' }, { type: 'chain', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика)', speeds: '12' } ] }
     }
 
     let items = [], builds = [], groupsets = []
@@ -322,6 +910,12 @@
       const allKeys = await keys()
       const itemKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('item_'))
       items = await Promise.all(itemKeys.map(k => get(k)))
+      for (const item of items) {
+        if (item && (item.ecosystem === 'SRAM Eagle' || item.ecosystem === 'SRAM Eagle (классика / AXS)')) {
+          item.ecosystem = 'SRAM Eagle (общая платформа)'
+          await saveItem(item)
+        }
+      }
       items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
       
       builds = (await get('mbtb_builds')) || []
@@ -343,10 +937,8 @@
     function getEffectiveEcosystem(item) {
       if (!item || !item.ecosystem || item.ecosystem === 'Не указано') return null
       const eco = item.ecosystem
-      if (eco === 'SRAM Eagle (классика / AXS)') return 'SRAM Eagle (не уточнено)'
-      if (eco === 'SRAM Eagle') return 'SRAM Eagle (не уточнено)'
-      if (eco === 'SRAM Eagle (механика)') return 'SRAM Eagle (механика)'
-      if (eco === 'SRAM Eagle AXS') return 'SRAM Eagle AXS'
+      if (eco === 'SRAM Eagle (классика / AXS)' || eco === 'SRAM Eagle') return 'SRAM Eagle (общая платформа)'
+      if (eco === 'SRAM Eagle (механика)' || eco === 'SRAM Eagle AXS') return 'SRAM Eagle (общая платформа)'
       if (eco === 'SRAM Transmission' || eco === 'SRAM Eagle Transmission (T-Type, UDH)') return 'SRAM Eagle Transmission (T-Type, UDH)'
       if (eco === 'Shimano HG' || eco === 'Shimano HG (Deore / XT)') return 'Shimano HG (Deore / XT)'
       if (eco === 'Другое / Своё') return item.customEcosystem || 'Своё'
@@ -537,8 +1129,8 @@ function renderSubTabs(partsList) {
     function renderCompat() {
       // ОБЪЕДИНЯЕМ ОСНОВНУЮ БАЗУ И ВРЕМЕННЫЕ ДЕТАЛИ ИЗ СБОРКИ ЧЕРЕЗ MAP (БЕЗ ДУБЛЕЙ)
       const itemsMap = new Map();
-      items.forEach(i => itemsMap.set(i.id, i));
       currentBuildItems.forEach(i => itemsMap.set(i.id, i));
+      items.forEach(i => itemsMap.set(i.id, i));
       const allItems = Array.from(itemsMap.values());
 
       const getItems = type => allItems.filter(i => i.type === type && (i.isSaved || i.inWorkspace))
@@ -695,8 +1287,6 @@ document.getElementById('customGsSelect').onchange = (e) => {
 
       const RULES = [
         { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
-        { name: 'Система ↔ Рама', a: frame, fA: 'bb', b: crank, fB: 'bbStandard', msg: 'Система не подходит к каретке рамы' },
-        { name: 'Каретка ↔ Система', a: bb, fA: 'standard', b: crank, fB: 'bbStandard', msg: 'Стандарт каретки не совпадает с требованием системы' },
         { name: 'Вал каретки ↔ Система', a: bb, fA: 'spindle', b: crank, fB: 'spindle', msg: 'Диаметр вала не совпадает' },
         { name: 'Задний тормоз ↔ Рама', a: frame, fA: 'brakeMount', b: rBrake, fB: 'mount', adaptable: true, msg: 'Крепления различаются; проверьте наличие подходящего адаптера' },
         { name: 'Передний тормоз ↔ Вилка', a: fork, fA: 'brakeMount', b: fBrake, fB: 'mount', adaptable: true, msg: 'Крепления различаются; проверьте наличие подходящего адаптера' },
@@ -803,13 +1393,22 @@ document.getElementById('customGsSelect').onchange = (e) => {
       const ecoParts = [{ role: 'crankset', item: crank, label: 'Система' }, { role: 'cassette', item: cassette, label: 'Кассета' }, { role: 'rearDerailleur', item: rder, label: 'Переключатель' }, { role: 'shifter', item: shifter, label: 'Манетка' }, { role: 'chain', item: chain, label: 'Цепь' }].filter(p => p.item)
       if (ecoParts.length >= 2) {
         const normalizedEco = ecoParts.map(p => ({ ...p, eco: getEffectiveEcosystem(p.item) }))
-        const ambiguousEco = normalizedEco.filter(p => p.eco === 'SRAM Eagle (не уточнено)')
-        const withEco = normalizedEco.filter(p => p.eco && p.eco !== 'SRAM Eagle (не уточнено)')
+        const withEco = normalizedEco.filter(p => p.eco)
         const withoutEco = normalizedEco.filter(p => !p.eco)
         const uniq = [...new Set(withEco.map(p => p.eco))]
         if (uniq.length > 1) push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')}`)
-        else if (withoutEco.length || ambiguousEco.length) push('unknown', 'Семейство групсета', `Нужно уточнить: ${[...withoutEco, ...ambiguousEco].map(p => p.label).join(', ')} (старое значение SRAM Eagle не различает механику и AXS)`)
+        else if (withoutEco.length) push('unknown', 'Семейство групсета', `Нужно уточнить: ${withoutEco.map(p => p.label).join(', ')}`)
         else if (uniq.length === 1) push('ok', 'Семейство групсета', `Все из: ${uniq[0]}`)
+      }
+
+      const isSramAxs = item => item && item.ecosystem === 'SRAM Eagle AXS'
+      const isSramMechanical = item => item && item.ecosystem === 'SRAM Eagle (механика)'
+      if (rder && shifter && (isSramAxs(rder) || isSramMechanical(rder)) && (isSramAxs(shifter) || isSramMechanical(shifter))) {
+        if (isSramAxs(rder) !== isSramAxs(shifter)) {
+          push('warn', 'Манетка ↔ Переключатель (SRAM Eagle)', 'Механическая и AXS-системы управления различаются; используйте совместимую пару манетки и переключателя.')
+        } else {
+          push('ok', 'Манетка ↔ Переключатель (SRAM Eagle)', isSramAxs(rder) ? 'Оба компонента AXS' : 'Оба компонента механические')
+        }
       }
 
       const usesTransmission = ecoParts.some(p => getEffectiveEcosystem(p.item) === 'SRAM Eagle Transmission (T-Type, UDH)')
@@ -851,11 +1450,8 @@ document.getElementById('customGsSelect').onchange = (e) => {
       // Длину цепи нельзя надёжно вычислить только по длине перьев и звёздам:
       // метод зависит от конструкции рамы, переключателя и инструкции производителя.
       if (crank && cassette) {
-        push('info', 'Длина цепи', 'Автоматический расчёт отключён: используйте метод и допуск из инструкции производителя цепи/переключателя.')
+        push('info', 'Длина цепи', 'Автоматический расчёт отключён. Определяйте длину по инструкции производителя конкретной цепи и переключателя; универсальное число дополнительных звеньев здесь не задаётся.')
       }
-      
-      // Инфо-подсказка по мануалу
-      push('info', 'Проверка длины цепи (вручную)', 'По мануалу Shimano: оберните цепь вокруг большой звезды спереди и сзади (минуя переключатель), соедините, добавьте +4-5 звеньев + замок.')
 
       // --- УМНАЯ СВОДКА ---
       const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
@@ -985,8 +1581,6 @@ document.getElementById('customGsSelect').onchange = (e) => {
     }
 
     window.backToMain = async () => { 
-      currentBuildItems = []; currentBuild = {};
-      await set('mbtb_current_build_items', []); await set('mbtb_current_build', {});
       libraryCategory = null; 
       currentTab = 'compat'; 
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); 
@@ -1220,12 +1814,13 @@ document.getElementById('customGsSelect').onchange = (e) => {
         const photoFolder = zip.folder('photos')
         const photoPromises = []
         if (photoFolder) photoFolder.forEach((relativePath, zipEntry) => {
-          if (!zipEntry.dir && /\.(jpg|jpeg|png|webp)$/i.test(relativePath)) photoPromises.push(zipEntry.async('blob').then(blob => ({ key: relativePath.split('/').pop().replace(/\.(jpg|jpeg|png|webp)$/i, ''), blob })))
+          if (!zipEntry.dir && /\.(jpg|jpeg|png|webp)$/i.test(relativePath)) photoPromises.push(zipEntry.async('blob').then(blob => ({ key: relativePath.split('/').pop().replace(/\.(jpg|jpeg|png|webp)$/i, ''), blob: new Blob([blob], { type: 'image/jpeg' }) })))
         })
         const photos = await Promise.all(photoPromises)
         const photoIds = new Set(photos.map(p => p.key.slice(6)))
-        for (const it of d.items) if (it.photoId && !photoIds.has(it.photoId)) throw new Error(`Не найден файл фото для детали ${it.id}`)
-        for (const build of d.builds) for (const snap of Object.values(build.data || {})) if (snap && snap.photoId && !photoIds.has(snap.photoId)) throw new Error(`Не найден файл фото в сборке «${build.name || build.id}»`)
+        let lostPhotos = 0
+        for (const it of d.items) if (it.photoId && !photoIds.has(it.photoId)) { it.photoId = null; lostPhotos++ }
+        for (const b of d.builds) for (const snap of Object.values(b.data || {})) if (snap && snap.photoId && !photoIds.has(snap.photoId)) { snap.photoId = null; lostPhotos++ }
         if (!confirm('⚠️ ВНИМАНИЕ! Текущая база данных будет полностью заменена. Продолжить?')) return
         // Все данные заранее проверены; только теперь очищаем старые записи.
         for (const k of await keys()) if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
@@ -1233,7 +1828,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
         for (const ph of photos) await set(ph.key, ph.blob)
         builds = d.builds; groupsets = d.groupsets
         await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {}); await set('mbtb_current_build_items', [])
-        alert('База с фото успешно загружена!'); location.reload()
+        alert('База с фото успешно загружена!' + (lostPhotos ? ' Фото без файла: ' + lostPhotos : '')); location.reload()
       } catch (err) { alert(`Не удалось импортировать ZIP: ${err.message || 'ошибка чтения архива'}`) }
       finally { e.target.value = '' }
     }
