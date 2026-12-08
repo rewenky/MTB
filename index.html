@@ -906,7 +906,7 @@
       frontBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'brakeType', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
       rearBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'brakeType', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
       hub: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', '20x110 (DH)', '20x110 Boost (DH)', 'Boost 148x12', '142x12', 'QR 135', '150x12 (DH)', '157x12 (Super Boost)'] }, { key: 'rotorMount', label: 'Ротор', type: 'select', options: ['6-bolt', 'Center Lock'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['Нет (перед)', 'HG', 'Micro Spline', 'XD'] }],
-      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'wheelSize', label: 'Диаметр колеса', type: 'select', options: ['26"', '27.5"', '29"'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }],
+      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'wheelSize', label: 'Диаметр колеса', type: 'select', options: ['26"', '27.5"', '29"'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }, { key: 'tubelessReady', label: 'Tubeless Ready', type: 'select', options: ['Да', 'Нет', 'Не указано'] }],
       tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
       rotor: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }],
       handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }],
@@ -949,7 +949,8 @@
         if (!group || !okId(group.id) || groupsetIds.has(group.id) || !Array.isArray(group.partIds) || group.partIds.some(id => !okId(id))) throw new Error('Некорректный групсет в файле')
         groupsetIds.add(group.id)
       }
-      return { version: 1, items: d.items, builds, groupsets }
+      const normalizedBuilds = builds.map(build => ({ ...build, wheelSetup: normalizeWheelSetup(build.wheelSetup) }))
+      return { version: 1, items: d.items, builds: normalizedBuilds, groupsets }
     }
 
     // Создаёт временный URL для Blob и освобождает его после загрузки изображения.
@@ -977,6 +978,22 @@
     }
 
     let items = [], builds = [], groupsets = []
+    const DEFAULT_WHEEL_SETUP = {
+      front: { system: 'Tubeless', tubeType: 'Бутиловая', insert: 'Нет' },
+      rear: { system: 'Tubeless', tubeType: 'Бутиловая', insert: 'Нет' }
+    }
+    function normalizeWheelSetup(value) {
+      const source = value && typeof value === 'object' ? value : {}
+      const normalizeSide = side => {
+        const v = source[side] && typeof source[side] === 'object' ? source[side] : {}
+        return {
+          system: ['Tubeless', 'Камера'].includes(v.system) ? v.system : 'Tubeless',
+          tubeType: ['Бутиловая', 'TPU'].includes(v.tubeType) ? v.tubeType : 'Бутиловая',
+          insert: ['Нет', 'Tire Insert'].includes(v.insert) ? v.insert : 'Нет'
+        }
+      }
+      return { front: normalizeSide('front'), rear: normalizeSide('rear') }
+    }
     let currentBuild = {}
     let currentBuildItems = [] // Временный массив для деталей из загруженной сборки
     let librarySearchQuery = ''
@@ -1013,6 +1030,8 @@
       builds = (await get('mbtb_builds')) || []
       groupsets = (await get('mbtb_groupsets')) || []
       currentBuild = (await get('mbtb_current_build')) || {}
+      if (!currentBuild || typeof currentBuild !== 'object' || Array.isArray(currentBuild)) currentBuild = {}
+      currentBuild.wheelSetup = normalizeWheelSetup(currentBuild.wheelSetup)
       currentBuildItems = (await get('mbtb_current_build_items')) || []
       if (!Array.isArray(currentBuildItems)) currentBuildItems = []
       if (!currentBuild || typeof currentBuild !== 'object' || Array.isArray(currentBuild)) currentBuild = {}
@@ -1388,6 +1407,33 @@ function renderHelpPage() {
           <div class="compat-group">
             <div class="compat-group-title">🛞 Колёса</div>
             <div class="check-selects">${opt(fHubs, 'FHub')} ${opt(rHubs, 'RHub')} ${opt(fRims, 'FRim')} ${opt(rRims, 'RRim')} ${opt(fTires, 'FTire')} ${opt(rTires, 'RTire')}</div>
+            <div class="wheel-setup-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:12px;">
+              ${['front','rear'].map((side) => {
+                const label = side === 'front' ? 'Переднее колесо' : 'Заднее колесо'
+                const setup = normalizeWheelSetup(currentBuild.wheelSetup)[side]
+                return `<div style="border:1px solid var(--border); border-radius:10px; padding:12px;">
+                  <strong style="display:block; margin-bottom:8px;">${label}</strong>
+                  <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:8px;">Система
+                    <select id="wheel-${side}-system" style="width:100%; margin-top:4px;">
+                      <option value="Tubeless" ${setup.system === 'Tubeless' ? 'selected' : ''}>Tubeless</option>
+                      <option value="Камера" ${setup.system === 'Камера' ? 'selected' : ''}>Камера</option>
+                    </select>
+                  </label>
+                  <label id="wheel-${side}-tube-wrap" style="display:${setup.system === 'Камера' ? 'block' : 'none'}; font-size:12px; color:var(--muted); margin-bottom:8px;">Тип камеры
+                    <select id="wheel-${side}-tube" style="width:100%; margin-top:4px;">
+                      <option value="Бутиловая" ${setup.tubeType === 'Бутиловая' ? 'selected' : ''}>Бутиловая</option>
+                      <option value="TPU" ${setup.tubeType === 'TPU' ? 'selected' : ''}>TPU</option>
+                    </select>
+                  </label>
+                  <label style="display:block; font-size:12px; color:var(--muted);">Вставка
+                    <select id="wheel-${side}-insert" style="width:100%; margin-top:4px;">
+                      <option value="Нет" ${setup.insert === 'Нет' ? 'selected' : ''}>Нет</option>
+                      <option value="Tire Insert" ${setup.insert === 'Tire Insert' ? 'selected' : ''}>Tire Insert</option>
+                    </select>
+                  </label>
+                </div>`
+              }).join('')}
+            </div>
           </div>
           <div class="compat-group">
             <div class="compat-group-title">🎛 Рулевое</div>
@@ -1424,6 +1470,26 @@ document.getElementById('customGsSelect').onchange = (e) => {
         set('mbtb_current_build', currentBuild)
         update()
       }
+
+      currentBuild.wheelSetup = normalizeWheelSetup(currentBuild.wheelSetup)
+      ;['front','rear'].forEach(side => {
+        const systemEl = document.getElementById(`wheel-${side}-system`)
+        const tubeEl = document.getElementById(`wheel-${side}-tube`)
+        const insertEl = document.getElementById(`wheel-${side}-insert`)
+        const tubeWrap = document.getElementById(`wheel-${side}-tube-wrap`)
+        const saveWheelSetup = () => {
+          currentBuild.wheelSetup[side] = {
+            system: systemEl.value,
+            tubeType: tubeEl.value,
+            insert: insertEl.value
+          }
+          tubeWrap.style.display = systemEl.value === 'Камера' ? 'block' : 'none'
+          set('mbtb_current_build', currentBuild)
+        }
+        systemEl.onchange = saveWheelSetup
+        tubeEl.onchange = saveWheelSetup
+        insertEl.onchange = saveWheelSetup
+      })
 
       const getSel = id => { const el = document.getElementById(id); return el ? allItems.find(x => x.id === el.value) : null }
       
@@ -1673,7 +1739,10 @@ document.getElementById('customGsSelect').onchange = (e) => {
       let displayChecks = realChecks
       if (!fails.length && !warns.length && !unknowns.length) displayChecks = realChecks.filter(c => c.status === 'ok').slice(0, 8)
       
-      const finalRender = [...displayChecks, ...infos]
+      const statusPriority = { fail: 0, warn: 1, unknown: 2, info: 3, ok: 4 }
+      const finalRender = [...displayChecks, ...infos].sort(
+        (a, b) => statusPriority[a.status] - statusPriority[b.status]
+      )
 
       const icons = { ok: '✅', warn: '⚠️', fail: '❌', unknown: '❓', info: '❗' }, classes = { ok: 'ok', warn: 'warn', fail: 'bad', unknown: 'unknown', info: 'unknown' }
       resultEl.innerHTML = finalRender.map(c => `<div class="compat-row" style="${c.status === 'info' ? 'opacity: 0.8; border-bottom: 1px dashed var(--border);' : ''}"><span class="status-icon ${classes[c.status]}">${icons[c.status]}</span><div><div>${c.label}</div><div class="meta" style="color: ${c.status === 'fail' ? 'var(--bad)' : 'inherit'}">${esc(c.detail)}</div></div></div>`).join('')
@@ -1945,7 +2014,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
         }
       }
 
-      builds.push({ id: crypto.randomUUID(), name, notes, date: Date.now(), data: buildData })
+      builds.push({ id: crypto.randomUUID(), name, notes, date: Date.now(), data: buildData, wheelSetup: normalizeWheelSetup(currentBuild.wheelSetup) })
       await saveBuilds(); 
       document.getElementById('buildSaveDialog').close(); 
       window.renderBuildsTab()
@@ -1954,7 +2023,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
     window.loadBuildToCompat = async (id) => {  
       const build = builds.find(b => b.id === id); if (!build) return
       
-      currentBuild = {}
+      currentBuild = { wheelSetup: normalizeWheelSetup(build.wheelSetup) }
       currentBuildItems = [] // Очищаем временное хранилище
       
       for (const [selId, snap] of Object.entries(build.data)) {
@@ -2019,37 +2088,153 @@ document.getElementById('customGsSelect').onchange = (e) => {
 
 // --- ИМПОРТ ИЗ ZIP ---
     document.getElementById('importZipFile').onchange = async (e) => {
-      const file = e.target.files[0]; if (!file) return
+      const file = e.target.files[0]
+      if (!file) return
+
+      let oldEntries = []
+      let importStarted = false
+      const previousState = {
+        items, builds, groupsets, currentBuild, currentBuildItems,
+        currentTab, currentSubTab, libraryCategory, librarySearchQuery
+      }
+
       try {
         if (!window.JSZip) throw new Error('Библиотека JSZip не загружена')
         const zip = await JSZip.loadAsync(file)
         const jsonFile = zip.file('database.json')
         if (!jsonFile) throw new Error('В архиве нет database.json')
+
         const parsed = JSON.parse(await jsonFile.async('string'))
         const d = validateBackupData(parsed)
+
         const photoFolder = zip.folder('photos')
         const photoPromises = []
         if (photoFolder) photoFolder.forEach((relativePath, zipEntry) => {
-          if (!zipEntry.dir && /\.(jpg|jpeg|png|webp)$/i.test(relativePath)) photoPromises.push(zipEntry.async('blob').then(blob => ({ key: relativePath.split('/').pop().replace(/\.(jpg|jpeg|png|webp)$/i, ''), blob: new Blob([blob], { type: 'image/jpeg' }) })))
+          if (!zipEntry.dir && /\.(jpg|jpeg|png|webp)$/i.test(relativePath)) {
+            photoPromises.push(zipEntry.async('blob').then(blob => ({
+              key: relativePath.split('/').pop().replace(/\.(jpg|jpeg|png|webp)$/i, ''),
+              blob: new Blob([blob], { type: 'image/jpeg' })
+            })))
+          }
         })
         const photos = await Promise.all(photoPromises)
-        const photoIds = new Set(photos.map(p => p.key.slice(6)))
+
+        const photoIds = new Set(photos.map(p => p.key.startsWith('photo_') ? p.key.slice(6) : ''))
         let lostPhotos = 0
-        for (const it of d.items) if (it.photoId && !photoIds.has(it.photoId)) { it.photoId = null; lostPhotos++ }
-        for (const b of d.builds) for (const snap of Object.values(b.data || {})) if (snap && snap.photoId && !photoIds.has(snap.photoId)) { snap.photoId = null; lostPhotos++ }
+        for (const it of d.items) {
+          if (it.photoId && !photoIds.has(it.photoId)) { it.photoId = null; lostPhotos++ }
+        }
+        for (const b of d.builds) {
+          for (const snap of Object.values(b.data || {})) {
+            if (snap && snap.photoId && !photoIds.has(snap.photoId)) { snap.photoId = null; lostPhotos++ }
+          }
+        }
+
         if (!confirm('⚠️ ВНИМАНИЕ! Текущая база данных будет полностью заменена. Продолжить?')) return
-        // Все данные заранее проверены; только теперь очищаем старые записи.
-        for (const k of await keys()) if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
+
+        // Сохраняем старые записи, чтобы можно было откатить импорт при любой ошибке.
+        const allKeysBefore = await keys()
+        const replaceKeys = allKeysBefore.filter(k =>
+          typeof k === 'string' &&
+          (k.startsWith('item_') || k.startsWith('photo_') ||
+           ['mbtb_builds', 'mbtb_groupsets', 'mbtb_current_build', 'mbtb_current_build_items'].includes(k))
+        )
+        oldEntries = await Promise.all(replaceKeys.map(async key => [key, await get(key)]))
+
+        importStarted = true
+        for (const key of replaceKeys) await del(key)
         for (const it of d.items) await saveItem(it)
         for (const ph of photos) await set(ph.key, ph.blob)
-        builds = d.builds; groupsets = d.groupsets
-        await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {}); await set('mbtb_current_build_items', [])
-        alert('База с фото успешно загружена!' + (lostPhotos ? ' Фото без файла: ' + lostPhotos : '')); location.reload()
-      } catch (err) { alert(`Не удалось импортировать ZIP: ${err.message || 'ошибка чтения архива'}`) }
-      finally { e.target.value = '' }
+
+        builds = d.builds
+        groupsets = d.groupsets
+        await saveBuilds()
+        await saveGroupsets()
+        await set('mbtb_current_build', {})
+        await set('mbtb_current_build_items', [])
+
+        // Проверяем фактическую запись, а не только отсутствие ошибки при set().
+        const keysAfterImport = await keys()
+        const importedItemKeys = keysAfterImport.filter(k => typeof k === 'string' && k.startsWith('item_'))
+        const importedPhotoKeys = keysAfterImport.filter(k => typeof k === 'string' && k.startsWith('photo_'))
+        if (importedItemKeys.length !== d.items.length) {
+          throw new Error(`Проверка базы не пройдена: записано деталей ${importedItemKeys.length} из ${d.items.length}`)
+        }
+        if (importedPhotoKeys.length !== photos.length) {
+          throw new Error(`Проверка фотографий не пройдена: записано файлов ${importedPhotoKeys.length} из ${photos.length}`)
+        }
+        for (const it of d.items) {
+          if (!(await get(`item_${it.id}`))) throw new Error(`Не удалось проверить деталь: ${it.brand || ''} ${it.model || ''}`)
+        }
+        for (const ph of photos) {
+          const savedPhoto = await get(ph.key)
+          if (!savedPhoto || savedPhoto.size !== ph.blob.size) {
+            throw new Error(`Не удалось проверить фотографию: ${ph.key}`)
+          }
+        }
+
+        // Обновляем состояние приложения без принудительной перезагрузки страницы.
+        items = d.items
+        for (const item of items) {
+          if (item && (item.ecosystem === 'SRAM Eagle' || item.ecosystem === 'SRAM Eagle (классика / AXS)')) {
+            item.ecosystem = 'SRAM Eagle (общая платформа)'
+            await saveItem(item)
+          }
+        }
+        items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+        builds = d.builds
+        groupsets = d.groupsets
+        currentBuild = {}
+        currentBuildItems = []
+        currentTab = 'compat'
+        currentSubTab = 'crankset'
+        libraryCategory = null
+        librarySearchQuery = ''
+        document.querySelectorAll('#mainTabs .tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.type === 'compat')
+        })
+        const exportDialog = document.getElementById('exportDialog')
+        if (exportDialog.open) exportDialog.close()
+        render()
+
+        alert(`Импорт проверен: ${items.length} деталей, ${photos.length} фотографий, ${builds.length} сборок и ${groupsets.length} групсетов загружено.` +
+          (lostPhotos ? ` Фото без файла: ${lostPhotos}.` : ''))
+      } catch (err) {
+        let rollbackMessage = ''
+        if (importStarted) {
+          try {
+            const currentKeys = await keys()
+            for (const key of currentKeys) {
+              if (typeof key === 'string' &&
+                (key.startsWith('item_') || key.startsWith('photo_') ||
+                 ['mbtb_builds', 'mbtb_groupsets', 'mbtb_current_build', 'mbtb_current_build_items'].includes(key))) {
+                await del(key)
+              }
+            }
+            for (const [key, value] of oldEntries) await set(key, value)
+            rollbackMessage = '\nПредыдущая база восстановлена.'
+          } catch (rollbackError) {
+            rollbackMessage = '\nНе удалось автоматически восстановить предыдущую базу. Не закрывайте страницу и сохраните текущую копию данных.'
+          }
+        }
+        if (importStarted) {
+          items = previousState.items
+          builds = previousState.builds
+          groupsets = previousState.groupsets
+          currentBuild = previousState.currentBuild
+          currentBuildItems = previousState.currentBuildItems
+          currentTab = previousState.currentTab
+          currentSubTab = previousState.currentSubTab
+          libraryCategory = previousState.libraryCategory
+          librarySearchQuery = previousState.librarySearchQuery
+          try { render() } catch (renderError) {}
+        }
+        alert(`Не удалось импортировать ZIP: ${err.message || 'ошибка чтения архива'}.${rollbackMessage}`)
+      } finally {
+        e.target.value = ''
+      }
     }
 
-    // --- ПОИСК ПО БИБЛИОТЕКЕ ---
     window.filterLibraryItems = (query) => {
       librarySearchQuery = query.toLowerCase()
       const container = document.getElementById('libraryListContainer')
