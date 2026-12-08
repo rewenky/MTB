@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#0b0d10">
   <title>МТБ Библиотека</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
@@ -25,7 +28,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Manrope", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
         radial-gradient(ellipse at 50% -18%, rgba(176, 188, 202, 0.10), transparent 58%),
         linear-gradient(180deg, #0e1115 0%, var(--bg) 58%, #090b0e 100%);
@@ -47,7 +50,15 @@
     .sub-tab { padding:6px 12px; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--muted); cursor:pointer; font-size:13px; white-space:nowrap; font-family:inherit; }
     .sub-tab.active { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600; }
     main { padding:0 16px; max-width: 800px; margin: 0 auto; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; min-width:0; }
+    .card h3, .card .meta { min-width:0; overflow-wrap:anywhere; }
+    .specs { grid-template-columns:repeat(2, minmax(0, 1fr)); min-width:0; }
+    .specs > div { min-width:0; overflow-wrap:anywhere; }
+    .specs > div span { overflow-wrap:anywhere; }
+    @media (max-width: 420px) {
+      .card { padding:13px; }
+      .specs { column-gap:8px; font-size:12px; }
+    }
     .card h3 { margin:0 0 4px; font-size:16px; }
     .card .meta { color:var(--muted); font-size:13px; margin-bottom:8px; }
     .specs { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; font-size:13px; }
@@ -78,6 +89,7 @@
     .compat h2 { font-size:16px; margin-top:0; }
     .compat-group { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .compat-group-title { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .summary-banner { padding:16px; border-radius:8px; font-size:16px; font-weight:bold; text-align:center; margin-bottom:16px; }
     .banner-ok { background:rgba(34,197,94,0.1); color:var(--ok); border:1px solid var(--ok); }
     .banner-fail { background:rgba(239,68,68,0.1); color:var(--bad); border:1px solid var(--bad); }
     .banner-warn { background:rgba(245,158,11,0.1); color:var(--warn); border:1px solid var(--warn); }
@@ -124,8 +136,24 @@
     .photo-caption-brand { font-weight: bold; color: var(--text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .photo-caption-type { color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
     
-    .photo-filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 12px; }
-    .photo-filter-btn { padding: 6px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; font-size: 13px; white-space: nowrap; }
+    .photo-filter { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; gap: 8px; overflow: visible; padding-bottom: 12px; margin-bottom: 12px; width: 100%; }
+    .photo-filter-btn { flex: 0 0 auto; padding: 6px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; font-size: 13px; white-space: nowrap; }
+    main.wide-gallery { width: 100%; max-width: none; margin: 0; padding-left: 20px; padding-right: 20px; }
+    /* Photo filters adapt to the available width: wrap on larger screens, swipe on phones. */
+    .photo-filter { min-width: 0; }
+    @media (max-width: 640px) {
+      .photo-filter {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        padding-bottom: 10px;
+      }
+      .photo-filter::-webkit-scrollbar { display: none; }
+      .photo-filter-btn { flex: 0 0 auto; }
+    }
     .photo-filter-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
     .build-photo-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 12px; }
     .build-photo-scroll img { height: 120px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
@@ -133,17 +161,6 @@
     .build-title { font-size: 20px; font-weight: bold; color: var(--accent); margin-bottom: 8px; }
     .build-notes { font-size: 14px; color: var(--muted); font-style: italic; background: var(--bg); padding: 12px; border-radius: 8px; }
 
-    .summary-banner {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-    .summary-banner {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  border-radius: 12px;
-  padding: 10px 12px;
-}
 
     /* Dark Glass · Stage 2: buttons and interactive states */
     button {
@@ -690,32 +707,24 @@
       .build-header-box, .empty-state { transition-duration: .01ms !important; }
     }
 
-    /* Mobile card overflow fix */
-.card {
-  min-width: 0;
-}
 
-.card h3,
-.card .meta {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
-.specs {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  min-width: 0;
-}
-
-.specs > div {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.specs > div span {
-  overflow-wrap: anywhere;
-}
-
+    .help-nav { display:flex; gap:8px; overflow-x:auto; padding:2px 0 14px; margin-bottom:2px; }
+    .help-nav-btn { flex:0 0 auto; background:var(--card); color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:8px 12px; font-size:12px; }
+    .help-nav-btn:hover { border-color:var(--accent); color:var(--text); }
+    .help-section { scroll-margin-top:88px; }
+    .help-section h3 { margin:0 0 12px; font-size:16px; }
+    .help-list { padding-left:20px; margin:0; color:var(--muted); font-size:14px; line-height:1.65; }
+    .help-list li { padding:3px 0; }
+    .help-list strong, .help-feature strong { color:var(--text); }
+    .help-feature { padding:11px 0; border-top:1px solid var(--border); }
+    .help-feature:first-of-type { border-top:0; padding-top:0; }
+    .help-feature p, .help-faq p { color:var(--muted); font-size:13px; line-height:1.6; margin:5px 0 0; }
+    .help-note { margin-top:12px; padding:12px; border:1px solid var(--warn); border-radius:10px; background:rgba(217,168,91,.08); color:var(--text); font-size:13px; line-height:1.55; }
+    .help-faq { border-top:1px solid var(--border); padding:12px 0; }
+    .help-faq:first-of-type { border-top:0; }
+    .help-faq summary { cursor:pointer; color:var(--text); font-size:14px; font-weight:600; }
+    .help-hero { background:linear-gradient(135deg, rgba(195,201,209,.10), transparent 70%), var(--card); }
+    @media (max-width: 520px) { .help-section { padding:14px; } .help-nav-btn { padding:7px 10px; } }
   </style>
 </head>
 <body>
@@ -729,6 +738,7 @@
     <button class="tab" data-type="wheels">Колёса</button>
     <button class="tab" data-type="cockpit">Рулевое</button>
     <button class="tab" data-type="rearShock">Задний аморт</button>
+    <button class="tab" data-type="help">Справка</button>
   </div>
   <div class="sub-tabs" id="subTabs" style="display:none;"></div>
   <main id="main"></main>
@@ -746,16 +756,33 @@
       <div class="menu-item" onclick="window.openMenuSection('groupsets')">📦 Мои групсеты</div>
       <div class="menu-item" onclick="window.openMenuSection('torque')">🔧 Моменты затяжки</div>
       <div class="menu-item" onclick="window.openMenuSection('export')">💾 Экспорт / Импорт</div>
+      <div class="menu-item" onclick="window.openMenuSection('help')">📖 Справка и советы</div>
     </div>
     <div class="form-actions" style="margin-top:20px;"><button type="button" class="btn-primary" onclick="document.getElementById('menuDialog').close()">Закрыть</button></div>
   </dialog>
 
   <dialog id="torqueDialog">
     <h2>🔧 Моменты затяжки</h2>
-    <div class="disclaimer">⚠️ Внимание! Это усредненные значения. Всегда проверяйте официальный мануал производителя ваших деталей.</div>
+    <div class="disclaimer">Значения ниже привязаны к указанным стандартам и моделям Shimano. Для других брендов и деталей приоритет всегда у маркировки на компоненте и официального мануала.</div>
     <table class="torque-table">
-      <tr><th>Узел</th><th>Момент (Nm)</th></tr><tr><td>Болты выноса на штоке</td><td>5–6 Nm</td></tr><tr><td>Болты выноса на руле</td><td>5–6 Nm</td></tr><tr><td>Каретка</td><td>35–45 Nm</td></tr><tr><td>Левый шатун (прижимной)</td><td>12–14 Nm</td></tr><tr><td>Калиперы тормозов</td><td>6–8 Nm</td></tr><tr><td>Роторы</td><td>4–6 Nm</td></tr><tr><td>Задний переключатель</td><td>8–10 Nm</td></tr><tr><td>Хомут подседельной трубы</td><td>5–6 Nm</td></tr><tr><td>Педали</td><td>35–40 Nm</td></tr>
+      <tr><th colspan="2">Тормоза и роторы</th></tr>
+      <tr><td>Ротор Shimano 6-bolt — 6 крепёжных болтов</td><td>2–4 Н·м</td></tr>
+      <tr><td>Ротор Shimano Center Lock — стопорное кольцо</td><td>40 Н·м</td></tr>
+      <tr><td>Крепление калипера Shimano</td><td>6–8 Н·м</td></tr>
+      <tr><td>Хомут тормозной ручки Shimano MT200</td><td>4–6 Н·м</td></tr>
+      <tr><th colspan="2">Трансмиссия</th></tr>
+      <tr><td>Чашки резьбовой каретки Shimano MTB</td><td>35–50 Н·м</td></tr>
+      <tr><td>Два прижимных болта левого шатуна Hollowtech II</td><td>12–14 Н·м</td></tr>
+      <tr><td>Крепёжный болт заднего переключателя Shimano (standard type)</td><td>8–10 Н·м</td></tr>
+      <tr><td>Стопорное кольцо кассеты Shimano HG</td><td>30–50 Н·м</td></tr>
+      <tr><th colspan="2">Кокпит и остальные узлы</th></tr>
+      <tr><td>Болты выноса на штоке / на руле</td><td>По маркировке выноса и руля</td></tr>
+      <tr><td>Top Cap рулевой</td><td>До исчезновения люфта; не универсальный момент</td></tr>
+      <tr><td>Хомут подседельного штыря</td><td>По маркировке рамы / хомута / штыря</td></tr>
+      <tr><td>Педали Shimano (модели из указанного мануала)</td><td>35–55 Н·м</td></tr>
+      <tr><td>Сквозные оси колёс</td><td>По инструкции рамы и вилки</td></tr>
     </table>
+    <p class="meta" style="margin-top:12px;">Не переносите значение с одной детали на другую только потому, что резьба или размер болта похожи. Для карбоновых рулей и рам особенно важно соблюдать момент производителя.</p>
     <div class="form-actions" style="margin-top:20px;"><button type="button" class="btn-primary" onclick="document.getElementById('torqueDialog').close()">Закрыть</button></div>
   </dialog>
 
@@ -845,7 +872,8 @@
       })
     }
 
-    let tempPhotoBlob = null; 
+    let tempPhotoBlob = null;
+    let removeExistingPhoto = false;
 
     const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (механика)', 'SRAM Eagle AXS', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
 
@@ -896,16 +924,29 @@
     function validateBackupData(d) {
       const okId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
       if (!d || !Array.isArray(d.items)) throw new Error('В файле нет списка деталей')
-      const seen = new Set()
+      const itemIds = new Set()
       for (const item of d.items) {
-        if (!item || !okId(item.id) || !FIELDS[item.type] || seen.has(item.id)) throw new Error('Некорректная деталь в файле')
+        if (!item || !okId(item.id) || !FIELDS[item.type] || itemIds.has(item.id)) throw new Error('Некорректная деталь в файле')
         if (item.photoId && !okId(item.photoId)) throw new Error('Некорректный id фото')
-        seen.add(item.id)
+        itemIds.add(item.id)
       }
       const builds = Array.isArray(d.builds) ? d.builds : []
       const groupsets = Array.isArray(d.groupsets) ? d.groupsets : []
-      if (builds.some(build => !build || !okId(build.id) || !build.data || typeof build.data !== 'object' || Array.isArray(build.data))) throw new Error('Некорректная сборка в файле')
-      if (groupsets.some(group => !group || !okId(group.id) || !Array.isArray(group.partIds))) throw new Error('Некорректный групсет в файле')
+      const buildIds = new Set()
+      const buildSlots = new Set(['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire'])
+      for (const build of builds) {
+        if (!build || !okId(build.id) || buildIds.has(build.id) || !build.data || typeof build.data !== 'object' || Array.isArray(build.data)) throw new Error('Некорректная сборка в файле')
+        buildIds.add(build.id)
+        for (const [slot, snapshot] of Object.entries(build.data)) {
+          if (!buildSlots.has(slot) || !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot) || !okId(snapshot.id) || !FIELDS[snapshot.type]) throw new Error('Некорректная деталь в сохранённой сборке')
+          if (snapshot.photoId && !okId(snapshot.photoId)) throw new Error('Некорректный id фото в сборке')
+        }
+      }
+      const groupsetIds = new Set()
+      for (const group of groupsets) {
+        if (!group || !okId(group.id) || groupsetIds.has(group.id) || !Array.isArray(group.partIds) || group.partIds.some(id => !okId(id))) throw new Error('Некорректный групсет в файле')
+        groupsetIds.add(group.id)
+      }
       return { items: d.items, builds, groupsets }
     }
 
@@ -986,10 +1027,52 @@
       if (!photoId) return
       const usedByLibrary = items.some(i => i && i.id !== excludeItemId && i.photoId === photoId)
       const usedByBuild = builds.some(b => b && b.data && Object.values(b.data).some(item => item && item.photoId === photoId))
-      if (!usedByLibrary && !usedByBuild) await del(`photo_${photoId}`)
+      const usedByCurrentBuild = currentBuildItems.some(item => item && item.photoId === photoId)
+      if (!usedByLibrary && !usedByBuild && !usedByCurrentBuild) await del(`photo_${photoId}`)
+    }
+
+    // Полностью удаляем фото и очищаем все сохранённые ссылки на него.
+    async function removePhotoEverywhere(photoId) {
+      if (!photoId) return
+      for (const item of items) {
+        if (item && item.photoId === photoId) {
+          item.photoId = null
+          await saveItem(item)
+        }
+      }
+      let buildsChanged = false
+      for (const build of builds) {
+        if (!build || !build.data) continue
+        for (const snapshot of Object.values(build.data)) {
+          if (snapshot && snapshot.photoId === photoId) {
+            snapshot.photoId = null
+            buildsChanged = true
+          }
+        }
+      }
+      if (buildsChanged) await saveBuilds()
+      let currentChanged = false
+      for (const snapshot of currentBuildItems) {
+        if (snapshot && snapshot.photoId === photoId) {
+          snapshot.photoId = null
+          currentChanged = true
+        }
+      }
+      if (currentChanged) await set('mbtb_current_build_items', currentBuildItems)
+      await del(`photo_${photoId}`)
+    }
+
+    function updatePageChrome() {
+      const inLibrary = !!libraryCategory
+      const inPhotos = currentTab === 'photos'
+      document.getElementById('mainTabs').style.display = (inLibrary || inPhotos) ? 'none' : 'flex'
+      // The library's groupset subcategories remain available; all other library/photo views hide this row.
+      subTabsEl.style.display = (inLibrary && libraryCategory === 'groupset') ? 'flex' : 'none'
+      main.classList.toggle('wide-gallery', inPhotos)
     }
 
     function render() {
+      updatePageChrome()
       if (libraryCategory) { 
         if (libraryCategory === 'groupset') {
           subTabsEl.style.display = 'flex'
@@ -1004,7 +1087,8 @@
         return 
       }
       
-      if (currentTab === 'groupset') {
+      if (currentTab === 'help') { subTabsEl.style.display = 'none'; renderHelpPage()
+      } else if (currentTab === 'groupset') {
         subTabsEl.style.display = 'flex'; renderSubTabs(GROUPSET_PARTS); renderGroupsetTab()
       } else if (currentTab === 'wheels') {
         subTabsEl.style.display = 'flex'; renderSubTabs(WHEEL_PARTS); renderListInto(main, currentSubTab)
@@ -1017,7 +1101,70 @@
       }
     }
 
-function renderSubTabs(partsList) {
+function renderHelpPage() {
+      main.innerHTML = `
+        <section class="help-hero card">
+          <div class="meta">МТБ БИБЛИОТЕКА · СПРАВОЧНЫЙ РАЗДЕЛ</div>
+          <h2 style="margin:4px 0 8px;">Как пользоваться приложением</h2>
+          <p style="margin:0;color:var(--muted);font-size:14px;line-height:1.6;">Краткая навигация по функциям, советы по сборке и ответы на частые вопросы. Справочные значения не заменяют инструкции производителей.</p>
+        </section>
+        <nav class="help-nav" aria-label="Навигация по справке">
+          <button class="help-nav-btn" onclick="window.openHelpSection('help-start')">Начало</button>
+          <button class="help-nav-btn" onclick="window.openHelpSection('help-functions')">Функции</button>
+          <button class="help-nav-btn" onclick="window.openHelpSection('help-tips')">Советы по сборке</button>
+          <button class="help-nav-btn" onclick="window.openHelpSection('help-faq')">Вопросы</button>
+          <button class="help-nav-btn" onclick="document.getElementById('torqueDialog').showModal()">Моменты затяжки</button>
+        </nav>
+
+        <section class="card help-section" id="help-start">
+          <h3>🚀 Быстрый старт</h3>
+          <ol class="help-list">
+            <li><strong>Добавляй компоненты.</strong> Перейди в нужную категорию и создай карточку детали.</li>
+            <li><strong>Сохраняй нужное в библиотеку.</strong> Черновики остаются на рабочем столе, библиотека хранит детали для будущих сборок.</li>
+            <li><strong>Собирай велосипед.</strong> Выбери компоненты во вкладке «Совместимость» и проверь известные приложению стандарты.</li>
+            <li><strong>Сохраняй резервную копию.</strong> ZIP включает фотографии; JSON переносит текстовые данные без фотографий.</li>
+          </ol>
+        </section>
+
+        <section class="card help-section" id="help-functions">
+          <h3>🧭 Навигация и функции</h3>
+          <div class="help-feature"><strong>Совместимость</strong><p>Выбор компонентов и проверка известных стандартов: осей, креплений, размеров, трансмиссии и других параметров. «Неизвестно» означает, что данных недостаточно, а не что детали несовместимы.</p></div>
+          <div class="help-feature"><strong>Категории компонентов</strong><p>Рамы, вилки, трансмиссия, колёса, рулевое и задний амортизатор. Карточки можно редактировать и убирать с рабочего стола.</p></div>
+          <div class="help-feature"><strong>Библиотека деталей</strong><p>Постоянное хранилище сохранённых компонентов. Отсюда можно возвращать детали на рабочий стол.</p></div>
+          <div class="help-feature"><strong>Мои сборки и групсеты</strong><p>Сохраняй отдельные конфигурации и наборы компонентов, чтобы не собирать их заново.</p></div>
+          <div class="help-feature"><strong>Библиотека фото</strong><p>Фотографии сохранённых компонентов собраны отдельно и распределены по категориям.</p></div>
+          <div class="help-feature"><strong>Экспорт / импорт</strong><p>Перед импортом сделай резервную копию. Импорт заменяет текущую базу данными из файла. ZIP переносит фотографии, JSON — только текстовые данные.</p></div>
+        </section>
+
+        <section class="card help-section" id="help-tips">
+          <h3>🛠️ Советы по сборке</h3>
+          <div class="help-feature"><strong>Подготовка</strong><p>Разложи компоненты и инструмент, проверь комплектность и состояние деталей. Для критичных соединений используй динамометрический ключ и значения из мануала именно твоей модели.</p></div>
+          <div class="help-feature"><strong>Рулевая и кокпит</strong><p>Сначала собери рулевую и убери люфт предварительной регулировкой, затем выставь положение руля и затяни зажимы выноса по спецификации производителя. Top Cap не имеет одного универсального момента.</p></div>
+          <div class="help-feature"><strong>Внутренняя проводка</strong><p>Проверь, что рубашка не зажата и не перегибается, не стучит внутри рамы, а на входах и выходах установлены предусмотренные конструкцией заглушки.</p></div>
+          <div class="help-feature"><strong>Трансмиссия</strong><p>Перед фиксацией троса сбрось манетку на самую низкую передачу и оставь запас регулировки барабаном. Ограничители, натяжение троса и B-tension настраивай по инструкции переключателя.</p></div>
+          <div class="help-feature"><strong>Длина цепи</strong><p>Не используй универсальное число дополнительных звеньев: метод зависит от рамы, переключателя, кассеты и инструкции цепи. В исходном чек-листе есть разные варианты подсчёта, поэтому они не перенесены как единая формула.</p></div>
+          <div class="help-feature"><strong>Каретка и чейнлайн</strong><p>Схема проставок зависит от ширины стакана, типа каретки, системы и требований производителя. Не копируй схему для другой рамы или шатунов без проверки.</p></div>
+          <div class="help-feature"><strong>Тормоза</strong><p>После установки проверь свободное вращение колеса и отсутствие контакта ротора с колодками. Притирку новых колодок и ротора выполняй по инструкции производителя в безопасном месте.</p></div>
+          <div class="help-feature"><strong>Финальная проверка</strong><p>До поездки проверь фиксацию колёс, отсутствие люфтов, работу тормозов и переключения, а также чтобы тросы и гидролинии не натягивались и не перетирались при повороте руля и работе подвески.</p></div>
+          <div class="help-note"><strong>Важно:</strong> если не уверен в установке рулевой, вилки, тормозов, шатунов или колёс, попроси опытного механика проверить работу. Ошибка в этих узлах может привести к потере управления.</div>
+        </section>
+
+        <section class="card help-section" id="help-faq">
+          <h3>❔ Частые вопросы</h3>
+          <details class="help-faq"><summary>Почему совместимость показывает «Неизвестно»?</summary><p>У одной или нескольких деталей не заполнен параметр, который нужен для проверки. Добавь точный стандарт или характеристику — тогда проверка сможет дать более определённый результат.</p></details>
+          <details class="help-faq"><summary>Зелёный результат гарантирует, что детали точно подойдут?</summary><p>Нет. Приложение проверяет только заложенные правила и заполненные поля. Оно не проверяет все размеры, зазоры, версии стандартов и особенности конкретной модели.</p></details>
+          <details class="help-faq"><summary>Чем черновик отличается от детали в библиотеке?</summary><p>Черновик находится на рабочем столе. Сохранённая деталь остаётся в библиотеке и может использоваться в будущих сборках.</p></details>
+          <details class="help-faq"><summary>Как перенести данные на другое устройство?</summary><p>Скачай ZIP-архив и импортируй его на другом устройстве. Он содержит базу и фотографии. JSON подходит для переноса текстовых данных без фото.</p></details>
+          <details class="help-faq"><summary>Почему в таблице моментов есть примечания по моделям?</summary><p>Даже похожие болты могут иметь разные требования. Значение из таблицы применимо только к указанному типу соединения и модели/стандарту; приоритет у документации производителя.</p></details>
+          <details class="help-faq"><summary>Почему фото не отображается в галерее?</summary><p>Галерея показывает фотографии компонентов, сохранённых в библиотеке. Проверь, что деталь сохранена и у неё прикреплено фото.</p></details>
+        </section>
+        <p class="meta" style="text-align:center;padding:4px 8px 18px;">Справочный раздел будет дополняться по мере развития приложения.</p>
+      `
+    }
+
+    window.openHelpSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+    function renderSubTabs(partsList) {
       subTabsEl.innerHTML = partsList.map(p => `<button class="sub-tab ${currentSubTab === p ? 'active' : ''}" data-sub="${p}">${TYPE_NAMES[p]}</button>`).join('')
       subTabsEl.querySelectorAll('.sub-tab').forEach(btn => { btn.onclick = () => { currentSubTab = btn.dataset.sub; render() } })
     }
@@ -1528,6 +1675,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       document.getElementById('menuDialog').close()
       if (section === 'torque') document.getElementById('torqueDialog').showModal()
       else if (section === 'export') document.getElementById('exportDialog').showModal()
+      else if (section === 'help') { libraryCategory = null; currentTab = 'help'; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.type === 'help')); render() }
       else if (section === 'builds') { libraryCategory = null; currentTab = 'builds'; document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); renderBuilds() }
       else if (section === 'library') { libraryCategory = 'root'; render() }
       else if (section === 'groupsets') { libraryCategory = 'groupsets'; render() }
@@ -1538,6 +1686,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
     let photoGalleryUrls = [];
 
     async function renderPhotoGallery() {
+      updatePageChrome()
       photoGalleryUrls.forEach(url => URL.revokeObjectURL(url)); photoGalleryUrls = [];
       const allKeys = await keys();
       const photoKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('photo_'));
@@ -1603,12 +1752,22 @@ document.getElementById('customGsSelect').onchange = (e) => {
         caption.innerHTML = `
           <div class="photo-caption-brand" title="${esc(p.itemName)}">${esc(p.itemName)}</div>
           <div class="photo-caption-type">${esc(p.typeLabel)}</div>
+          <button type="button" class="btn-danger" style="margin-top:8px; width:100%; padding:7px 10px; font-size:12px;" onclick="window.deletePhotoFromGallery('${p.id}')">Удалить фото</button>
         `;
         
         card.appendChild(img);
         card.appendChild(caption);
         grid.appendChild(card);
       });
+    }
+
+    window.deletePhotoFromGallery = async (photoId) => {
+      const item = items.find(i => i && i.photoId === photoId)
+      if (!item) return
+      const name = `${item.brand || ''} ${item.model || ''}`.trim() || 'этой детали'
+      if (!confirm(`Удалить фотографию детали «${name}»? Сама деталь останется в библиотеке.`)) return
+      await removePhotoEverywhere(photoId)
+      await renderPhotoGallery()
     }
 
     window.setPhotoFilter = (type) => {
@@ -1850,10 +2009,23 @@ document.getElementById('customGsSelect').onchange = (e) => {
         const photoFolder = zip.folder('photos')
         const photoPromises = []
         if (photoFolder) photoFolder.forEach((relativePath, zipEntry) => {
-          if (!zipEntry.dir && /\.(jpg|jpeg|png|webp)$/i.test(relativePath)) photoPromises.push(zipEntry.async('blob').then(blob => ({ key: relativePath.split('/').pop().replace(/\.(jpg|jpeg|png|webp)$/i, ''), blob: new Blob([blob], { type: 'image/jpeg' }) })))
+          if (zipEntry.dir || !/\.(jpg|jpeg|png|webp)$/i.test(relativePath)) return
+          const filename = relativePath.split('/').pop()
+          const match = filename.match(/^(photo_[A-Za-z0-9_-]{1,64})\.(jpg|jpeg|png|webp)$/i)
+          // В резервной копии принимаем только файлы с корректными photo_ID именами.
+          if (!match) return
+          const key = match[1]
+          const ext = filename.split('.').pop().toLowerCase()
+          const mime = ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' })[ext]
+          photoPromises.push(zipEntry.async('blob').then(blob => ({ key, blob: new Blob([blob], { type: mime }) })))
         })
         const photos = await Promise.all(photoPromises)
-        const photoIds = new Set(photos.map(p => p.key.slice(6)))
+        const photoIds = new Set()
+        for (const photo of photos) {
+          const id = photo.key.slice(6)
+          if (photoIds.has(id)) throw new Error(`В архиве повторяется файл фотографии: ${photo.key}`)
+          photoIds.add(id)
+        }
         let lostPhotos = 0
         for (const it of d.items) if (it.photoId && !photoIds.has(it.photoId)) { it.photoId = null; lostPhotos++ }
         for (const b of d.builds) for (const snap of Object.values(b.data || {})) if (snap && snap.photoId && !photoIds.has(snap.photoId)) { snap.photoId = null; lostPhotos++ }
@@ -1906,6 +2078,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
 
     function buildFormFields(type, item = null) {
       tempPhotoBlob = null;
+      removeExistingPhoto = false;
       formFields.innerHTML = FIELDS[type].map(f => {
         const currentVal = item && item[f.key] !== undefined ? item[f.key] : ''
         const style = f.showIf ? 'display:none;' : '', hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
@@ -1964,6 +2137,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
               <input type="file" id="photoInput" accept="image/*" style="display:none;">
             </label>
             <div style="font-size:11px; color:var(--muted); margin-top:4px;">Фото сожмется автоматически</div>
+            ${item && item.photoId ? '<button type="button" id="removeCurrentPhotoBtn" class="btn-danger" style="margin-top:8px; padding:6px 10px; font-size:12px;">Удалить фото</button>' : ''}
           </div>
         </div>
       `
@@ -1976,9 +2150,22 @@ document.getElementById('customGsSelect').onchange = (e) => {
         })
       }
 
+      const removePhotoBtn = document.getElementById('removeCurrentPhotoBtn')
+      if (removePhotoBtn) removePhotoBtn.onclick = () => {
+        removeExistingPhoto = true
+        const preview = document.getElementById('currentPhotoPreview')
+        if (preview) preview.remove()
+        removePhotoBtn.remove()
+        const note = document.createElement('div')
+        note.style.cssText = 'font-size:11px; color:var(--muted); margin-top:6px;'
+        note.textContent = 'Фото будет удалено после сохранения изменений.'
+        formFields.querySelector('.photo-upload-area > div').appendChild(note)
+      }
+
       document.getElementById('photoInput').onchange = async (e) => {
         const file = e.target.files[0]
         if (!file) return
+        removeExistingPhoto = false
         let previewEl = document.getElementById('currentPhotoPreview')
         if (!previewEl) {
           formFields.querySelector('.photo-upload-area').insertAdjacentHTML('afterbegin', '<img id="currentPhotoPreview" class="photo-preview">')
@@ -1998,7 +2185,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
 
     document.getElementById('fab').onclick = () => {
       let type = (['groupset', 'wheels', 'cockpit'].includes(currentTab)) ? currentSubTab : currentTab
-      if (['compat', 'builds', 'photos'].includes(currentTab) || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
+      if (['compat', 'builds', 'photos', 'help'].includes(currentTab) || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
       editingId = null; form.reset(); formType.value = type
       document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
       buildFormFields(type); dialog.showModal()
@@ -2015,7 +2202,9 @@ document.getElementById('customGsSelect').onchange = (e) => {
         return obj
       }
       
-      let newPhotoId = editingId ? items.find(i => i.id === editingId)?.photoId : null;
+      const removedPhotoId = editingId ? items.find(i => i.id === editingId)?.photoId : null;
+      let newPhotoId = removedPhotoId;
+      if (removeExistingPhoto) newPhotoId = null;
       
       if (tempPhotoBlob) {
         newPhotoId = crypto.randomUUID();
@@ -2039,7 +2228,8 @@ document.getElementById('customGsSelect').onchange = (e) => {
       
       const finalItem = editingId ? items.find(i => i.id === editingId) : items[items.length - 1]
       if (finalItem) await saveItem(finalItem)
-      
+      if (removeExistingPhoto && removedPhotoId) await removePhotoEverywhere(removedPhotoId)
+      removeExistingPhoto = false
       form.reset(); dialog.close(); editingId = null; render()
     }
 
@@ -2091,6 +2281,9 @@ document.getElementById('customGsSelect').onchange = (e) => {
       if (!localStorage.getItem('mbtb_onboarded')) {
         document.getElementById('welcomeDialog').showModal();
       }
+    }).catch(err => {
+      console.error('Не удалось загрузить базу MTB Library:', err)
+      main.innerHTML = `<section class="card"><h2>Не удалось открыть библиотеку</h2><p class="meta">Возможно, браузер заблокировал локальное хранилище или база временно недоступна.</p><p class="meta">Не очищай данные браузера. Попробуй перезагрузить страницу или открыть резервную копию.</p><button class="btn-primary" onclick="location.reload()">Повторить загрузку</button></section>`
     })
   </script>
 </body>
