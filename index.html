@@ -690,6 +690,32 @@
       .build-header-box, .empty-state { transition-duration: .01ms !important; }
     }
 
+    /* Mobile card overflow fix */
+.card {
+  min-width: 0;
+}
+
+.card h3,
+.card .meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.specs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.specs > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.specs > div span {
+  overflow-wrap: anywhere;
+}
+
   </style>
 </head>
 <body>
