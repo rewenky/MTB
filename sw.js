@@ -1,4 +1,4 @@
-const CACHE = 'mtb-library-v1'
+const CACHE = 'mtb-library-v2'
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg']
 
 self.addEventListener('install', e => {
