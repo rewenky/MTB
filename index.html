@@ -1080,6 +1080,7 @@
     function updatePageChrome() {
       const inLibrary = !!libraryCategory
       const inPhotos = currentTab === 'photos'
+      if (!inPhotos || inLibrary) releasePhotoGalleryUrls()
       document.getElementById('mainTabs').style.display = (inLibrary || inPhotos) ? 'none' : 'flex'
       // The library's groupset subcategories remain available; all other library/photo views hide this row.
       subTabsEl.style.display = (inLibrary && libraryCategory === 'groupset') ? 'flex' : 'none'
@@ -1700,6 +1701,16 @@ document.getElementById('customGsSelect').onchange = (e) => {
     let photoFilterType = 'all';
     let photoGalleryUrls = [];
 
+    function releasePhotoGalleryUrls() {
+  document.querySelectorAll('dialog.photo-fullview').forEach(dialog => {
+    if (dialog.open) dialog.close()
+    dialog.remove()
+  })
+
+  photoGalleryUrls.forEach(url => URL.revokeObjectURL(url))
+  photoGalleryUrls = []
+}
+
     async function renderPhotoGallery() {
       updatePageChrome()
       photoGalleryUrls.forEach(url => URL.revokeObjectURL(url)); photoGalleryUrls = [];
@@ -1747,6 +1758,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
         img.className = 'photo-grid-item';
         img.onclick = () => {
           const fullDialog = document.createElement('dialog');
+          fullDialog.className = 'photo-fullview';
           fullDialog.innerHTML = `
             <img src="${url}" style="width:100%; border-radius:8px; margin-bottom:12px;">
             <div style="text-align:center; margin-bottom:16px;">
