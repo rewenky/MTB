@@ -1,5 +1,13 @@
-const CACHE = 'mtb-library-v7'
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg']
+const CACHE = 'mtb-library-v13'
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './js/data/catalog.js',
+  './js/compatibility/engine.js',
+  './js/database/schema.js'
+]
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)))

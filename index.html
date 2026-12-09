@@ -725,10 +725,69 @@
     .help-faq summary { cursor:pointer; color:var(--text); font-size:14px; font-weight:600; }
     .help-hero { background:linear-gradient(135deg, rgba(195,201,209,.10), transparent 70%), var(--card); }
     @media (max-width: 520px) { .help-section { padding:14px; } .help-nav-btn { padding:7px 10px; } }
+
+    /* Dashboard concept integration */
+    :root { --dash-panel:#1a2027; --dash-panel-2:#202832; --dash-line:#303a45; --dash-muted:#9aa8b5; }
+    body { background:radial-gradient(ellipse at 18% -10%,#34414d55,transparent 42%),radial-gradient(ellipse at 100% 30%,#27333c44,transparent 35%),#11151a; }
+    .app-header { padding:16px max(20px,calc((100vw - 1372px)/2)); background:rgba(17,22,29,.78); border-bottom:1px solid #ffffff16; display:flex; align-items:center; justify-content:space-between; gap:18px; position:sticky; top:0; z-index:20; backdrop-filter:blur(18px) saturate(145%); -webkit-backdrop-filter:blur(18px) saturate(145%); }
+    .app-brand { display:flex; align-items:center; gap:12px; }
+    .app-logo { width:44px; height:44px; display:grid; place-items:center; border:1px solid #53616d; border-radius:14px; background:linear-gradient(145deg,#36434e,#1b232b); box-shadow:inset 0 1px #ffffff18,0 8px 24px #0004; font-size:22px; }
+    .app-brand h1 { font-size:19px; font-weight:800; letter-spacing:-.5px; margin:0; }
+    .app-brand span { display:block; margin-top:2px; color:var(--dash-muted); font-size:9px; letter-spacing:2px; }
+    .header-actions { display:flex; align-items:center; gap:14px; }
+    .header-status { color:#91a0ad; font-size:9px; letter-spacing:1.3px; }
+    .app-header .menu-btn { width:42px; height:42px; border:1px solid var(--dash-line); border-radius:13px; background:#ffffff06; font-size:24px; }
+    #mainTabs { display:none !important; }
+    main#main { width:min(100% - 40px,1372px); max-width:1372px; padding:0; margin:0 auto; }
+    main#main.dashboard-main { padding-bottom:40px; }
+    .dashboard { padding-top:26px; }
+    .dash-welcome { display:flex; justify-content:space-between; align-items:end; gap:20px; margin:0 0 20px; }
+    .dash-eyebrow { color:#82919d; font-size:10px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; }
+    .dash-welcome h2 { font-size:clamp(28px,4vw,39px); line-height:1.1; letter-spacing:-1.3px; margin:8px 0; }
+    .dash-welcome p { color:var(--dash-muted); margin:0; max-width:650px; font-size:14px; }
+    .dash-version { padding:9px 13px; border:1px solid var(--dash-line); border-radius:12px; color:var(--dash-muted); font-size:10px; letter-spacing:1px; white-space:nowrap; }
+    .dash-quick { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 18px; }
+    .dash-quick button { min-height:58px; display:flex; align-items:center; justify-content:flex-start; gap:12px; padding:12px 16px; text-align:left; border:1px solid #aebdca28; border-radius:14px; color:#e4ebf0; background:linear-gradient(145deg,#aebdca17,#ffffff04); box-shadow:inset 0 1px #ffffff08; }
+    .dash-quick button:hover { border-color:#aebdca77; background:#aebdca18; transform:translateY(-1px); }
+    .dash-quick .quick-ico { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:#a9bac51a; font-size:17px; }
+    .dash-quick strong { display:block; font-size:12px; } .dash-quick small { display:block; color:var(--dash-muted); font-size:10px; margin-top:2px; }
+    .dash-layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr); gap:18px; align-items:start; }
+    .dash-panel { background:linear-gradient(145deg,#202830e8,#171d24f2); border:1px solid #ffffff12; border-radius:19px; box-shadow:0 18px 50px #0005; overflow:hidden; margin-bottom:18px; }
+    .dash-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 19px 14px; }
+    .dash-panel-title { font-size:15px; font-weight:750; } .dash-panel-sub { color:var(--dash-muted); font-size:11px; margin-top:3px; }
+    .dash-pill { padding:5px 9px; border:1px solid #ffffff13; border-radius:30px; color:#b9c6cf; font-size:10px; background:#ffffff06; white-space:nowrap; }
+    .dash-menu-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:0 18px 18px; }
+    .dash-menu-card { min-height:122px; padding:14px 12px; border:1px solid #ffffff12; border-radius:15px; background:linear-gradient(145deg,#ffffff0b,#ffffff03); cursor:pointer; text-align:left; color:var(--text); }
+    .dash-menu-card:hover { transform:translateY(-2px); border-color:#8799a755; background:linear-gradient(145deg,#ffffff12,#ffffff05); }
+    .dash-menu-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:11px; background:#a9bac51a; border:1px solid #b8c8d31b; margin-bottom:10px; font-size:17px; }
+    .dash-menu-card strong { display:block; font-size:12px; margin-bottom:4px; } .dash-menu-card span:last-child { display:block; color:var(--dash-muted); font-size:10px; line-height:1.4; }
+    .dash-project { margin:0 18px 16px; border:1px solid #ffffff14; border-radius:16px; background:#11171d80; overflow:hidden; }
+    .dash-project-visual { height:150px; position:relative; display:grid; place-items:center; background:radial-gradient(ellipse at 48% 95%,#64748240,transparent 48%),linear-gradient(110deg,#242f38,#141a20 72%); color:#aab8c1; font-size:46px; }
+    .dash-project-info { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 15px; }
+    .dash-project-info strong { display:block; font-size:13px; } .dash-project-info small { display:block; color:var(--dash-muted); font-size:10px; margin-top:3px; }
+    .dash-project-link { color:#c3d0d9; font-size:11px; background:none; padding:7px; }
+    .dash-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; padding:0 18px 18px; }
+    .dash-stat { padding:12px; border:1px solid #ffffff10; border-radius:13px; background:#ffffff05; } .dash-stat b { display:block; font-size:21px; } .dash-stat span { color:var(--dash-muted); font-size:10px; }
+    .dash-side-list { display:grid; gap:8px; padding:0 16px 16px; }
+    .dash-side-item { display:flex; align-items:center; gap:10px; padding:11px; border:1px solid #ffffff10; background:#ffffff05; border-radius:13px; color:var(--text); text-align:left; width:100%; }
+    .dash-side-item:hover { border-color:#8799a755; } .dash-side-icon { width:32px; height:32px; display:grid; place-items:center; border-radius:10px; background:#a9bac51a; flex:none; }
+    .dash-side-item strong { display:block; font-size:11px; } .dash-side-item small { display:block; color:var(--dash-muted); font-size:10px; margin-top:2px; } .dash-side-arrow { margin-left:auto; color:#82919d; }
+    .dash-recent { padding:0 18px 16px; } .dash-recent-row { display:flex; gap:10px; padding:10px 0; border-top:1px solid #ffffff0d; } .dash-dot { width:7px; height:7px; border-radius:50%; background:#93adbd; margin:5px 2px 0; flex:none; box-shadow:0 0 0 4px #93adbd18; } .dash-recent-row strong { display:block; font-size:11px; } .dash-recent-row small { color:var(--dash-muted); font-size:10px; }
+    .dash-empty { color:var(--dash-muted); font-size:12px; padding:0 18px 18px; }
+    .dash-footer { display:flex; justify-content:space-between; gap:12px; padding:18px 2px; color:#71808d; font-size:10px; }
+    @media(max-width:1000px){ .dash-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .dash-layout{grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);} }
+    @media(max-width:720px){ .app-header{padding:12px 16px;} .header-status{display:none;} main#main{width:calc(100% - 28px);} .dash-welcome{align-items:flex-start;flex-direction:column;} .dash-version{display:none;} .dash-layout{grid-template-columns:1fr;} .dash-quick{grid-template-columns:1fr;} .dash-quick button{min-height:54px;} .dash-menu-grid{padding:0 13px 14px;gap:8px;} .dash-panel-head{padding:16px 14px 12px;} .dash-project{margin:0 13px 14px;} .dash-stats{padding:0 13px 14px;} .dash-project-visual{height:125px;} .dash-footer{flex-direction:column;} }
+    @media(max-width:380px){ .dash-menu-card{padding:12px 10px;min-height:116px;} .dash-menu-card span:last-child{font-size:9px;} }
   </style>
 </head>
 <body>
-  <header><h1>🚵 МТБ Библиотека</h1><button class="menu-btn" id="openMenuBtn">⋮</button></header>
+  <header class="app-header">
+    <div class="app-brand" role="button" tabindex="0" onclick="window.backToMain()" style="cursor:pointer;">
+      <div class="app-logo" aria-hidden="true">🚵</div>
+      <div><h1>MTB Library</h1><span>YOUR MTB WORKSPACE</span></div>
+    </div>
+    <div class="header-actions"><span class="header-status">ЛОКАЛЬНАЯ БИБЛИОТЕКА</span><button class="menu-btn" id="openMenuBtn" aria-label="Открыть меню">⋯</button></div>
+  </header>
 
   <div class="tabs" id="mainTabs">
     <button class="tab active" data-type="compat">Совместимость</button>
@@ -745,6 +804,7 @@
   <button class="fab" id="fab">+</button>
 
   <dialog id="addDialog"><form id="addForm"><h2 id="dialogTitle">Добавить</h2><input type="hidden" name="type" id="formType"><div id="formFields"></div><div class="form-actions"><button type="button" class="btn-danger" id="cancelBtn">Отмена</button><button type="submit" class="btn-primary">Сохранить</button></div></form></dialog>
+  <dialog id="quickAddDialog"><form id="quickAddForm"><h2>Добавить компонент</h2><label>Категория компонента<select id="quickAddType" required><option value="">Выбери категорию</option></select></label><div class="form-actions"><button type="button" class="btn-back" onclick="document.getElementById('quickAddDialog').close()">Отмена</button><button type="submit" class="btn-primary">Продолжить</button></div></form></dialog>
   <dialog id="presetDialog"><form id="presetForm"><h2 id="presetTitle">Добавить пресет</h2><div id="presetCheckboxes"></div><div class="form-actions"><button type="button" class="btn-danger" onclick="document.getElementById('presetDialog').close()">Отмена</button><button type="submit" class="btn-primary">Добавить</button></div></form></dialog>
   
   <dialog id="menuDialog">
@@ -848,6 +908,9 @@
   
   <script type="module">
     import { get, set, keys, del } from 'https://cdn.jsdelivr.net/npm/idb-keyval@6/+esm'
+    import { ECOSYSTEM_OPTIONS, HINTS, FIELDS, TYPE_NAMES, GROUPSET_PARTS, WHEEL_PARTS, COCKPIT_PARTS, GROUP_PRESETS } from './js/data/catalog.js'
+    import { evaluateCompatibility } from './js/compatibility/engine.js'
+    import { SCHEMA_VERSION, migrateRecordToV2 } from './js/database/schema.js'
 
     async function compressImage(file, maxSize = 1200) {
       if (!file || !file.type || !file.type.startsWith('image/')) throw new Error('Выберите файл изображения')
@@ -875,57 +938,14 @@
     let tempPhotoBlob = null;
     let removeExistingPhoto = false;
 
-    const ECOSYSTEM_OPTIONS = ['Не указано', 'Shimano CUES', 'Shimano HG (Deore / XT)', 'SRAM Eagle (механика)', 'SRAM Eagle AXS', 'SRAM Eagle Transmission (T-Type, UDH)', 'Другое / Своё']
-
-   const HINTS = {
-      chainline: "Расстояние от центра рамы до центра передней звезды. Если оно не совпадает с центром кассеты, цепь перекашивается и быстрее изнашивается. Для Boost (148) обычно нужно 52 мм, для Super Boost (157) — 55 мм.",
-      ecosystem: "Указывает на совместимость трансмиссии. У SRAM Eagle механическая и AXS-версии используют общую платформу кассеты/цепи/системы, но манетка и переключатель должны быть одной версии. CUES несовместим с HG.",
-      freehub: "Стандарт крепления кассеты. HG — старый стандарт. Micro Spline — Shimano 12s. XD — SRAM.",
-      innerWidth: "Влияет на форму покрышки. Слишком узкий обод с широкой покрышкой будет подламываться в поворотах, а широкий обод с узкой — испортит профиль.",
-      udh: "Universal Derailleur Hanger. Обязателен для новых переключателей SRAM Transmission.",
-      headset: "EC — чашки снаружи. ZS — подшипники внутри стакана (полуинтегра). IS — подшипники прямо в раме.",
-      bb: "Стандарт каретки. BSA — резьба. PF/BB — запрессовка. Влияет на выбор системы.",
-      steerer: "Тип штока вилки. Прямой (1-1/8) или конусный (1.5-1/8). Влияет на выбор рулевой.",
-      axle: "Стандарт оси. Boost (шире) или классический. Должен совпадать с рамой/вилкой.",
-      rearAxle: "Стандарт задней оси. Boost 148x12 — современный, 142x12 — старый. 157x12 (Super Boost) — для ДХ/Эндуро. Должен совпадать с рамой.",
-      'rotor.mount': "Крепление ротора к втулке. 6-bolt — на 6 болтов, Center Lock — на резьбовую гайку.",
-      'rearShock.mount': "Крепление амортизатора: Standard (проушины) или Trunnion (втулка).",
-      'frontBrake.mount': "Крепление тормоза. Post Mount — болты в раму. IS — через адаптер. Flat Mount — шоссе.",
-      'rearBrake.mount': "Крепление тормоза. Post Mount — болты в раму. IS — через адаптер. Flat Mount — шоссе.",
-    }
-    
-    const FIELDS = {
-      frame: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'subtype', label: 'Подтип', type: 'select', options: ['XC', 'Trail', 'Enduro', 'DH', 'Freeride'] }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'headset', label: 'Стандарт рулевой', type: 'select', options: ['EC (External Cup)', 'ZS (Zero Stack)', 'IS (Integrated)'] }, { key: 'bb', label: 'Каретка (BB)', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'rearAxle', label: 'Задняя ось', type: 'select', options: ['Boost 148x12', '142x12', 'QR 135', '150x12 (DH)', '157x12 (Super Boost)'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'chainstay', label: 'Длина перьев (мм)', type: 'number', placeholder: '435' }, { key: 'isSuspension', label: 'Подвес', type: 'checkbox' }, { key: 'shockLength', label: 'Длина аморта (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockStroke', label: 'Ход штока (мм)', type: 'number', showIf: { key: 'isSuspension', value: 'true' } }, { key: 'shockMount', label: 'Крепление аморта', type: 'select', options: ['Standard', 'Trunnion'], showIf: { key: 'isSuspension', value: 'true' } }, { key: 'maxChainring', label: 'Макс. звезда (T)', type: 'number' }, { key: 'udh', label: 'UDH (Крепление петуха)', type: 'select', options: ['Не указано', 'Да', 'Нет'] }, { key: 'chainline', label: 'Реком. чейнлайн (мм)', type: 'number' }],
-      fork: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'Manitou', 'Marzocchi', 'SR Suntour', 'Ohlins', 'DVO', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'wheelSize', label: 'Размер колёс', type: 'select', options: ['27.5"', '29"', 'Mullet'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['Прямой 1-1/8"', 'Конусный 1.5-1-1/8"'] }, { key: 'travel', label: 'Ход (мм)', type: 'number' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', '20x110 (DH)', '20x110 Boost (DH)'] }, { key: 'brakeMount', label: 'Тормоз', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }, { key: 'maxRotor', label: 'Макс. ротор (мм)', type: 'number' }, { key: 'maxTireWidth', label: 'Макс. ширина покрышки (дюймы)', type: 'text', placeholder: '2.4' }],
-      crankset: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }, { key: 'chainringSize', label: 'Размер звезды (T)', type: 'number' }, { key: 'chainline', label: 'Чейнлайн (мм)', type: 'number' }],
-      bottomBracket: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'standard', label: 'Стандарт', type: 'select', options: ['BSA 68/73', 'PF92', 'PF30', 'BB30', 'T47'] }, { key: 'spindle', label: 'Вал', type: 'select', options: ['24mm', '30mm', 'DUB'] }],
-      cassette: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['HG', 'Micro Spline', 'XD'] }, { key: 'range', label: 'Диапазон', type: 'text', placeholder: '10-52T' }],
-      rearDerailleur: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }, { key: 'maxCassette', label: 'Макс. звезда кассеты (T)', type: 'text', placeholder: '52T' }],
-      shifter: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }],
-      chain: [{ key: 'ecosystem', label: 'Семейство', type: 'select', options: ECOSYSTEM_OPTIONS }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'speeds', label: 'Скоростей', type: 'select', options: ['10', '11', '12'] }],
-      frontBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'brakeType', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
-      rearBrake: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'brakeType', label: 'Тип тормоза', type: 'select', options: ['Гидравлика (диск)', 'Механика (диск)', 'Механика (обод)'] }, { key: 'pistons', label: 'Поршней', type: 'select', options: ['2', '4'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Post Mount', 'IS', 'Flat Mount'] }],
-      hub: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'axle', label: 'Ось', type: 'select', options: ['Boost 15x110', '15x100', 'QR 100', '20x110 (DH)', '20x110 Boost (DH)', 'Boost 148x12', '142x12', 'QR 135', '150x12 (DH)', '157x12 (Super Boost)'] }, { key: 'rotorMount', label: 'Ротор', type: 'select', options: ['6-bolt', 'Center Lock'] }, { key: 'freehub', label: 'Барабан', type: 'select', options: ['Нет (перед)', 'HG', 'Micro Spline', 'XD'] }],
-      rim: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'wheelSize', label: 'Диаметр колеса', type: 'select', options: ['26"', '27.5"', '29"'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'innerWidth', label: 'Внутренняя ширина (мм)', type: 'text' }, { key: 'tubelessReady', label: 'Tubeless Ready', type: 'select', options: ['Да', 'Нет', 'Не указано'] }],
-      tire: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'width', label: 'Ширина (дюймы)', type: 'text', placeholder: '2.4' }, { key: 'airType', label: 'Тип', type: 'select', options: ['Бескамерка', 'Камера'] }],
-      rotor: [{ key: 'position', label: 'Позиция', type: 'select', options: ['Переднее', 'Заднее'] }, { key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'diameter', label: 'Диаметр', type: 'select', options: ['160', '180', '200', '220'] }, { key: 'mount', label: 'Крепление', type: 'select', options: ['6-bolt', 'Center Lock'] }],
-      handlebar: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'clamp', label: 'Зажим', type: 'select', options: ['31.8', '35'] }],
-      stem: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'barClamp', label: 'Руль', type: 'select', options: ['31.8', '35'] }],
-      grips: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }],
-      headset: [{ key: 'brand', label: 'Бренд', type: 'text' }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'headsetType', label: 'Тип рулевой', type: 'select', options: ['EC', 'ZS', 'IS'] }, { key: 'steerer', label: 'Шток', type: 'select', options: ['1-1/8"', '1.5-1-1/8"'] }],
-      rearShock: [{ key: 'brand', label: 'Бренд', type: 'select', options: ['RockShox', 'Fox', 'DVO', 'Ohlins', 'Cane Creek', 'Другое'] }, { key: 'customBrand', label: 'Свой бренд', type: 'text', showIf: { key: 'brand', value: 'Другое' } }, { key: 'model', label: 'Модель', type: 'text' }, { key: 'length', label: 'Длина (мм)', type: 'number' }, { key: 'stroke', label: 'Ход (мм)', type: 'number' }, { key: 'mount', label: 'Крепление', type: 'select', options: ['Standard', 'Trunnion'] }]
-    }
-
-    const COMMON_FIELDS = [{ key: 'weight', label: 'Вес (г)', type: 'number' }, { key: 'price', label: 'Цена (руб)', type: 'number' }]
-    for (const k of Object.keys(FIELDS)) {
-      FIELDS[k] = FIELDS[k].filter(f => !['weight', 'price', 'photoId'].includes(f.key)).concat(COMMON_FIELDS)
-    }
-
     function validateBackupData(d) {
       const okId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
       if (!d || !Array.isArray(d.items)) throw new Error('В файле нет списка деталей')
-      // Экспорты без version считаются legacy-форматом v1 для обратной совместимости.
-      if (d.version !== undefined && d.version !== 1) throw new Error(`Неподдерживаемая версия резервной копии: ${String(d.version)}`)
+      // Старые файлы без номера и резервные копии v1 остаются поддерживаемыми.
+      const backupVersion = Number(d.backupVersion ?? d.version ?? 1)
+      const sourceSchemaVersion = Number(d.schemaVersion ?? 1)
+      if (![1, 2].includes(backupVersion) || (d.version !== undefined && ![1, 2].includes(Number(d.version)))) throw new Error(`Неподдерживаемая версия резервной копии: ${String(d.version ?? backupVersion)}`)
+      if (![1, 2].includes(sourceSchemaVersion) || sourceSchemaVersion > SCHEMA_VERSION) throw new Error(`Неподдерживаемая версия структуры данных: ${String(sourceSchemaVersion)}`)
       const itemIds = new Set()
       for (const item of d.items) {
         if (!item || !okId(item.id) || !FIELDS[item.type] || itemIds.has(item.id)) throw new Error('Некорректная деталь в файле')
@@ -949,8 +969,13 @@
         if (!group || !okId(group.id) || groupsetIds.has(group.id) || !Array.isArray(group.partIds) || group.partIds.some(id => !okId(id))) throw new Error('Некорректный групсет в файле')
         groupsetIds.add(group.id)
       }
-      const normalizedBuilds = builds.map(build => ({ ...build, wheelSetup: normalizeWheelSetup(build.wheelSetup) }))
-      return { version: 1, items: d.items, builds: normalizedBuilds, groupsets }
+      const migratedItems = d.items.map(item => migrateRecordToV2(item, FIELDS))
+      const normalizedBuilds = builds.map(build => ({
+        ...build,
+        data: Object.fromEntries(Object.entries(build.data || {}).map(([slot, snapshot]) => [slot, migrateRecordToV2(snapshot, FIELDS)])),
+        wheelSetup: normalizeWheelSetup(build.wheelSetup)
+      }))
+      return { version: 2, backupVersion: 2, schemaVersion: SCHEMA_VERSION, items: migratedItems, builds: normalizedBuilds, groupsets }
     }
 
     // Создаёт временный URL для Blob и освобождает его после загрузки изображения.
@@ -966,30 +991,19 @@
       img.src = objectUrl
     }
 
-    const TYPE_NAMES = { frame: 'Рама', fork: 'Вилка', crankset: 'Система', bottomBracket: 'Каретка', cassette: 'Кассета', rearDerailleur: 'Переключатель', shifter: 'Манетка', chain: 'Цепь', frontBrake: 'Тормоз перед', rearBrake: 'Тормоз зад', hub: 'Втулка', rim: 'Обод', tire: 'Покрышка', rotor: 'Ротор', handlebar: 'Руль', stem: 'Вынос', grips: 'Грипсы', headset: 'Рулевая', rearShock: 'Аморт' }
-    const GROUPSET_PARTS = ['crankset', 'bottomBracket', 'cassette', 'rearDerailleur', 'shifter', 'chain', 'frontBrake', 'rearBrake']
-    const WHEEL_PARTS = ['hub', 'rim', 'tire', 'rotor']
-    const COCKPIT_PARTS = ['handlebar', 'stem', 'grips', 'headset']
-
-    const GROUP_PRESETS = {
-      'shimano-cues-10': { label: 'Shimano CUES 10-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'CUES FC-U6000-1', ecosystem: 'Shimano CUES', speeds: '10', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'CUES CS-LG300', ecosystem: 'Shimano CUES', speeds: '10', freehub: 'HG', range: '11-39T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'CUES RD-U6000', ecosystem: 'Shimano CUES', speeds: '10', maxCassette: '39T' }, { type: 'shifter', brand: 'Shimano', model: 'CUES SL-U6000', ecosystem: 'Shimano CUES', speeds: '10' }, { type: 'chain', brand: 'Shimano', model: 'CN-LG500', ecosystem: 'Shimano CUES', speeds: '10' } ] },
-      'shimano-hg-12': { label: 'Shimano HG 12-speed', parts: [ { type: 'crankset', brand: 'Shimano', model: 'Deore FC-M6100-1', ecosystem: 'Shimano HG', speeds: '12', spindle: '24mm' }, { type: 'bottomBracket', brand: 'Shimano', model: 'BB-MT501', standard: 'BSA 68/73', spindle: '24mm' }, { type: 'cassette', brand: 'Shimano', model: 'Deore CS-M6100', ecosystem: 'Shimano HG', speeds: '12', freehub: 'Micro Spline', range: '10-51T' }, { type: 'rearDerailleur', brand: 'Shimano', model: 'Deore RD-M6100-SGS', ecosystem: 'Shimano HG', speeds: '12', maxCassette: '51T' }, { type: 'shifter', brand: 'Shimano', model: 'Deore SL-M6100', ecosystem: 'Shimano HG', speeds: '12' }, { type: 'chain', brand: 'Shimano', model: 'CN-M6100', ecosystem: 'Shimano HG', speeds: '12' } ] },
-      'sram-eagle-12': { label: 'SRAM Eagle 12-speed', parts: [ { type: 'crankset', brand: 'SRAM', model: 'GX Eagle DUB', ecosystem: 'SRAM Eagle (механика)', speeds: '12', spindle: 'DUB' }, { type: 'bottomBracket', brand: 'SRAM', model: 'DUB BSA', standard: 'BSA 68/73', spindle: 'DUB' }, { type: 'cassette', brand: 'SRAM', model: 'XG-1275 Eagle', ecosystem: 'SRAM Eagle (механика)', speeds: '12', freehub: 'XD', range: '10-52T' }, { type: 'rearDerailleur', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика)', speeds: '12', maxCassette: '52T' }, { type: 'shifter', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика)', speeds: '12' }, { type: 'chain', brand: 'SRAM', model: 'GX Eagle', ecosystem: 'SRAM Eagle (механика)', speeds: '12' } ] }
-    }
-
     let items = [], builds = [], groupsets = []
     const DEFAULT_WHEEL_SETUP = {
-      front: { system: 'Tubeless', tubeType: 'Бутиловая', insert: 'Нет' },
-      rear: { system: 'Tubeless', tubeType: 'Бутиловая', insert: 'Нет' }
+      front: { system: 'Не указано', tubeType: 'Не указано', insert: 'Не указано' },
+      rear: { system: 'Не указано', tubeType: 'Не указано', insert: 'Не указано' }
     }
     function normalizeWheelSetup(value) {
       const source = value && typeof value === 'object' ? value : {}
       const normalizeSide = side => {
         const v = source[side] && typeof source[side] === 'object' ? source[side] : {}
         return {
-          system: ['Tubeless', 'Камера'].includes(v.system) ? v.system : 'Tubeless',
-          tubeType: ['Бутиловая', 'TPU'].includes(v.tubeType) ? v.tubeType : 'Бутиловая',
-          insert: ['Нет', 'Tire Insert'].includes(v.insert) ? v.insert : 'Нет'
+          system: ['Tubeless', 'Камера'].includes(v.system) ? v.system : 'Не указано',
+          tubeType: ['Бутиловая', 'TPU'].includes(v.tubeType) ? v.tubeType : 'Не указано',
+          insert: ['Нет', 'Tire Insert'].includes(v.insert) ? v.insert : 'Не указано'
         }
       }
       return { front: normalizeSide('front'), rear: normalizeSide('rear') }
@@ -997,7 +1011,7 @@
     let currentBuild = {}
     let currentBuildItems = [] // Временный массив для деталей из загруженной сборки
     let librarySearchQuery = ''
-    let currentTab = 'compat', currentSubTab = 'crankset', currentPresetKey = null, editingId = null
+    let currentTab = 'dashboard', currentSubTab = 'crankset', currentPresetKey = null, editingId = null
     let libraryCategory = null, currentLibrarySubTab = 'crankset'
     const main = document.getElementById('main'), subTabsEl = document.getElementById('subTabs')
 
@@ -1016,6 +1030,7 @@
         alert('База данных обновлена до новой версии!')
       }
 
+      await migrateLocalDatabaseToV2()
       const allKeys = await keys()
       const itemKeys = allKeys.filter(k => typeof k === 'string' && k.startsWith('item_'))
       items = await Promise.all(itemKeys.map(k => get(k)))
@@ -1039,10 +1054,84 @@
       render()
     }
 
-    async function saveItem(item) { await set(`item_${item.id}`, item) }
+    async function migrateLocalDatabaseToV2() {
+      const storedVersion = Number(await get('mbtb_schema_version') || 1)
+      if (storedVersion > SCHEMA_VERSION) throw new Error(`База данных создана более новой версией приложения (schema v${storedVersion}). Обнови приложение перед запуском.`)
+      if (storedVersion >= SCHEMA_VERSION) return
+
+      const allKeys = await keys()
+      for (const key of allKeys.filter(k => typeof k === 'string' && k.startsWith('item_'))) {
+        const record = await get(key)
+        if (record && typeof record === 'object') await set(key, migrateRecordToV2(record, FIELDS))
+      }
+      const storedBuilds = (await get('mbtb_builds')) || []
+      if (Array.isArray(storedBuilds)) {
+        await set('mbtb_builds', storedBuilds.map(build => ({
+          ...build,
+          data: Object.fromEntries(Object.entries(build.data || {}).map(([slot, snapshot]) => [slot, migrateRecordToV2(snapshot, FIELDS)])),
+          wheelSetup: normalizeWheelSetup(build.wheelSetup)
+        })))
+      }
+      const currentItems = (await get('mbtb_current_build_items')) || []
+      if (Array.isArray(currentItems)) await set('mbtb_current_build_items', currentItems.map(item => migrateRecordToV2(item, FIELDS)))
+      const savedCurrentBuild = await get('mbtb_current_build')
+      if (savedCurrentBuild && typeof savedCurrentBuild === 'object' && !Array.isArray(savedCurrentBuild)) {
+        await set('mbtb_current_build', { ...savedCurrentBuild, wheelSetup: normalizeWheelSetup(savedCurrentBuild.wheelSetup) })
+      }
+      await set('mbtb_schema_version', SCHEMA_VERSION)
+    }
+
+    async function saveItem(item) { await set(`item_${item.id}`, migrateRecordToV2(item, FIELDS)) }
     async function deleteItemFromDb(id) { await del(`item_${id}`) }
     async function saveBuilds() { await set('mbtb_builds', builds) }
+
+    // Перед окончательным удалением детали обновляем снимки всех сохранённых сборок.
+    // Тогда после удаления сборка сохранит последнюю версию детали, а не первоначальную.
+    async function preserveLatestItemInBuildSnapshots(item) {
+      if (!item || !item.id) return false
+      let changed = false
+      for (const build of builds) {
+        if (!build || !build.data) continue
+        for (const [slot, snapshot] of Object.entries(build.data)) {
+          if (snapshot && snapshot.id === item.id) {
+            build.data[slot] = { ...item }
+            changed = true
+          }
+        }
+      }
+      if (changed) await saveBuilds()
+      return changed
+    }
     async function saveGroupsets() { await set('mbtb_groupsets', groupsets) }
+
+    // Сравниваем снимок сборки с актуальной деталью библиотеки.
+    // Служебные флаги рабочего пространства не считаются изменением характеристик.
+    function stableBuildValue(value) {
+      if (Array.isArray(value)) return value.map(stableBuildValue)
+      if (!value || typeof value !== 'object') return value
+      const result = {}
+      Object.keys(value).sort().forEach(key => {
+        if (['isSaved', 'inWorkspace', '_buildStatus', '_buildSnapshot'].includes(key)) return
+        result[key] = stableBuildValue(value[key])
+      })
+      return result
+    }
+
+    function getBuildItemState(snapshot) {
+      if (!snapshot || !snapshot.id) return { status: 'unknown', live: null }
+      const live = items.find(item => item.id === snapshot.id) || null
+      if (!live) return { status: 'deleted', live: null }
+      const same = JSON.stringify(stableBuildValue(snapshot)) === JSON.stringify(stableBuildValue(live))
+      return { status: same ? 'current' : 'changed', live }
+    }
+
+    function getBuildItemStateLabel(snapshot) {
+      const state = getBuildItemState(snapshot)
+      if (state.status === 'deleted') return '<span style="color:var(--muted);">Деталь удалена — сохранён снимок</span>'
+      if (state.status === 'changed') return '<span style="color:var(--accent);">Деталь изменилась после сохранения</span>'
+      if (state.status === 'current') return '<span style="color:var(--success, #35b56a);">Актуальная деталь</span>'
+      return '<span style="color:var(--muted);">Состояние не определено</span>'
+    }
 
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
     function getEffectiveEcosystem(item) {
@@ -1100,7 +1189,7 @@
       const inLibrary = !!libraryCategory
       const inPhotos = currentTab === 'photos'
       if (!inPhotos || inLibrary) releasePhotoGalleryUrls()
-      document.getElementById('mainTabs').style.display = (inLibrary || inPhotos) ? 'none' : 'flex'
+      document.getElementById('mainTabs').style.display = 'none'
       // The library's groupset subcategories remain available; all other library/photo views hide this row.
       subTabsEl.style.display = (inLibrary && libraryCategory === 'groupset') ? 'flex' : 'none'
       main.classList.toggle('wide-gallery', inPhotos)
@@ -1122,7 +1211,9 @@
         return 
       }
       
-      if (currentTab === 'help') { subTabsEl.style.display = 'none'; renderHelpPage()
+      if (currentTab === 'dashboard') { subTabsEl.style.display = 'none'; renderDashboard()
+      } else if (currentTab === 'components') { subTabsEl.style.display = 'none'; renderWorkspaceCategories()
+      } else if (currentTab === 'help') { subTabsEl.style.display = 'none'; renderHelpPage()
       } else if (currentTab === 'groupset') {
         subTabsEl.style.display = 'flex'; renderSubTabs(GROUPSET_PARTS); renderGroupsetTab()
       } else if (currentTab === 'wheels') {
@@ -1131,9 +1222,98 @@
         subTabsEl.style.display = 'flex'; renderSubTabs(COCKPIT_PARTS); renderListInto(main, currentSubTab)
       } else if (currentTab === 'compat') {
         subTabsEl.style.display = 'none'; renderCompat()
+      } else if (FIELDS[currentTab]) {
+        subTabsEl.style.display = 'none'; renderWorkspaceCategory(currentTab)
       } else {
         subTabsEl.style.display = 'none'; renderListInto(main, currentTab)
       }
+    }
+
+function renderWorkspaceCategories() {
+      const groups = [
+        { title: 'Основное', types: ['frame','fork','rearShock'] },
+        { title: 'Трансмиссия', types: ['crankset','bottomBracket','cassette','rearDerailleur','shifter','chain'] },
+        { title: 'Тормоза', types: ['frontBrake','rearBrake','rotor'] },
+        { title: 'Колёса', types: ['hub','rim','tire'] },
+        { title: 'Рулевое', types: ['handlebar','stem','grips','headset'] }
+      ]
+      main.innerHTML = `<div style="padding-top:22px;"><button class="btn-back" onclick="window.backToMain()" style="margin-bottom:14px;">← На главную</button><div class="card"><h2 style="margin:0 0 5px;">Мои компоненты</h2><div class="meta">Рабочий стол: детали, которые участвуют в сборке</div></div>${groups.map(group => `<section class="card"><h3>${group.title}</h3><div class="dash-menu-grid" style="padding:8px 0 0;">${group.types.filter(type => FIELDS[type]).map(type => { const count = items.filter(item => item.type === type && item.inWorkspace).length; return `<button class="dash-menu-card" onclick="window.openWorkspaceCategory('${type}')"><span class="dash-menu-icon">${({frame:'🚲',fork:'🪝',rearShock:'🌀',crankset:'⚙️',bottomBracket:'🔩',cassette:'⚙️',rearDerailleur:'⚙️',shifter:'🎛',chain:'⛓',frontBrake:'🛑',rearBrake:'🛑',rotor:'💿',hub:'🛞',rim:'⭕',tire:'🛞',handlebar:'🛞',stem:'🔧',grips:'✊',headset:'🧭'})[type] || '📦'}</span><strong>${esc(TYPE_NAMES[type] || type)}</strong><span>${count} на рабочем столе</span></button>` }).join('')}</div></section>`).join('')}</div>`
+    }
+
+    function renderWorkspaceCategory(type) {
+      main.innerHTML = `<div style="padding-top:22px;"><button class="btn-back" onclick="window.openMenuSection('components')" style="margin-bottom:14px;">← Ко всем компонентам</button><div class="card" style="margin-bottom:14px;"><h2 style="margin:0 0 4px;">${esc(TYPE_NAMES[type] || type)}</h2><div class="meta">Компоненты на рабочем столе</div></div><div id="workspaceCategoryList"></div></div>`
+      renderListInto(document.getElementById('workspaceCategoryList'), type)
+    }
+
+    window.openWorkspaceCategory = (type) => { if (!FIELDS[type]) return; libraryCategory = null; currentTab = type; render() }
+
+    function renderDashboard() {
+      main.classList.add('dashboard-main')
+      const savedCount = items.filter(item => item && item.isSaved).length
+      const recentItems = [...items].sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0,3)
+      const recentHtml = recentItems.length ? recentItems.map(item => `<div class="dash-recent-row"><span class="dash-dot"></span><div><strong>${esc(item.brand || 'Компонент')} ${esc(item.model || '')}</strong><small>${esc(TYPE_NAMES[item.type] || 'Деталь')} · ${item.isSaved ? 'В библиотеке' : 'Черновик'}</small></div></div>`).join('') : `<div class="dash-empty">Пока нет компонентов. Добавленные детали появятся здесь.</div>`
+      const latestBuild = [...builds].sort((a,b) => (b.date || 0) - (a.date || 0))[0]
+      main.innerHTML = `
+        <div class="dashboard">
+          <section class="dash-welcome"><div><div class="dash-eyebrow">Рабочее пространство</div><h2>Всё для твоего MTB<br>в одном месте.</h2><p>Компоненты, сборки, совместимость и технические инструменты — собраны в единой системе.</p></div><div class="dash-version">MTB LIBRARY · WORKSPACE</div></section>
+          <section class="dash-quick" aria-label="Быстрые действия">
+            <button onclick="window.quickAddComponent()"><span class="quick-ico">＋</span><span><strong>Добавить компонент</strong><small>Новая деталь в библиотеку</small></span></button>
+            <button onclick="window.openMenuSection('builder')"><span class="quick-ico">⚙</span><span><strong>Открыть сборщик</strong><small>Настроить велосипед</small></span></button>
+            <button onclick="window.openMenuSection('builds')"><span class="quick-ico">▣</span><span><strong>Мои сборки</strong><small>Сохранённые проекты</small></span></button>
+          </section>
+          <div class="dash-layout">
+            <section>
+              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Главное меню</div><div class="dash-panel-sub">Основные разделы приложения</div></div><span class="dash-pill">9 разделов</span></div>
+                <div class="dash-menu-grid">
+                  <button class="dash-menu-card" onclick="window.goDashboardSection('dashboard')"><span class="dash-menu-icon">▦</span><strong>Обзор</strong><span>Главная панель и сводка</span></button>
+                  <button class="dash-menu-card" onclick="window.openMenuSection('builds')"><span class="dash-menu-icon">🚲</span><strong>Мои велосипеды</strong><span>Сохранённые проекты и конфигурации</span></button>
+                  <button class="dash-menu-card" onclick="window.openMenuSection('builder')"><span class="dash-menu-icon">⚙</span><strong>Сборщик</strong><span>Создание конфигурации велосипеда</span></button>
+                  <button class="dash-menu-card" onclick="window.openMenuSection('components')"><span class="dash-menu-icon">▦</span><strong>Компоненты</strong><span>Рабочий стол и категории деталей</span></button>
+                  <button class="dash-menu-card" onclick="window.openMenuSection('library')"><span class="dash-menu-icon">▤</span><strong>Библиотека</strong><span>Компоненты и характеристики</span></button>
+                  <button class="dash-menu-card" onclick="window.openMenuSection('photos')"><span class="dash-menu-icon">▧</span><strong>Фотографии</strong><span>Галерея деталей</span></button>
+                  <button class="dash-menu-card" onclick="window.openMenuSection('groupsets')"><span class="dash-menu-icon">⛓</span><strong>Групсеты</strong><span>Сохранённые наборы компонентов</span></button>
+                  <button class="dash-menu-card" onclick="window.openMenuSection('torque')"><span class="dash-menu-icon">🔧</span><strong>Моменты затяжки</strong><span>Технические справочные значения</span></button>
+                  <button class="dash-menu-card" onclick="window.openMenuSection('help')"><span class="dash-menu-icon">ⓘ</span><strong>Справка</strong><span>Инструкции и ответы</span></button>
+                </div>
+              </div>
+              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Последние проекты</div><div class="dash-panel-sub">Быстрый доступ к сохранённым велосипедам</div></div><button class="dash-project-link" onclick="window.openMenuSection('builds')">Все проекты ↗</button></div>
+                ${latestBuild ? `<article class="dash-project"><div class="dash-project-visual">🚵</div><div class="dash-project-info"><div><strong>${esc(latestBuild.name)}</strong><small>Сохранённая сборка · ${new Date(latestBuild.date || Date.now()).toLocaleDateString('ru-RU')}</small></div><button class="dash-project-link" onclick="window.openBuildDetails('${latestBuild.id}')">Открыть →</button></div></article>` : `<div class="dash-empty">Сохранённых сборок пока нет. Создай конфигурацию в сборщике и сохрани её.</div>`}
+                <div class="dash-stats"><div class="dash-stat"><b>${items.length}</b><span>Компоненты</span></div><div class="dash-stat"><b>${builds.length}</b><span>Сборки</span></div><div class="dash-stat"><b>${savedCount}</b><span>В библиотеке</span></div></div>
+              </div>
+            </section>
+            <aside>
+              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Быстрый доступ</div><div class="dash-panel-sub">Часто используемые разделы</div></div></div><div class="dash-side-list">
+                <button class="dash-side-item" onclick="window.openMenuSection('library')"><span class="dash-side-icon">＋</span><span><strong>Открыть библиотеку</strong><small>${savedCount} сохранённых компонентов</small></span><span class="dash-side-arrow">›</span></button>
+                <button class="dash-side-item" onclick="window.openMenuSection('photos')"><span class="dash-side-icon">▧</span><span><strong>Галерея фотографий</strong><small>Фото компонентов</small></span><span class="dash-side-arrow">›</span></button>
+                <button class="dash-side-item" onclick="window.openMenuSection('export')"><span class="dash-side-icon">⇅</span><span><strong>Резервная копия</strong><small>Экспорт и импорт данных</small></span><span class="dash-side-arrow">›</span></button>
+              </div></div>
+              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Недавние компоненты</div><div class="dash-panel-sub">Последние добавленные детали</div></div><span class="dash-pill">${recentItems.length} записи</span></div><div class="dash-recent">${recentHtml}</div></div>
+              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Технический центр</div><div class="dash-panel-sub">Справочные материалы</div></div></div><div class="dash-side-list">
+                <button class="dash-side-item" onclick="window.openMenuSection('torque')"><span class="dash-side-icon">🔧</span><span><strong>Моменты затяжки</strong><small>Справочная таблица</small></span><span class="dash-side-arrow">›</span></button>
+                <button class="dash-side-item" onclick="window.openMenuSection('help')"><span class="dash-side-icon">ⓘ</span><span><strong>Руководство</strong><small>Как пользоваться MTB Library</small></span><span class="dash-side-arrow">›</span></button>
+              </div></div>
+            </aside>
+          </div>
+          <footer class="dash-footer"><span>MTB LIBRARY · YOUR MTB WORKSPACE</span><span>Данные хранятся на этом устройстве</span></footer>
+        </div>`
+    }
+
+    window.goDashboardSection = (section) => { libraryCategory = null; currentTab = 'dashboard'; render() }
+    window.quickAddComponent = () => {
+      const select = document.getElementById('quickAddType')
+      if (!select.options.length || select.options.length === 1) {
+        select.innerHTML = '<option value="">Выбери категорию</option>' + Object.keys(FIELDS).map(key => `<option value="${key}">${esc(TYPE_NAMES[key] || key)}</option>`).join('')
+      }
+      document.getElementById('quickAddDialog').showModal()
+    }
+    document.getElementById('quickAddForm').onsubmit = (event) => {
+      event.preventDefault()
+      const type = document.getElementById('quickAddType').value
+      if (!type || !FIELDS[type]) return
+      document.getElementById('quickAddDialog').close()
+      libraryCategory = null; currentTab = type; editingId = null; form.reset(); formType.value = type
+      document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
+      buildFormFields(type); dialog.showModal()
     }
 
 function renderHelpPage() {
@@ -1256,10 +1436,11 @@ function renderHelpPage() {
         let specsHtml = '', displayBrand = item.brand === 'Другое' && item.customBrand ? item.customBrand : item.brand
         for (const f of fields) {
           if (f.key === 'ecosystem') {
-            if (item.ecosystem && item.ecosystem !== 'Не указано') specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem)}</span></div>`
+            specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem && item.ecosystem !== 'Не указано' ? item.ecosystem : 'Не указано')}</span></div>`
           } else if (f.key === 'customBrand' || f.key === 'customEcosystem' || f.key === 'isSuspension') {
-          } else if (item[f.key]) {
-            specsHtml += `<div><span>${f.label}:</span> <span>${esc(item[f.key])}</span></div>`
+          } else {
+            const value = item[f.key] ? item[f.key] : 'Не указано'
+            specsHtml += `<div><span>${f.label}:</span> <span>${esc(value)}</span></div>`
           }
         }
         const badge = item.isSaved ? `<span style="color:var(--ok); font-size:12px;">(В библиотеке)</span>` : `<span style="color:var(--warn); font-size:12px;">(Черновик)</span>`
@@ -1307,10 +1488,11 @@ function renderHelpPage() {
           const fields = FIELDS[item.type] || []
           for (const f of fields) {
             if (f.key === 'ecosystem') {
-              if (item.ecosystem && item.ecosystem !== 'Не указано') specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem)}</span></div>`
+              specsHtml += `<div><span>Семейство:</span> <span>${esc(item.ecosystem && item.ecosystem !== 'Не указано' ? item.ecosystem : 'Не указано')}</span></div>`
             } else if (f.key === 'customBrand' || f.key === 'customEcosystem' || f.key === 'isSuspension') {
-            } else if (item[f.key]) {
-              specsHtml += `<div><span>${f.label}:</span> <span>${esc(item[f.key])}</span></div>`
+            } else {
+              const value = item[f.key] ? item[f.key] : 'Не указано'
+              specsHtml += `<div><span>${f.label}:</span> <span>${esc(value)}</span></div>`
             }
           }
           
@@ -1373,7 +1555,7 @@ function renderHelpPage() {
       const opt = (arr, name, extra = '') => {
         if (!arr.length) return ''
         const saved = currentBuild[name] || ''
-        let optionsHtml = `<option value="">— ${RU_NAMES[name] || name} —</option>`
+        let optionsHtml = `<option value="">Не указано · ${RU_NAMES[name] || name}</option>`
         arr.forEach(f => {
           const selected = f.id === saved ? 'selected' : ''
           const extraStr = extra ? '('+f[extra]+')' : ''
@@ -1387,7 +1569,7 @@ function renderHelpPage() {
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <h2 style="margin:0;">Проверка сборки</h2>
             <select id="customGsSelect" class="preset-select" style="margin:0; width:auto; font-size:12px;">
-              <option value="">— Мой групсет —</option>
+              <option value="">Не указано · Мой групсет</option>
               ${groupsets.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}
             </select>
           </div>
@@ -1415,18 +1597,21 @@ function renderHelpPage() {
                   <strong style="display:block; margin-bottom:8px;">${label}</strong>
                   <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:8px;">Система
                     <select id="wheel-${side}-system" style="width:100%; margin-top:4px;">
+                      <option value="Не указано" ${setup.system === 'Не указано' ? 'selected' : ''}>Не указано</option>
                       <option value="Tubeless" ${setup.system === 'Tubeless' ? 'selected' : ''}>Tubeless</option>
                       <option value="Камера" ${setup.system === 'Камера' ? 'selected' : ''}>Камера</option>
                     </select>
                   </label>
                   <label id="wheel-${side}-tube-wrap" style="display:${setup.system === 'Камера' ? 'block' : 'none'}; font-size:12px; color:var(--muted); margin-bottom:8px;">Тип камеры
                     <select id="wheel-${side}-tube" style="width:100%; margin-top:4px;">
+                      <option value="Не указано" ${setup.tubeType === 'Не указано' ? 'selected' : ''}>Не указано</option>
                       <option value="Бутиловая" ${setup.tubeType === 'Бутиловая' ? 'selected' : ''}>Бутиловая</option>
                       <option value="TPU" ${setup.tubeType === 'TPU' ? 'selected' : ''}>TPU</option>
                     </select>
                   </label>
                   <label style="display:block; font-size:12px; color:var(--muted);">Вставка
                     <select id="wheel-${side}-insert" style="width:100%; margin-top:4px;">
+                      <option value="Не указано" ${setup.insert === 'Не указано' ? 'selected' : ''}>Не указано</option>
                       <option value="Нет" ${setup.insert === 'Нет' ? 'selected' : ''}>Нет</option>
                       <option value="Tire Insert" ${setup.insert === 'Tire Insert' ? 'selected' : ''}>Tire Insert</option>
                     </select>
@@ -1545,217 +1730,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
     }
 
     function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire, wheelSetup = normalizeWheelSetup()) {
-      const checks = []
-      const push = (status, label, detail) => checks.push({ status, label, detail })
-
-      const steerType = v => /^(Конус|1\.5)/.test(v) ? 'tapered' : 'straight'
-      const headNorm = v => { const m = String(v).match(/(EC|ZS|IS)/); return m ? m[0] : null; }
-
-      const RULES = [
-        { name: 'Каретка ↔ Рама', a: frame, fA: 'bb', b: bb, fB: 'standard', msg: 'Стандарт каретки не совпадает со стаканом рамы' },
-        { name: 'Вал каретки ↔ Система', a: bb, fA: 'spindle', b: crank, fB: 'spindle', msg: 'Диаметр вала не совпадает' },
-        { name: 'Задний тормоз ↔ Рама', a: frame, fA: 'brakeMount', b: rBrake, fB: 'mount', adaptable: true, msg: 'Крепления различаются; проверьте наличие подходящего адаптера' },
-        { name: 'Передний тормоз ↔ Вилка', a: fork, fA: 'brakeMount', b: fBrake, fB: 'mount', adaptable: true, msg: 'Крепления различаются; проверьте наличие подходящего адаптера' },
-        { name: 'Задняя втулка ↔ Рама', a: frame, fA: 'rearAxle', b: rHub, fB: 'axle', msg: 'Ось втулки не подходит к дропаутам рамы' },
-        { name: 'Передняя втулка ↔ Вилка', a: fork, fA: 'axle', b: fHub, fB: 'axle', msg: 'Ось втулки не подходит к дропаутам вилки' },
-        { name: 'Кассета ↔ Барабан', a: cassette, fA: 'freehub', b: rHub, fB: 'freehub', msg: 'Барабан втулки не подходит для этой кассеты' },
-        { name: 'Передний ротор ↔ Втулка', a: fHub, fA: 'rotorMount', b: fRotor, fB: 'mount', msg: 'Крепление ротора (6-bolt/Center Lock) не совпадает' },
-        { name: 'Задний ротор ↔ Втулка', a: rHub, fA: 'rotorMount', b: rRotor, fB: 'mount', msg: 'Крепление ротора не совпадает' },
-        { name: 'Руль ↔ Вынос', a: handlebar, fA: 'clamp', b: stem, fB: 'barClamp', msg: 'Диаметр руля не подходит к выносу' },
-        { name: 'Рулевая ↔ Вилка', a: headset, fA: 'steerer', b: fork, fB: 'steerer', norm: steerType, msg: 'Шток вилки не подходит к рулевой' },
-        { name: 'Рулевая ↔ Рама', a: frame, fA: 'headset', b: headset, fB: 'headsetType', norm: headNorm, msg: 'Тип рулевой не подходит к раме' },
-        { name: 'Длина аморта ↔ Рама', a: frame, fA: 'shockLength', b: rearShock, fB: 'length', msg: 'Длина амортизатора не совпадает с рамой' },
-        { name: 'Ход штока ↔ Рама', a: frame, fA: 'shockStroke', b: rearShock, fB: 'stroke', msg: 'Ход штока амортизатора не совпадает с рамой' },
-        { name: 'Крепление аморта ↔ Рама', a: frame, fA: 'shockMount', b: rearShock, fB: 'mount', msg: 'Тип крепления амортизатора не совпадает' }
-      ]
-
-      RULES.forEach(r => {
-        if (!r.a || !r.b) return
-        const rawA = r.a[r.fA], rawB = r.b[r.fB]
-        if (!rawA || !rawB) {
-          push('unknown', r.name, `Не хватает данных для проверки: ${!rawA ? (r.a === frame ? 'рамы/первого компонента' : 'первого компонента') : ''}${!rawA && !rawB ? ' и ' : ''}${!rawB ? 'второго компонента' : ''}`)
-          return
-        }
-        const n = r.norm || (x => x)
-        const valA = String(rawA), valB = String(rawB)
-        const normA = n(valA), normB = n(valB)
-        if (normA === null || normB === null || normA === 'undefined' || normB === 'undefined') {
-          push('unknown', r.name, 'Не удалось распознать один из стандартов')
-          return
-        }
-        const ok = normA === normB
-        push(ok ? 'ok' : (r.adaptable ? 'warn' : 'fail'), r.name, ok ? valA : `${r.msg}: ${valA} против ${valB}`)
-      })
-
-      // Умная проверка колес (Mullet)
-      if (frame && frame.wheelSize && fork && fork.wheelSize) {
-        const frameFront = frame.wheelSize === 'Mullet' ? '29"' : frame.wheelSize;
-        const frameRear = frame.wheelSize === 'Mullet' ? '27.5"' : frame.wheelSize;
-        const forkFront = fork.wheelSize === 'Mullet' ? '29"' : fork.wheelSize;
-        
-        if (frameFront === forkFront) {
-          push('ok', 'Переднее колесо (рама + вилка)', `Совпадают: ${frameFront}`)
-        } else if (frameFront === '27.5"' && forkFront === '29"') {
-          push('warn', 'Переднее колесо (рама + вилка)', `Вилка рассчитана на 29", рама — на 27.5". Возможны изменения геометрии и клиренса; совместимость нужно подтвердить у производителя рамы/вилки.`)
-        } else {
-          push('fail', 'Переднее колесо (рама + вилка)', `Размер вилки 27.5" не соответствует переднему колесу 29".`)
-        }
-
-        if (fRim && fRim.wheelSize) {
-          push(fRim.wheelSize === frameFront ? 'ok' : 'fail', 'Передний обод ↔ Рама', `Рама ожидает ${frameFront}, обод указан ${fRim.wheelSize}`)
-        } else {
-          push('unknown', 'Передний обод ↔ Рама', `Не указан диаметр переднего обода; ожидается ${frameFront}.`)
-        }
-        if (rRim && rRim.wheelSize) {
-          push(rRim.wheelSize === frameRear ? 'ok' : 'fail', 'Задний обод ↔ Рама', `Рама ожидает ${frameRear}, обод указан ${rRim.wheelSize}`)
-        } else {
-          push('unknown', 'Задний обод ↔ Рама', `Не указан диаметр заднего обода; ожидается ${frameRear}.`)
-        }
-      }
-
-      // 1. Клиренс покрышек
-      if (fork && fork.maxTireWidth && fTire && fTire.width) {
-        const maxW = parseFloat(fork.maxTireWidth), tireW = parseFloat(fTire.width)
-        if (!isNaN(maxW) && !isNaN(tireW)) {
-          push(tireW <= maxW ? 'ok' : 'warn', 'Передняя покрышка ↔ Вилка (клиренс)', `Макс. вилки: ${maxW}" / Покрышка: ${tireW}". ${tireW > maxW ? '⚠️ Реальная ширина может быть больше, проверьте зазор вручную.' : ''}`)
-        }
-      }
-      if (frame && frame.maxTireWidth && rTire && rTire.width) {
-        const maxW = parseFloat(frame.maxTireWidth), tireW = parseFloat(rTire.width)
-        if (!isNaN(maxW) && !isNaN(tireW)) {
-          push(tireW <= maxW ? 'ok' : 'warn', 'Задняя покрышка ↔ Рама (клиренс)', `Макс. рамы: ${maxW}" / Покрышка: ${tireW}". ${tireW > maxW ? '⚠️ Реальная ширина может быть больше, проверьте зазор вручную.' : ''}`)
-        }
-      }
-
-      if (frame && frame.maxChainring && crank && crank.chainringSize) {
-        push(Number(crank.chainringSize) <= Number(frame.maxChainring) ? 'ok' : 'fail', 'Звезда ↔ Рама (макс.)', `Система: ${crank.chainringSize}T / Рама макс: ${frame.maxChainring}T`)
-      }
-      if (fork && fork.maxRotor && fRotor && fRotor.diameter) {
-        push(Number(fRotor.diameter) <= Number(fork.maxRotor) ? 'ok' : 'fail', 'Передний ротор ≤ макс. вилки', `Ротор: ${fRotor.diameter} мм / Макс. вилки: ${fork.maxRotor} мм`)
-      }
-      if (frame && frame.maxRotor && rRotor && rRotor.diameter) {
-        push(Number(rRotor.diameter) <= Number(frame.maxRotor) ? 'ok' : 'fail', 'Задний ротор ≤ макс. рамы', `Ротор: ${rRotor.diameter} мм / Макс. рамы: ${frame.maxRotor} мм`)
-      }
-      
-      // Проверка чейнлайна
-      if (frame && frame.chainline && crank && crank.chainline) {
-        const diff = Math.abs(Number(frame.chainline) - Number(crank.chainline))
-        let status = 'warn'
-        let note = ''
-        if (diff <= 2) { status = 'ok' } 
-        else { note = `(Разница ${diff} мм. Это допустимо на некоторых рамах, но может вызвать перекос цепи. Проверьте зазор.)` }
-        push(status, 'Чейнлайн (Линия цепи)', `Рама: ${frame.chainline} мм / Система: ${crank.chainline} мм ${note}`)
-      }
-      else if (frame && crank) push('unknown', 'Чейнлайн (Линия цепи)', 'Не хватает значения рекомендованного чейнлайна рамы или фактического чейнлайна системы.')
-
-      const speedParts = [{ item: cassette, label: 'Кассета' }, { item: rder, label: 'Переключатель' }, { item: shifter, label: 'Манетка' }, { item: chain, label: 'Цепь' }].filter(p => p.item)
-      if (speedParts.length >= 2) {
-        const withSp = speedParts.filter(p => p.item.speeds), withoutSp = speedParts.filter(p => !p.item.speeds), uniq = [...new Set(withSp.map(p => p.item.speeds))]
-        if (uniq.length > 1) push('fail', 'Количество скоростей', `Разные стандарты: ${uniq.join(' / ')}`)
-        else if (withoutSp.length > 0) push('unknown', 'Количество скоростей', `Не указано у: ${withoutSp.map(p => p.label).join(', ')}`)
-        else if (uniq.length === 1) push('ok', 'Количество скоростей', `Все: ${uniq[0]}-speed`)
-      }
-
-      const ecoParts = [{ role: 'crankset', item: crank, label: 'Система' }, { role: 'cassette', item: cassette, label: 'Кассета' }, { role: 'rearDerailleur', item: rder, label: 'Переключатель' }, { role: 'shifter', item: shifter, label: 'Манетка' }, { role: 'chain', item: chain, label: 'Цепь' }].filter(p => p.item)
-      if (ecoParts.length >= 2) {
-        const normalizedEco = ecoParts.map(p => ({ ...p, eco: getEffectiveEcosystem(p.item) }))
-        const withEco = normalizedEco.filter(p => p.eco)
-        const withoutEco = normalizedEco.filter(p => !p.eco)
-        const uniq = [...new Set(withEco.map(p => p.eco))]
-        if (uniq.length > 1) push('fail', 'Семейство групсета', `Разные экосистемы: ${uniq.join(' / ')}`)
-        else if (withoutEco.length) push('unknown', 'Семейство групсета', `Нужно уточнить: ${withoutEco.map(p => p.label).join(', ')}`)
-        else if (uniq.length === 1) push('ok', 'Семейство групсета', `Все из: ${uniq[0]}`)
-      }
-
-      const isSramAxs = item => item && item.ecosystem === 'SRAM Eagle AXS'
-      const isSramMechanical = item => item && item.ecosystem === 'SRAM Eagle (механика)'
-      if (rder && shifter && (isSramAxs(rder) || isSramMechanical(rder)) && (isSramAxs(shifter) || isSramMechanical(shifter))) {
-        if (isSramAxs(rder) !== isSramAxs(shifter)) {
-          push('warn', 'Манетка ↔ Переключатель (SRAM Eagle)', 'Механическая и AXS-системы управления различаются; используйте совместимую пару манетки и переключателя.')
-        } else {
-          push('ok', 'Манетка ↔ Переключатель (SRAM Eagle)', isSramAxs(rder) ? 'Оба компонента AXS' : 'Оба компонента механические')
-        }
-      }
-
-      const usesTransmission = ecoParts.some(p => getEffectiveEcosystem(p.item) === 'SRAM Eagle Transmission (T-Type, UDH)')
-      if (usesTransmission && frame) {
-        if (frame.udh === 'Да') push('ok', 'UDH (Петух) для Transmission', 'Рама поддерживает UDH')
-        else if (frame.udh === 'Нет') push('fail', 'UDH (Петух) для Transmission', '❌ SRAM Transmission требует раму с UDH. У этой рамы его нет.')
-        else push('unknown', 'UDH (Петух) для Transmission', '❓ Не указано, есть ли UDH на раме')
-      }
-
-      const checkTire = (rim, tire, label) => {
-        if (rim && rim.innerWidth && tire && tire.width) {
-          const rimW = parseFloat(rim.innerWidth), tireW = parseFloat(tire.width)
-          if (!isNaN(rimW) && !isNaN(tireW)) {
-            let status = 'ok', ideal = ''
-            if (rimW <= 23) { ideal = '2.0" - 2.25"'; if (tireW < 1.9 || tireW > 2.4) status = 'warn' }
-            else if (rimW <= 28) { ideal = '2.1" - 2.5"'; if (tireW < 2.0 || tireW > 2.6) status = 'warn' }
-            else if (rimW <= 34) { ideal = '2.3" - 2.6"'; if (tireW < 2.2 || tireW > 2.8) status = 'warn' }
-            else { ideal = '2.5" - 3.0+"'; if (tireW < 2.4 || tireW > 3.5) status = 'warn' }
-            push(status, label, `Обод: ${rimW}мм / Покрышка: ${tireW}". Идеально: ${ideal}`)
-          }
-        }
-      }
-      checkTire(fRim, fTire, 'Переднее колесо (Обод ↔ Покрышка)')
-      checkTire(rRim, rTire, 'Заднее колесо (Обод ↔ Покрышка)')
-
-      // Система колеса: проверяем только подтверждённые характеристики компонентов.
-      const checkWheelSystem = (side, rim, tire, label) => {
-        const setup = wheelSetup[side]
-        if (!setup || (!rim && !tire)) return
-        const configText = setup.system === 'Tubeless'
-          ? `Tubeless${setup.insert === 'Tire Insert' ? ' + Tire Insert' : ''}`
-          : `Камера ${setup.tubeType}${setup.insert === 'Tire Insert' ? ' + Tire Insert' : ''}`
-
-        if (setup.system === 'Камера') {
-          push('info', `${label}: конфигурация`, `${configText}. Вставка — отдельный параметр; её совместимость зависит от конкретной модели.`)
-          return
-        }
-
-        if (rim) {
-          if (rim.tubelessReady === 'Да') {
-            push('ok', `${label}: обод Tubeless Ready`, 'В карточке обода указана поддержка бескамерной установки.')
-          } else if (rim.tubelessReady === 'Нет') {
-            push('fail', `${label}: обод Tubeless Ready`, 'В карточке обода указано, что он не поддерживает бескамерную установку.')
-          } else {
-            push('unknown', `${label}: обод Tubeless Ready`, 'Для обода не указано, поддерживает ли он бескамерную установку.')
-          }
-        } else {
-          push('unknown', `${label}: обод Tubeless Ready`, 'Выбери обод, чтобы проверить поддержку бескамерной установки.')
-        }
-
-        if (tire) {
-          if (tire.airType === 'Бескамерка') {
-            push('ok', `${label}: покрышка для Tubeless`, 'В карточке покрышки указан тип «Бескамерка».')
-          } else if (tire.airType === 'Камера') {
-            push('fail', `${label}: покрышка для Tubeless`, 'В карточке покрышки указан тип «Камера», а в настройках выбрана бескамерная система.')
-          } else {
-            push('unknown', `${label}: покрышка для Tubeless`, 'Для покрышки не указан тип установки.')
-          }
-        } else {
-          push('unknown', `${label}: покрышка для Tubeless`, 'Выбери покрышку, чтобы проверить её тип установки.')
-        }
-
-        if (setup.insert === 'Tire Insert') {
-          push('info', `${label}: Tire Insert`, 'Вставка выбрана. Проверка её совместимости с конкретной покрышкой и ободом требует данных производителя.')
-        }
-      }
-      checkWheelSystem('front', fRim, fTire, 'Переднее колесо')
-      checkWheelSystem('rear', rRim, rTire, 'Заднее колесо')
-
-      // 2. Емкость переключателя (Кассета ↔ Переключатель)
-      if (cassette && cassette.range && rder && rder.maxCassette) {
-        const rangeMatch = cassette.range.match(/-(\d+)T/i) || cassette.range.match(/(\d+)T/i)
-        const maxCog = rangeMatch ? parseInt(rangeMatch[1]) : null
-        
-        const rderNumbers = String(rder.maxCassette).match(/\d+/g)
-        const maxRder = rderNumbers ? Math.max(...rderNumbers.map(Number)) : null
-
-        if (maxCog && maxRder) {
-          push(maxCog <= maxRder ? 'ok' : 'fail', 'Максимальная звезда кассеты ↔ Переключатель', `Макс. звезда кассеты: ${maxCog}T / Переключатель: ${maxRder}T ${maxCog > maxRder ? '(превышен допустимый размер звезды!)' : ''}`)
-        }
-      }
+      const checks = evaluateCompatibility({ frame: frame, fork: fork, crank: crank, bb: bb, cassette: cassette, rder: rder, shifter: shifter, chain: chain, fBrake: fBrake, rBrake: rBrake, fHub: fHub, rHub: rHub, fRotor: fRotor, rRotor: rRotor, handlebar: handlebar, stem: stem, grips: grips, headset: headset, rearShock: rearShock, fRim: fRim, rRim: rRim, fTire: fTire, rTire: rTire, wheelSetup: wheelSetup }, getEffectiveEcosystem)
 
       // --- УМНАЯ СВОДКА ---
       const summaryEl = document.getElementById('compatSummary'), resultEl = document.getElementById('compatResult')
@@ -1912,7 +1887,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
 
     window.backToMain = async () => { 
       libraryCategory = null; 
-      currentTab = 'compat'; 
+      currentTab = 'dashboard'; 
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); 
       document.querySelector('.tab[data-type="compat"]').classList.add('active'); 
       render() 
@@ -1926,6 +1901,8 @@ document.getElementById('customGsSelect').onchange = (e) => {
       if(!confirm('Удалить деталь навсегда?')) return; 
       const item = items.find(i => i.id === id);
       if (item) {
+        // Сначала фиксируем актуальную версию во всех сборках, затем удаляем из библиотеки.
+        await preserveLatestItemInBuildSnapshots(item)
         await cleanupOrphanPhotos(item.photoId, id);
       }
       await deleteItemFromDb(id); 
@@ -1997,10 +1974,19 @@ document.getElementById('customGsSelect').onchange = (e) => {
         if (!groupItems.length) continue
 
         html += `<div class="compat-group"><div class="compat-group-title">${groupName}</div><div class="specs" style="grid-template-columns:1fr;">`
-        groupItems.forEach(item => {
+        groupItems.forEach(snapshot => {
+          // В карточке сборки показываем актуальную деталь, если она ещё есть в библиотеке.
+          // Если деталь удалена, оставляем её сохранённый снимок.
+          const state = getBuildItemState(snapshot)
+          const displayedItem = state.live || snapshot
+          const displayedName = [displayedItem.brand, displayedItem.model].filter(Boolean).join(' ')
+          const stateNote = state.status === 'deleted'
+            ? 'Деталь удалена — показан сохранённый снимок'
+            : getBuildItemStateLabel(snapshot)
           html += `<div style="padding:4px 0; border-bottom:1px solid var(--border);">
-            <strong>${esc(item.brand)} ${esc(item.model)}</strong>
-            <span style="color:var(--muted); font-size:12px; margin-left:8px;">${TYPE_NAMES[item.type]}</span>
+            <strong>${esc(displayedName || 'Без названия')}</strong>
+            <span style="color:var(--muted); font-size:12px; margin-left:8px;">${TYPE_NAMES[displayedItem.type] || ''}</span>
+            <div style="font-size:11px; margin-top:4px;">${stateNote}</div>
           </div>`
         })
         html += `</div></div>`
@@ -2072,10 +2058,13 @@ document.getElementById('customGsSelect').onchange = (e) => {
       currentBuildItems = [] // Очищаем временное хранилище
       
       for (const [selId, snap] of Object.entries(build.data)) {
-        // Создаем временную копию детали (в памяти, без сохранения в базу)
-        const tempItem = { ...snap, isSaved: true, inWorkspace: true }
-        
-        currentBuildItems.push(tempItem) // Кидаем в временный массив
+        // Используем актуальную деталь из библиотеки, если она существует.
+        // Если её удалили — сборка продолжает использовать сохранённый снимок.
+        const liveItem = items.find(item => item.id === snap.id)
+        const sourceItem = liveItem || snap
+        const tempItem = { ...sourceItem, isSaved: true, inWorkspace: true }
+
+        currentBuildItems.push(tempItem)
         currentBuild[selId.replace('sel', '')] = tempItem.id
       }
       
@@ -2093,7 +2082,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
 
     // JSON-экспорт без фотографий (фото доступны в ZIP-резервной копии).
     window.exportData = () => {
-      const data = { version: 1, items, builds, groupsets }
+      const data = { version: 2, backupVersion: 2, schemaVersion: SCHEMA_VERSION, items: items.map(item => migrateRecordToV2(item, FIELDS)), builds, groupsets }
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a'); a.href = url
@@ -2108,7 +2097,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       const zip = new JSZip()
       
       // Сохраняем текстовые данные
-      const data = { version: 1, items, builds, groupsets }
+      const data = { version: 2, backupVersion: 2, schemaVersion: SCHEMA_VERSION, items: items.map(item => migrateRecordToV2(item, FIELDS)), builds, groupsets }
       zip.file("database.json", JSON.stringify(data, null, 2))
 
       // Сохраняем фото
@@ -2197,6 +2186,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
         await saveGroupsets()
         await set('mbtb_current_build', {})
         await set('mbtb_current_build_items', [])
+        await set('mbtb_schema_version', SCHEMA_VERSION)
 
         // Проверяем фактическую запись, а не только отсутствие ошибки при set().
         const keysAfterImport = await keys()
@@ -2302,7 +2292,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
           for (const k of await keys()) if (typeof k === 'string' && (k.startsWith('item_') || k.startsWith('photo_'))) await del(k)
           for (const it of d.items) await saveItem({ ...it, photoId: null })
           builds = d.builds.map(b => ({ ...b, data: Object.fromEntries(Object.entries(b.data || {}).map(([slot, snap]) => [slot, { ...snap, photoId: null }])) })); groupsets = d.groupsets
-          await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {}); await set('mbtb_current_build_items', [])
+          await saveBuilds(); await saveGroupsets(); await set('mbtb_current_build', {}); await set('mbtb_current_build_items', []); await set('mbtb_schema_version', SCHEMA_VERSION)
           alert('Данные загружены!'); location.reload()
         } catch (err) { alert(`Ошибка импорта JSON: ${err.message || 'неверный файл'}`) }
         finally { e.target.value = '' }
@@ -2337,7 +2327,7 @@ document.getElementById('cancelBtn').onclick = () => {
         
         if (f.type === 'select') {
           let optsHtml = ''
-          if (f.key !== 'position') optsHtml += `<option value="" ${!currentVal ? 'selected' : ''}>— не указано —</option>`
+          if (f.key !== 'position') optsHtml += `<option value="" ${!currentVal ? 'selected' : ''}>Не указано</option>`
           optsHtml += f.options.map(o => `<option value="${esc(o)}" ${currentVal === o ? 'selected' : ''}>${esc(o)}</option>`).join('')
           if (currentVal && !f.options.includes(currentVal) && currentVal !== '') optsHtml = `<option value="${esc(currentVal)}" selected>${esc(currentVal)}</option>` + optsHtml
           return `<label ${hiddenAttr}>${f.label} ${hintIcon}<select name="${f.key}">${optsHtml}</select></label>`
@@ -2434,7 +2424,7 @@ document.getElementById('cancelBtn').onclick = () => {
 
     document.getElementById('fab').onclick = () => {
       let type = (['groupset', 'wheels', 'cockpit'].includes(currentTab)) ? currentSubTab : currentTab
-      if (['compat', 'builds', 'photos', 'help'].includes(currentTab) || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
+      if (['dashboard', 'compat', 'builds', 'photos', 'help'].includes(currentTab) || libraryCategory) return alert('Выберите вкладку (Рамы, Вилки и т.д.)')
       editingId = null; form.reset(); formType.value = type
       document.getElementById('dialogTitle').textContent = 'Добавить: ' + (TYPE_NAMES[type] || type)
       buildFormFields(type); dialog.showModal()
@@ -2493,6 +2483,7 @@ document.getElementById('cancelBtn').onclick = () => {
         }
       } else {
         if (confirm('Удалить этот черновик навсегда?')) {
+          await preserveLatestItemInBuildSnapshots(item)
           await cleanupOrphanPhotos(item.photoId, id);
           await deleteItemFromDb(id)
           items = items.filter(i => i.id !== id)
@@ -2530,6 +2521,9 @@ document.getElementById('cancelBtn').onclick = () => {
       if (!localStorage.getItem('mbtb_onboarded')) {
         document.getElementById('welcomeDialog').showModal();
       }
+    }).catch(err => {
+      console.error('MTB Library load error:', err)
+      alert(`Не удалось безопасно загрузить базу данных: ${err.message || 'неизвестная ошибка'}. Не удаляй данные приложения.`)
     })
   </script>
 </body>
