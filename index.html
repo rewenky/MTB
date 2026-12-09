@@ -1485,6 +1485,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
           }
           tubeWrap.style.display = systemEl.value === 'Камера' ? 'block' : 'none'
           set('mbtb_current_build', currentBuild)
+          if (typeof update === 'function') update()
         }
         systemEl.onchange = saveWheelSetup
         tubeEl.onchange = saveWheelSetup
@@ -1496,7 +1497,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       const update = () => { 
         const allIds = ['selFrame','selFork','selCrank','selBB','selCassette','selRDer','selShifter','selChain','selFBrake','selRBrake','selFHub','selRHub','selFRotor','selRRotor','selHandlebar','selStem','selGrips','selHeadset','selRearShock','selFRim','selRRim','selFTire','selRTire']
         
-        renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'), getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'), getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'), getSel('selFRotor'), getSel('selRRotor'), getSel('selHandlebar'), getSel('selStem'), getSel('selGrips'), getSel('selHeadset'), getSel('selRearShock'), getSel('selFRim'), getSel('selRRim'), getSel('selFTire'), getSel('selRTire')) 
+        renderChecks(getSel('selFrame'), getSel('selFork'), getSel('selCrank'), getSel('selBB'), getSel('selCassette'), getSel('selRDer'), getSel('selShifter'), getSel('selChain'), getSel('selFBrake'), getSel('selRBrake'), getSel('selFHub'), getSel('selRHub'), getSel('selFRotor'), getSel('selRRotor'), getSel('selHandlebar'), getSel('selStem'), getSel('selGrips'), getSel('selHeadset'), getSel('selRearShock'), getSel('selFRim'), getSel('selRRim'), getSel('selFTire'), getSel('selRTire'), normalizeWheelSetup(currentBuild.wheelSetup)) 
         
         let totalWeight = 0, totalPrice = 0
         let missingWeightNames = []
@@ -1543,7 +1544,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       update()
     }
 
-    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire) {
+    function renderChecks(frame, fork, crank, bb, cassette, rder, shifter, chain, fBrake, rBrake, fHub, rHub, fRotor, rRotor, handlebar, stem, grips, headset, rearShock, fRim, rRim, fTire, rTire, wheelSetup = normalizeWheelSetup()) {
       const checks = []
       const push = (status, label, detail) => checks.push({ status, label, detail })
 
@@ -1698,6 +1699,50 @@ document.getElementById('customGsSelect').onchange = (e) => {
       }
       checkTire(fRim, fTire, 'Переднее колесо (Обод ↔ Покрышка)')
       checkTire(rRim, rTire, 'Заднее колесо (Обод ↔ Покрышка)')
+
+      // Система колеса: проверяем только подтверждённые характеристики компонентов.
+      const checkWheelSystem = (side, rim, tire, label) => {
+        const setup = wheelSetup[side]
+        if (!setup || (!rim && !tire)) return
+        const configText = setup.system === 'Tubeless'
+          ? `Tubeless${setup.insert === 'Tire Insert' ? ' + Tire Insert' : ''}`
+          : `Камера ${setup.tubeType}${setup.insert === 'Tire Insert' ? ' + Tire Insert' : ''}`
+
+        if (setup.system === 'Камера') {
+          push('info', `${label}: конфигурация`, `${configText}. Вставка — отдельный параметр; её совместимость зависит от конкретной модели.`)
+          return
+        }
+
+        if (rim) {
+          if (rim.tubelessReady === 'Да') {
+            push('ok', `${label}: обод Tubeless Ready`, 'В карточке обода указана поддержка бескамерной установки.')
+          } else if (rim.tubelessReady === 'Нет') {
+            push('fail', `${label}: обод Tubeless Ready`, 'В карточке обода указано, что он не поддерживает бескамерную установку.')
+          } else {
+            push('unknown', `${label}: обод Tubeless Ready`, 'Для обода не указано, поддерживает ли он бескамерную установку.')
+          }
+        } else {
+          push('unknown', `${label}: обод Tubeless Ready`, 'Выбери обод, чтобы проверить поддержку бескамерной установки.')
+        }
+
+        if (tire) {
+          if (tire.airType === 'Бескамерка') {
+            push('ok', `${label}: покрышка для Tubeless`, 'В карточке покрышки указан тип «Бескамерка».')
+          } else if (tire.airType === 'Камера') {
+            push('fail', `${label}: покрышка для Tubeless`, 'В карточке покрышки указан тип «Камера», а в настройках выбрана бескамерная система.')
+          } else {
+            push('unknown', `${label}: покрышка для Tubeless`, 'Для покрышки не указан тип установки.')
+          }
+        } else {
+          push('unknown', `${label}: покрышка для Tubeless`, 'Выбери покрышку, чтобы проверить её тип установки.')
+        }
+
+        if (setup.insert === 'Tire Insert') {
+          push('info', `${label}: Tire Insert`, 'Вставка выбрана. Проверка её совместимости с конкретной покрышкой и ободом требует данных производителя.')
+        }
+      }
+      checkWheelSystem('front', fRim, fTire, 'Переднее колесо')
+      checkWheelSystem('rear', rRim, rTire, 'Заднее колесо')
 
       // 2. Емкость переключателя (Кассета ↔ Переключатель)
       if (cassette && cassette.range && rder && rder.maxCassette) {
