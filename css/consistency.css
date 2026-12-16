@@ -1,0 +1,196 @@
+/* Stage 2.8.0 — cross-section interface consistency.
+   Shared visual rules sit above the existing screen-specific layouts; they do not
+   alter component structure, navigation state, calculator behavior or data storage. */
+:root {
+  --ui-space-1: 6px;
+  --ui-space-2: 10px;
+  --ui-space-3: 14px;
+  --ui-space-4: 18px;
+  --ui-space-5: 24px;
+  --ui-heading: #edf2f7;
+  --ui-copy: #a7b4c2;
+  --ui-muted: #8796a6;
+  --ui-divider: rgba(205, 220, 237, .13);
+  --ui-surface-border: rgba(205, 220, 237, .23);
+  --ui-hover: rgba(218, 231, 246, .075);
+}
+
+/* A consistent content rhythm across Home, Builder, Photos, Tools and Settings. */
+#main :is(.dashboard, .builder-studio, .photo-gallery-page, .settings-page, .help-page) {
+  min-width: 0;
+}
+#main :is(.dash-panel, .settings-panel, .help-section, .calculator-shell,
+  .builder-system-card, .builder-recent-panel, .builder-garage-panel,
+  .photo-gallery-hero, .builder-library-hero, .builder-current-config,
+  .builder-project-card, .builder-part-card, .builder-library-group,
+  .builder-overview-card, .builder-empty-library) {
+  border-color: var(--ui-surface-border);
+}
+#main :is(.dash-panel, .settings-panel, .help-section, .calculator-shell,
+  .builder-system-card, .builder-recent-panel, .builder-garage-panel) {
+  border-radius: var(--radius-card);
+}
+#main :is(.dash-panel-title, .settings-panel-head h3, .help-section h3,
+  .calculator-shell h2, .builder-system-card-head h4) {
+  color: var(--ui-heading);
+  letter-spacing: -.2px;
+}
+#main :is(.dash-panel-sub, .settings-panel-head p, .help-feature p,
+  .help-faq p, .calculator-description, .builder-section-heading p) {
+  color: var(--ui-copy);
+  line-height: 1.6;
+}
+#main :is(.dash-panel-head, .settings-panel-head, .builder-panel-heading) {
+  gap: var(--ui-space-3);
+}
+#main :is(.dash-panel, .settings-panel, .help-section, .calculator-shell) {
+  box-shadow: var(--shadow-glass);
+}
+
+/* Consistent interactive feedback, including keyboard navigation. */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid rgba(218, 232, 247, .78);
+  outline-offset: 3px;
+}
+:where(button, a, summary) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: .52;
+}
+button:not(:disabled),
+.photo-gallery-card,
+.builder-project-card,
+.builder-part-card {
+  transition: background-color 160ms ease, border-color 160ms ease,
+    box-shadow 180ms ease, transform 180ms ease;
+}
+#main :is(.dash-menu-card, .dash-side-item, .dash-quick button,
+  .builder-system-row, .builder-recent-item, .builder-subnav-btn,
+  .photo-filter-btn, .help-nav-btn) {
+  border-color: var(--ui-divider);
+}
+#main :is(.dash-menu-card, .dash-side-item, .dash-quick button,
+  .builder-system-row, .builder-recent-item, .builder-subnav-btn,
+  .photo-filter-btn, .help-nav-btn):hover {
+  background-color: var(--ui-hover);
+}
+
+/* Action hierarchy: silver for normal actions, red reserved for destructive ones. */
+:where(.btn-primary, .builder-primary-action, .builder-config-button,
+  .builder-add-from-detail, .builder-add-part-btn) {
+  border: 1px solid rgba(239, 245, 252, .52);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.30), 0 5px 16px rgba(0,0,0,.18);
+}
+:where(.btn-edit, .btn-back, .btn-save, .builder-secondary-action,
+  .builder-garage-actions button, .header-glass-btn) {
+  border-color: var(--line-strong);
+}
+:where(.btn-danger, .builder-delete-part-btn) {
+  border-color: rgba(227, 109, 112, .48);
+}
+/* Compact icon actions retain a deliberate hit area without stretching their cards. */
+.builder-delete-part-btn {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  height: 36px;
+}
+.builder-add-part-btn { min-height: 36px; }
+.photo-gallery-delete { min-height: 36px; }
+
+/* Form groups read consistently in modal dialogs and full-page settings. */
+#main :is(.settings-page, .help-page) label,
+dialog form > label,
+#main .calculator-toolbar label {
+  color: var(--ui-copy);
+  font-weight: 600;
+}
+#main :is(.settings-note, .calculator-hint, .builder-library-footnote) {
+  color: var(--ui-muted);
+  line-height: 1.55;
+}
+#main :is(.dash-empty, .builder-recent-empty, .photo-gallery-empty,
+  .builder-empty-library, .builder-empty-library p) {
+  overflow-wrap: anywhere;
+}
+
+/* Small screens: preserve readable spacing and prevent action rows from squeezing. */
+@media (max-width: 720px) {
+  #main :is(.dash-panel, .settings-panel, .help-section, .calculator-shell,
+    .builder-recent-panel, .builder-garage-panel) {
+    border-radius: 15px;
+  }
+  #main :is(.dash-panel-head, .settings-panel-head, .builder-panel-heading) {
+    align-items: flex-start;
+  }
+  #main .form-actions { flex-wrap: wrap; }
+  #main .form-actions > button { flex: 1 1 auto; }
+}
+@media (max-width: 380px) {
+  #main :is(.dash-panel, .settings-panel, .help-section, .calculator-shell) {
+    padding: 12px;
+  }
+  #main :is(.dash-panel-title, .settings-panel-head h3) { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled), .photo-gallery-card, .builder-project-card, .builder-part-card {
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Stage 2.9 — catalog editing controls */
+.builder-part-actions .builder-edit-part-btn {
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface, var(--bg));
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.builder-part-actions .builder-edit-part-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .builder-part-actions { flex-wrap: wrap; gap: 7px; }
+  .builder-part-actions .builder-add-part-btn,
+  .builder-part-actions .builder-edit-part-btn,
+  .builder-part-actions .builder-delete-part-btn { min-height: 38px; }
+}
+
+
+/* Stage 3.3 — dependency relations are reference information, not a compatibility verdict. */
+#main .compat-relations-group {
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong, var(--border));
+  background: transparent;
+  opacity: .88;
+}
+#main .compat-relations-group .compat-group-title {
+  color: var(--ui-muted, var(--muted));
+  font-size: 13px;
+}
+#main .compat-relations-note {
+  margin: -2px 0 6px;
+  color: var(--ui-muted, var(--muted));
+  font-size: 11px;
+  line-height: 1.45;
+}
+#main .compat-relation-row {
+  gap: 9px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+#main .compat-relation-symbol {
+  flex: 0 0 20px;
+  color: var(--ui-muted, var(--muted));
+  font-size: 15px;
+  text-align: center;
+}

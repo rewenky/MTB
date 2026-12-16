@@ -54,3 +54,49 @@ test('Camera system with missing tube type returns unknown', () => {
   const checks = run({ wheelSetup: { front: { system: 'Камера', insert: 'Нет' }, rear: { system: 'Не указано' } } })
   assert.equal(status(checks, 'Переднее колесо: тип камеры'), 'unknown')
 })
+
+test('rim diameters are checked against the frame even when no fork is selected', () => {
+  const checks = run({
+    frame: { wheelSize: '29"' },
+    fRim: { wheelSize: '27.5"' },
+    rRim: { wheelSize: '27.5"' }
+  })
+  assert.equal(status(checks, 'Передний обод ↔ Рама'), 'fail')
+  assert.equal(status(checks, 'Задний обод ↔ Рама'), 'fail')
+  assert.equal(checks.some(check => check.label === 'Переднее колесо (рама + вилка)'), false)
+})
+
+test('mullet frame checks 29 inch front and 27.5 inch rear rims independently', () => {
+  const checks = run({
+    frame: { wheelSize: 'Mullet' },
+    fRim: { wheelSize: '29"' },
+    rRim: { wheelSize: '27.5"' }
+  })
+  assert.equal(status(checks, 'Передний обод ↔ Рама'), 'ok')
+  assert.equal(status(checks, 'Задний обод ↔ Рама'), 'ok')
+})
+
+test('unknown steerer descriptions remain unknown instead of being assumed straight', () => {
+  const checks = run({
+    headset: { steerer: 'Неизвестный стандарт' },
+    fork: { steerer: 'Прямой 1-1/8"' }
+  })
+  assert.equal(status(checks, 'Рулевая ↔ Вилка'), 'unknown')
+})
+
+test('Missing pair data names the exact fields the user needs to fill in', () => {
+  const checks = run({ frame: { bb: 'BSA 68/73' }, bb: {} })
+  const result = checks.find(check => check.label === 'Каретка ↔ Рама')
+  assert.equal(result.status, 'unknown')
+  assert.match(result.detail, /у каретки: стандарт\./i)
+  assert.doesNotMatch(result.detail, /первого компонента|второго компонента/)
+})
+
+test('Missing both pair fields names both exact fields', () => {
+  const checks = run({ frame: {}, bb: {} })
+  const result = checks.find(check => check.label === 'Каретка ↔ Рама')
+  assert.equal(result.status, 'unknown')
+  assert.match(result.detail, /у рамы: стандарт каретки/)
+  assert.match(result.detail, /у каретки: стандарт/)
+  assert.match(result.detail, /у рамы: стандарт каретки · у каретки: стандарт/)
+})

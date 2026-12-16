@@ -1,0 +1,29 @@
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d10;
+      --card: #15191e;
+      --text: #e7e9ec;
+      --muted: #9aa3ad;
+      --accent: #c3c9d1;
+      --ok: #bdc9d6;
+      --bad: #e36d70;
+      --warn: #aebbc9;
+      --unknown: #89939f;
+      --border: #303740;
+    }
+
+/* Stage 2.7.1 — shared design tokens for the graphite / silver glass system. */
+:root {
+  --surface-1: rgba(25, 32, 42, .78);
+  --surface-2: rgba(34, 43, 55, .66);
+  --surface-3: rgba(220, 232, 246, .075);
+  --surface-hover: rgba(220, 232, 246, .12);
+  --line-soft: rgba(198, 213, 231, .20);
+  --line-strong: rgba(198, 213, 231, .34);
+  --text-soft: #b6c1ce;
+  --text-faint: #8998a9;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --shadow-glass: 0 12px 30px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255,255,255,.10);
+  --focus-ring: 0 0 0 3px rgba(190, 211, 235, .16);
+}
