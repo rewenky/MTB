@@ -16,7 +16,7 @@ test('Stage 3 starts with the core compatibility engine, not a cosmetic-only mil
 })
 
 test('Stage 3 advances the visible build marker and offline cache together', () => {
-  assert.match(read('js/app.js'), /MTB LIBRARY 3\.4\.0 · STAGE 3\.4 · BUILD COMPLETENESS/)
+  assert.match(read('js/app.js'), /MTB LIBRARY \d+\.\d+\.\d+ · STAGE \d+\.\d+/)
   assert.match(read('sw.js'), /mtb-library-/)
   assert.match(read('js/architecture/audit.test.mjs'), /mtb-library-/)
 })

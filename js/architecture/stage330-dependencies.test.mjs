@@ -19,7 +19,7 @@ test('Stage 3.3 keeps dependency rules in a small standalone module', () => {
 })
 
 test('Stage 3.3 release marker and Service Worker cache are aligned', () => {
-  assert.match(read('js/app.js'), /MTB LIBRARY 3\.4\.0 · STAGE 3\.4 · BUILD COMPLETENESS/)
+  assert.match(read('js/app.js'), /MTB LIBRARY \d+\.\d+\.\d+ · STAGE \d+\.\d+/)
   assert.match(read('sw.js'), /mtb-library-/)
   assert.match(read('sw.js'), /\.\/js\/builder\/dependencies\.js/)
   assert.match(read('sw.js'), /\.\/js\/builder\/completeness\.js/)

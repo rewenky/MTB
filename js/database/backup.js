@@ -103,17 +103,18 @@ export function createBackupService(adapter, fieldsByType = {}, normalizeWheelSe
       })) : build.history,
       wheelSetup: normalizeWheelSetup(build.wheelSetup)
     }))
-    return { version: 2, backupVersion: 2, schemaVersion: SCHEMA_VERSION, items: migratedItems, builds: normalizedBuilds, groupsets }
+    return { version: 2, backupVersion: 2, schemaVersion: SCHEMA_VERSION, items: migratedItems, builds: normalizedBuilds, groupsets, service: data.service && typeof data.service === 'object' && !Array.isArray(data.service) ? data.service : null }
   }
 
-  function createPayload(items, builds, groupsets) {
+  function createPayload(items, builds, groupsets, service) {
     return {
       version: 2,
       backupVersion: 2,
       schemaVersion: SCHEMA_VERSION,
       items: (items || []).map(item => migrateRecordToV2(item, fieldsByType)),
       builds: Array.isArray(builds) ? builds : [],
-      groupsets: Array.isArray(groupsets) ? groupsets : []
+      groupsets: Array.isArray(groupsets) ? groupsets : [],
+      service: service && typeof service === 'object' ? service : null
     }
   }
 

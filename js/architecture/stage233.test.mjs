@@ -9,9 +9,9 @@ test('main screens animate only on route changes and mobile dock has a moving in
   assert.match(html, /shouldAnimateScreen/)
   assert.match(html, /main\.classList\.add\('screen-enter'\)/)
   assert.match(html, /mobile-nav-indicator/)
-  assert.match(html, /selectedButton\.offsetLeft - 7/)
+  assert.match(await read('js/modules/shell/nav.js'), /active\.offsetLeft/)
   assert.match(css, /@keyframes mtbScreenEnter/)
-  assert.match(css, /transition:transform 320ms cubic-bezier/)
+  assert.match(await read('css/ui2.css'), /transition: transform \.42s var\(--ease-spring\)/)
 })
 
 test('groupset is presented as one virtual category while preserving the original component types', async () => {

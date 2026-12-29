@@ -39,10 +39,13 @@ test('torque dialog is opened through navigation and focuses its heading without
 })
 
 
-test('Stage 2.2 uses a four-item mobile dock and removes the old hamburger menu', async () => {
+test('4.0 uses a five-group dock rendered by the shell module and has no old hamburger menu', async () => {
   const html = await read('index.html')
+  const nav = await read('js/modules/shell/nav.js')
   assert.match(html, /id="mobileBottomNav"/)
-  assert.match(html, /data-app-section="photos"[^>]*>.*Фото/s)
+  assert.match(html, /id="appRail"/)
+  assert.match(nav, /data-app-section/)
+  assert.match(nav, /label: 'Сервис'/)
   assert.doesNotMatch(html, /id="openMenuBtn"/)
   assert.doesNotMatch(html, /id="menuDialog"/)
 })

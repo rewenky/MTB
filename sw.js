@@ -1,9 +1,14 @@
-const CACHE = 'mtb-library-stage3-4-1'
+const CACHE = 'mtb-library-stage4-0-4-palette'
 const FONT_CACHE = 'mtb-library-fonts-v1'
 const ASSETS = [
   './',
   './index.html',
   './js/app.js',
+  './js/modules/shell/nav.js',
+  './js/modules/geometry/calc.js',
+  './js/modules/geometry/screen.js',
+  './js/modules/service/logic.js',
+  './js/modules/service/screen.js',
   './js/storage/photo-thumbnails.js',
   './manifest.json',
   './icon.svg',
@@ -14,6 +19,8 @@ const ASSETS = [
   './css/components.css',
   './css/layout.css',
   './css/consistency.css',
+  './css/design-system.css',
+  './css/ui2.css',
   './js/data/catalog.js',
   './js/compatibility/engine.js',
   './js/compatibility/pair-checks.js',
@@ -36,6 +43,7 @@ const ASSETS = [
   './js/modules/library/progressive-details.js',
   './js/modules/builder/projects-view.js',
   './js/modules/builder/build-covers.js',
+  './js/modules/builder/build-detail.js',
   './js/modules/builder/build-history-view.js',
   './js/modules/builder/build-history-actions.js',
   './js/database/schema.js',
@@ -47,10 +55,11 @@ const ASSETS = [
   './js/database/audit.js',
   './js/database/restore.js',
   './js/storage/idb-keyval.js',
-  './js/core/state.js','./js/core/navigation.js','./js/core/events.js','./js/core/glass-controls.js',
+  './js/ui/dialogs.js','./js/core/version.js','./js/core/state.js','./js/core/navigation.js','./js/core/events.js','./js/core/glass-controls.js',
   './js/modules/router.js',
   './js/modules/home/screen.js',
   './js/modules/home/actions.js',
+  './js/modules/home/dashboard-redesign.js',
   './js/modules/library/screen.js',
   './js/modules/builder/screen.js',
   './js/modules/tools/screen.js', './js/modules/settings/screen.js', './js/modules/help/screen.js'

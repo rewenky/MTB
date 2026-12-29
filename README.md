@@ -1,3 +1,22 @@
+
+## Stage 4.0.0 — Приглушённое стекло и новая структура
+
+- Новая навигация из пяти групп: Гараж, Каталог, Студия, Сервис, Инструменты. Телефон — плавающая стеклянная панель со скользящим индикатором; десктоп (от 1080 px) — боковая панель. Внутри группы — «таблетки» подразделов.
+- Приглушённая палитра, топографический фон, стеклянный хром (панели, диалоги), карточки без blur ради производительности.
+- Возвращены анимации: пружина и свечение при нажатии кнопок, подъём при наведении, переходы экранов, открытие диалогов. Учтены prefers-reduced-motion и prefers-reduced-transparency.
+- Новый раздел «Сервис»: пробег, состояние узлов, журнал работ, плановые проверки. Данные хранятся в IndexedDB (`mbtb_service`), входят в JSON/ZIP-резервные копии и восстанавливаются вместе с ними; при удалении проекта его записи удаляются.
+- Новый раздел Geometry Lab: reach, stack, база, trail, передаточные числа, sag, длина цепи.
+- Схема данных (IndexedDB v2) не менялась; старые резервные копии без сервиса открываются.
+- Service Worker: кэш `stage4-0-0-glass`, новые файлы добавлены в список.
+
+## Stage 3.5.0 — Build Studio Revolution
+
+- Reframed the saved-builds screen as an MTB garage / Build Studio with a clearer heading and explanatory copy.
+- Added live garage overview metrics: saved projects, aggregate component count, projects with covers, and most recent project update. Metrics derive from saved build records and do not invent missing component data.
+- Improved responsive styling for the studio summary; four metrics on wide layouts and two columns on narrow mobile screens.
+- Kept existing project open, compare, create-new-build, cover, and history flows intact.
+- IndexedDB v2 and existing project/photo records remain unchanged.
+
 # MTB Library
 
 ## Локальный запуск
@@ -497,3 +516,12 @@ No IndexedDB schema migration is performed by this stage.
 - Заглушка обложки заменена на нейтральную графическую плашку MTB без эмодзи.
 - Service Worker cache обновлён до `mtb-library-stage3-4-1`; IndexedDB schema v2, имена ключей и формат резервных копий сохранены.
 - Добавлены тесты реального поведения контроллера обложек при успехе и ошибках сохранения/очистки, а также тесты ссылок на фотографии в старых версиях.
+
+## 3.5.0 Mono Design System
+
+- Replaced the active visual override with a mobile-first monochrome design layer (`css/design-system.css`).
+- The UI now uses matte black surfaces, clear white primary actions, restrained borders, consistent radii and accessible focus states.
+- Liquid Glass is retained as a future visual direction label only; the current interface intentionally avoids applying blur/glass effects indiscriminately.
+- Removed the required remote font dependency from the critical visual path? The Manrope web font remains optional and cached by the existing font-cache flow; system font fallbacks keep the app readable offline.
+- Updated the Service Worker asset list and cache version for the new stylesheet.
+- No IndexedDB schema, feature logic, import/export flow or application navigation behavior changed in this design pass.

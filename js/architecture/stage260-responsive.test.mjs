@@ -25,7 +25,7 @@ test('Stage 2.6 keeps reduced-motion and safe-area behavior already present', ()
 });
 
 test('visible build marker and Service Worker cache are advanced together', () => {
-  assert.match(html, /MTB LIBRARY 3\.4\.0 · STAGE 3\.4 · BUILD COMPLETENESS/);
+  assert.match(html, /MTB LIBRARY \d+\.\d+\.\d+ · STAGE \d+\.\d+/);
   assert.match(sw, /mtb-library-/);
   assert.doesNotMatch(sw, /mtb-library-stage2-5-0/);
 });

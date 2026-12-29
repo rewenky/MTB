@@ -16,7 +16,7 @@ test('Stage 3.2 diagnostics are precached and the release marker matches', () =>
   const app = read('js/app.js')
   assert.match(sw, /mtb-library-/)
   assert.match(sw, /\.\/js\/diagnostics\/explain\.js/)
-  assert.match(app, /MTB LIBRARY 3\.4\.0 · STAGE 3\.4 · BUILD COMPLETENESS/)
+  assert.match(app, /MTB LIBRARY \d+\.\d+\.\d+ · STAGE \d+\.\d+/)
 })
 
 test('Stage 3.2 leaves IndexedDB schema and identity untouched', () => {

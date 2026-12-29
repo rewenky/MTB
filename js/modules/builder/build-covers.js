@@ -25,7 +25,7 @@ export function createBuildCoverController({ getBuilds, saveBuilds, get, set, de
       if (!(blob instanceof Blob) || !blob.type?.startsWith('image/')) {
         throw new Error('Не удалось подготовить фотографию')
       }
-      newPhotoId = crypto.randomUUID()
+      newPhotoId = globalThis.crypto?.randomUUID?.() ?? `cover-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`
       await set(`photo_${newPhotoId}`, blob)
       build.coverPhotoId = newPhotoId
       build.updatedAt = Date.now()

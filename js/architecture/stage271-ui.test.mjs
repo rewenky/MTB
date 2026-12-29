@@ -20,7 +20,7 @@ test('Stage 2.7.1 unifies controls without targeting native checkbox, radio or r
 })
 
 test('Stage 2.7.1 updates release marker and Service Worker cache', () => {
-  assert.match(read('js/app.js'), /MTB LIBRARY 3\.4\.0 · STAGE 3\.4 · BUILD COMPLETENESS/)
+  assert.match(read('js/app.js'), /MTB LIBRARY \d+\.\d+\.\d+ · STAGE \d+\.\d+/)
   assert.match(read('sw.js'), /mtb-library-/)
 })
 

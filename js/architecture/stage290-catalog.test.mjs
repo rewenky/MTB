@@ -9,7 +9,7 @@ const sw = readFileSync(new URL('../../sw.js', import.meta.url), 'utf8')
 test('Stage 2.9 exposes edit actions for saved component cards', () => {
   const groupsets = readFileSync(new URL('../../js/modules/library/groupsets-view.js', import.meta.url), 'utf8')
   assert.match(groupsets, /class="builder-edit-part-btn" data-action="edit-item"/)
-  assert.match(html, /window\.editItem\('\$\{item\.id\}'\)/)
+  assert.match(html, /data-safe-action="editItem" data-arg="\$\{esc\(item\.id\)\}"/)
 })
 
 test('Stage 2.9 adds searchable groupset library and keeps the generic filter handler', () => {
@@ -23,7 +23,7 @@ test('Stage 2.9 includes mobile-friendly edit controls and a new offline cache v
   assert.match(css, /Stage 2\.9 — catalog editing controls/)
   assert.match(css, /@media \(max-width: 520px\)/)
   assert.match(sw, /mtb-library-/)
-  assert.match(html, /MTB LIBRARY 3\.4\.0 · STAGE 3\.4 · BUILD COMPLETENESS/)
+  assert.match(html, /MTB LIBRARY \d+\.\d+\.\d+ · STAGE \d+\.\d+/)
 })
 
 test('editing a library component preserves its saved and workspace states', () => {

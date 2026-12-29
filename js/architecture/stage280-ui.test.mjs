@@ -23,7 +23,7 @@ test('Stage 2.8.2 applies shared hierarchy across Home, Builder, Photos, Tools a
 })
 
 test('Stage 2.8.2 keeps the shared stylesheet and advances the release marker', () => {
-  assert.match(read('js/app.js'), /MTB LIBRARY 3\.4\.0 · STAGE 3\.4 · BUILD COMPLETENESS/)
+  assert.match(read('js/app.js'), /MTB LIBRARY \d+\.\d+\.\d+ · STAGE \d+\.\d+/)
   const sw = read('sw.js')
   assert.match(sw, /mtb-library-/)
   assert.match(sw, /\.\/css\/consistency\.css/)

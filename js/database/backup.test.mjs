@@ -98,3 +98,13 @@ test('backup validation rejects malformed or oversized build history', () => {
   assert.throws(() => service.validateBackupData({ items: [], builds: [{ id:'b1', data:{}, history:[{ version:0, savedAt:10, data:{} }] }] }), /истории сборки/)
   assert.throws(() => service.validateBackupData({ items: [], builds: [{ id:'b1', data:{}, history:Array.from({length:41}, (_,i)=>({ version:i+1, savedAt:i+1, data:{} })) }] }), /история версий/)
 })
+
+test('4.0 backup carries the service store and old backups without it still validate', () => {
+  const service = createBackupService(memoryAdapter(), fields, normalizeWheelSetup)
+  const store = { version: 1, km: { b1: 120 }, entries: [], plans: [] }
+  const payload = service.createPayload([], [], [], store)
+  assert.deepEqual(payload.service, store)
+  assert.deepEqual(service.validateBackupData(JSON.parse(JSON.stringify(payload))).service, store)
+  assert.equal(service.validateBackupData({ version: 2, items: [] }).service, null)
+  assert.equal(service.validateBackupData({ version: 2, items: [], service: [1] }).service, null)
+})

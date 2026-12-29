@@ -1,9 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { webcrypto } from 'node:crypto'
+if (!globalThis.crypto) globalThis.crypto = webcrypto
 import { readFile } from 'node:fs/promises'
 import { createBuildCoverController } from './build-covers.js'
 
 const app = await readFile(new URL('../../app.js', import.meta.url), 'utf8')
+const dashboard = await readFile(new URL('../home/dashboard-redesign.js', import.meta.url), 'utf8')
 const projects = await readFile(new URL('./projects-view.js', import.meta.url), 'utf8')
 const covers = await readFile(new URL('./build-covers.js', import.meta.url), 'utf8')
 const audit = await readFile(new URL('../../database/audit.js', import.meta.url), 'utf8')
@@ -80,11 +83,11 @@ test('failed old-photo cleanup does not report a successful cover save as failed
 })
 
 test('dashboard and project cards render a real cover image or a non-emoji graphic placeholder', () => {
-  assert.match(app, /data-cover-photo="\$\{esc\(latestBuild\.coverPhotoId\)\}"/)
+  assert.match(dashboard, /data-cover-photo="\$\{esc\(latestBuild\.coverPhotoId\)\}"/)
   assert.match(projects, /data-cover-photo="\$\{esc\(build\.coverPhotoId\)\}"/)
   assert.match(app, /hydrateBuildCoverImages\(main, get, setBlobImage\)/)
-  assert.match(app, /build-cover-placeholder[^>]*>\s*<strong>MTB<\/strong>/)
-  assert.doesNotMatch(app, /build-cover-placeholder[^>]*>🚲/)
+  assert.match(dashboard, /build-cover-placeholder[^>]*>\s*<strong>MTB<\/strong>/)
+  assert.doesNotMatch(dashboard, /build-cover-placeholder[^>]*>🚲/)
 })
 
 test('cover references are validated and integrity audit includes current and historical snapshots', () => {

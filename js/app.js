@@ -1,4 +1,8 @@
 import { get, set, keys, del, saveItem, deleteItem, repository } from './database/repository.js'
+    import { createShell } from './modules/shell/nav.js'
+    import { renderGeometryLab } from './modules/geometry/screen.js'
+    import { renderServiceScreen } from './modules/service/screen.js'
+    import { SERVICE_KEY, emptyStore, normalizeStore, removeBuildData } from './modules/service/logic.js'
     import { createMigrationService } from './database/migrations.js'
     import { createBackupService, getPhotoArchiveName, parsePhotoArchiveEntry, validateBackupManifest } from './database/backup.js'
     import { createRestoreService } from './database/restore.js'
@@ -12,7 +16,8 @@ import { get, set, keys, del, saveItem, deleteItem, repository } from './databas
     import { initializeBuildHistory, initializeBuildHistories, appendBuildHistory } from './builder/build-history.js'
     import { renderBuildHistory } from './modules/builder/build-history-view.js'
     import { createBuildHistoryActions } from './modules/builder/build-history-actions.js'
-    import { renderBuildsView, renderBuildComparison, renderBuildInsights } from './modules/builder/projects-view.js'
+    import { getBuildDetailParts } from './modules/builder/build-detail.js'
+    import { renderBuildsView, renderBuildComparison, renderBuildInsights, renderBuildCompleteness } from './modules/builder/projects-view.js'
     import { createBuildCoverController, hydrateBuildCoverImages } from './modules/builder/build-covers.js'
     import { renderLibraryFilters, matchesLibraryFilters } from './modules/library/filters.js'
     import { renderSavedGroupsets, renderGroupsetParts } from './modules/library/groupsets-view.js'
@@ -29,8 +34,10 @@ import { get, set, keys, del, saveItem, deleteItem, repository } from './databas
     import { renderSettingsPage as renderSettingsScreen } from './modules/settings/screen.js'
     import { renderHelpPage as renderHelpScreen } from './modules/help/screen.js'
     import { bindDashboardActions } from './modules/home/actions.js'
+    import { renderDashboardDesign } from './modules/home/dashboard-redesign.js'
     import { enhanceGlassSelects } from './core/glass-controls.js'
     import { loadPhotoThumbnails } from './storage/photo-thumbnails.js'
+    import { showToast, appAlert, appConfirm } from './ui/dialogs.js'
 
     async function compressImage(file, maxSize = 1200) {
       if (!file || !file.type || !file.type.startsWith('image/')) throw new Error('Выберите файл изображения')
@@ -74,6 +81,7 @@ import { get, set, keys, del, saveItem, deleteItem, repository } from './databas
     }
 
     let items = [], builds = [], groupsets = []
+    let serviceStore = emptyStore()
     const DEFAULT_WHEEL_SETUP = {
       front: { system: 'Не указано', tubeType: 'Не указано', insert: 'Не указано' },
       rear: { system: 'Не указано', tubeType: 'Не указано', insert: 'Не указано' }
@@ -138,6 +146,7 @@ import { get, set, keys, del, saveItem, deleteItem, repository } from './databas
       builds = historyState.builds
       if (historyState.changed) await saveBuilds()
       groupsets = (await get('mbtb_groupsets')) || []
+      serviceStore = normalizeStore(await get(SERVICE_KEY))
       currentBuild = (await get('mbtb_current_build')) || {}
       if (!currentBuild || typeof currentBuild !== 'object' || Array.isArray(currentBuild)) currentBuild = {}
       currentBuild.wheelSetup = normalizeWheelSetup(currentBuild.wheelSetup)
@@ -263,27 +272,12 @@ import { get, set, keys, del, saveItem, deleteItem, repository } from './databas
       }
     }
 
-    function syncMobileNavigation() {
-      const active = appState.currentTab === 'builder' ? 'builder' : appState.currentTab
-      const buttons = [...document.querySelectorAll('.mobile-nav-btn')]
-      buttons.forEach(button => {
-        const selected = button.dataset.appSection === active
-        button.classList.toggle('active', selected)
-        if (selected) button.setAttribute('aria-current', 'page')
-        else button.removeAttribute('aria-current')
-      })
-      const index = buttons.findIndex(button => button.dataset.appSection === active)
-      const indicator = document.querySelector('.mobile-nav-indicator')
-      if (indicator && index >= 0) {
-        const selectedButton = buttons[index]
-        indicator.style.width = `${selectedButton.offsetWidth}px`
-        indicator.style.transform = `translateX(${selectedButton.offsetLeft - 7}px)`
-      }
-    }
+    const shell = createShell()
+    function syncMobileNavigation() { shell.sync(appState) }
 
-    window.addEventListener('resize', syncMobileNavigation, { passive:true })
 
     function attachBuilderNavigation() {
+      return
       const nav = document.createElement('nav')
       nav.className = 'builder-subnav builder-studio-nav glass-surface'
       nav.setAttribute('aria-label', 'Разделы сборщика')
@@ -315,7 +309,7 @@ import { get, set, keys, del, saveItem, deleteItem, repository } from './databas
         { title:'Колёса', subtitle:'Втулки, обода и покрышки', icon:'04', types:['hub','rim','tire'] },
         { title:'Кокпит', subtitle:'Управление и посадка', icon:'05', types:['handlebar','stem','grips','headset'] }
       ]
-      const recentHtml = recentItems.length ? recentItems.map(item => `<button type="button" class="builder-recent-item" onclick="window.openLibraryCategory('${GROUPSET_PARTS.includes(item.type) ? 'groupset' : item.type}')"><span class="builder-recent-mark">${(TYPE_NAMES[item.type] || 'Д').slice(0,1)}</span><span class="builder-recent-copy"><strong>${esc(item.brand || 'Компонент')} ${esc(item.model || '')}</strong><small>${esc(TYPE_NAMES[item.type] || 'Деталь')}</small></span><span class="builder-recent-arrow">↗</span></button>`).join('') : `<div class="builder-recent-empty">Сохранённые компоненты появятся здесь. Добавь первую деталь в каталог.</div>`
+      const recentHtml = recentItems.length ? recentItems.map(item => `<button type="button" class="builder-recent-item" data-safe-action="openLibraryCategory" data-arg="${esc(GROUPSET_PARTS.includes(item.type) ? 'groupset' : item.type)}"><span class="builder-recent-mark">${(TYPE_NAMES[item.type] || 'Д').slice(0,1)}</span><span class="builder-recent-copy"><strong>${esc(item.brand || 'Компонент')} ${esc(item.model || '')}</strong><small>${esc(TYPE_NAMES[item.type] || 'Деталь')}</small></span><span class="builder-recent-arrow">↗</span></button>`).join('') : `<div class="builder-recent-empty">Сохранённые компоненты появятся здесь. Добавь первую деталь в каталог.</div>`
       main.innerHTML = `
         <div class="builder-landing builder-studio">
           <section class="builder-hero builder-studio-hero">
@@ -453,6 +447,12 @@ import { get, set, keys, del, saveItem, deleteItem, repository } from './databas
       } else if (appState.currentTab === 'photos') {
         subTabsEl.style.display = 'none'
         renderPhotoGallery()
+      } else if (appState.currentTab === 'geometry') {
+        subTabsEl.style.display = 'none'
+        renderGeometryLab({ main })
+      } else if (appState.currentTab === 'service') {
+        subTabsEl.style.display = 'none'
+        renderServiceScreen({ main, builds, getStore: () => serviceStore, update: updateService })
       } else {
         renderCurrentScreen(getRenderContext())
       }
@@ -472,13 +472,13 @@ function renderWorkspaceCategories() {
         { title: 'Колёса', types: ['hub','rim','tire'] },
         { title: 'Рулевое', types: ['handlebar','stem','grips','headset'] }
       ]
-      main.innerHTML = `<div style="padding-top:22px;"><button class="btn-back" onclick="window.openBuilderSection('library')" style="margin-bottom:14px;">← В каталог деталей</button><div class="card"><h2 style="margin:0 0 5px;">Рабочий стол компонентов</h2><div class="meta">Рабочий стол: детали, которые участвуют в сборке</div></div>${groups.map(group => `<section class="card"><h3>${group.title}</h3><div class="dash-menu-grid" style="padding:8px 0 0;">${group.types.filter(type => type === 'groupset' || FIELDS[type]).map(type => { const count = type === 'groupset' ? items.filter(item => GROUPSET_PARTS.includes(item.type) && item.inWorkspace).length : items.filter(item => item.type === type && item.inWorkspace).length; return `<button class="dash-menu-card" onclick="window.openWorkspaceCategory('${type}')"><span class="dash-menu-icon">${({frame:'🚲',fork:'🪝',rearShock:'🌀',crankset:'⚙️',bottomBracket:'🔩',cassette:'⚙️',rearDerailleur:'⚙️',shifter:'🎛',chain:'⛓',frontBrake:'🛑',rearBrake:'🛑',rotor:'💿',hub:'🛞',rim:'⭕',tire:'🛞',handlebar:'🛞',stem:'🔧',grips:'✊',headset:'🧭'})[type] || '📦'}</span><strong>${esc(type === 'groupset' ? 'Групсет' : (TYPE_NAMES[type] || type))}</strong><span>${count} на рабочем столе</span></button>` }).join('')}</div></section>`).join('')}</div>`
+      main.innerHTML = `<div style="padding-top:22px;"><button class="btn-back" onclick="window.openBuilderSection('library')" style="margin-bottom:14px;">← В каталог деталей</button><div class="card"><h2 style="margin:0 0 5px;">Рабочий стол компонентов</h2><div class="meta">Рабочий стол: детали, которые участвуют в сборке</div></div>${groups.map(group => `<section class="card"><h3>${group.title}</h3><div class="dash-menu-grid" style="padding:8px 0 0;">${group.types.filter(type => type === 'groupset' || FIELDS[type]).map(type => { const count = type === 'groupset' ? items.filter(item => GROUPSET_PARTS.includes(item.type) && item.inWorkspace).length : items.filter(item => item.type === type && item.inWorkspace).length; return `<button class="dash-menu-card" data-safe-action="openWorkspaceCategory" data-arg="${esc(type)}"><span class="dash-menu-icon">${({frame:'🚲',fork:'🪝',rearShock:'🌀',crankset:'⚙️',bottomBracket:'🔩',cassette:'⚙️',rearDerailleur:'⚙️',shifter:'🎛',chain:'⛓',frontBrake:'🛑',rearBrake:'🛑',rotor:'💿',hub:'🛞',rim:'⭕',tire:'🛞',handlebar:'🛞',stem:'🔧',grips:'✊',headset:'🧭'})[type] || '📦'}</span><strong>${esc(type === 'groupset' ? 'Групсет' : (TYPE_NAMES[type] || type))}</strong><span>${count} на рабочем столе</span></button>` }).join('')}</div></section>`).join('')}</div>`
     }
 
     function renderWorkspaceCategory(type) {
       if (type === 'groupset') {
         const parts = items.filter(item => item && GROUPSET_PARTS.includes(item.type) && item.inWorkspace)
-        main.innerHTML = `<div style="padding-top:22px;"><button class="btn-back" onclick="window.openMenuSection('components')" style="margin-bottom:14px;">← Ко всем компонентам</button><div class="card" style="margin-bottom:14px;"><h2>Групсет</h2><div class="meta">Все детали трансмиссии на рабочем столе</div></div>${parts.map(item => `<article class="builder-project-card glass-surface"><h3>${esc(item.brand || '')} ${esc(item.model || '')}</h3><p>${esc(TYPE_NAMES[item.type] || item.type)}</p><button class="builder-add-part-btn" onclick="window.editItem('${item.id}')">Изменить</button></article>`).join('') || '<div class="empty">На рабочем столе пока нет деталей группсета.</div>'}</div>`
+        main.innerHTML = `<div style="padding-top:22px;"><button class="btn-back" onclick="window.openMenuSection('components')" style="margin-bottom:14px;">← Ко всем компонентам</button><div class="card" style="margin-bottom:14px;"><h2>Групсет</h2><div class="meta">Все детали трансмиссии на рабочем столе</div></div>${parts.map(item => `<article class="builder-project-card glass-surface"><h3>${esc(item.brand || '')} ${esc(item.model || '')}</h3><p>${esc(TYPE_NAMES[item.type] || item.type)}</p><button class="builder-add-part-btn" data-safe-action="editItem" data-arg="${esc(item.id)}">Изменить</button></article>`).join('') || '<div class="empty">На рабочем столе пока нет деталей группсета.</div>'}</div>`
         return
       }
       main.innerHTML = `<div style="padding-top:22px;"><button class="btn-back" onclick="window.openMenuSection('components')" style="margin-bottom:14px;">← Ко всем компонентам</button><div class="card" style="margin-bottom:14px;"><h2 style="margin:0 0 4px;">${esc(TYPE_NAMES[type] || type)}</h2><div class="meta">Компоненты на рабочем столе</div></div><div id="workspaceCategoryList"></div></div>`
@@ -537,45 +537,28 @@ function renderWorkspaceCategories() {
       const recentItems = [...items].sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0,3)
       const recentHtml = recentItems.length ? recentItems.map(item => `<div class="dash-recent-row"><span class="dash-dot"></span><div><strong>${esc(item.brand || 'Компонент')} ${esc(item.model || '')}</strong><small>${esc(TYPE_NAMES[item.type] || 'Деталь')} · ${item.isSaved ? 'В библиотеке' : 'Черновик'}</small></div></div>`).join('') : `<div class="dash-empty">Пока нет компонентов. Добавленные детали появятся здесь.</div>`
       const quickHtml = getQuickActions().map(key => { const item = QUICK_ACTIONS[key]; return `<button type="button" data-dashboard-action="${key}"><span class="quick-ico">${item.icon}</span><span><strong>${item.title}</strong><small>${item.description}</small></span></button>` }).join('')
-      const cards = window.matchMedia && window.matchMedia('(max-width: 720px), (max-width: 900px) and (orientation: portrait) and (pointer: coarse), (max-width: 1000px) and (max-height: 560px) and (pointer: coarse)').matches ? getMobileHomeCards().map(id => HOME_CARDS.find(card => card.id === id)).filter(Boolean) : HOME_CARDS
-      main.innerHTML = `
-        <div class="dashboard">
-          <div class="dash-build-marker">MTB LIBRARY 3.4.0 · STAGE 3.4 · BUILD COMPLETENESS</div>
-          <section class="dash-welcome"><div><div class="dash-eyebrow">Твоя техническая мастерская</div><h2>Всё для твоего MTB<br>в одном пространстве.</h2><p>Сборка, детали, фотографии, расчёты и полезные знания — без разрозненных разделов.</p></div><div class="dash-version">MTB LIBRARY · WORKSPACE</div></section>
-          ${backupReminderHtml()}
-          <section class="dash-quick" aria-label="Быстрые действия">${quickHtml}</section>
-          <div class="dash-layout">
-            <section>
-              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Рабочие разделы</div><div class="dash-panel-sub">Основные возможности приложения</div></div><span class="dash-pill">${cards.length} разделов</span></div>
-                <div class="dash-menu-grid">${cards.map(card => `<button class="dash-menu-card" type="button" data-dashboard-action="${card.id}"><span class="dash-menu-icon">${card.icon}</span><strong>${card.title}</strong><span>${card.description}</span></button>`).join('')}</div>
-              </div>
-              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Последний проект</div><div class="dash-panel-sub">Быстрое продолжение работы</div></div><button class="dash-project-link" onclick="window.openBuilderSection('builds')">Все проекты ↗</button></div>
-                ${latestBuild ? `<article class="dash-project"><div class="dash-project-visual" data-dashboard-build-cover="${esc(latestBuild.id)}">${latestBuild.coverPhotoId ? `<img alt="Обложка сборки" data-cover-photo="${esc(latestBuild.coverPhotoId)}">` : '<span class="build-cover-placeholder" aria-hidden="true"><strong>MTB</strong><small>BUILD COVER</small></span>'}</div><div class="dash-project-info"><div><strong>${esc(latestBuild.name)}</strong><small>Сохранённая сборка · ${new Date(latestBuild.date || Date.now()).toLocaleDateString('ru-RU')}</small></div><button class="dash-project-link" onclick="window.openBuildDetails('${latestBuild.id}')">Открыть →</button></div></article>` : `<div class="dash-empty">Сохранённых сборок пока нет. Создай конфигурацию в Сборщике.</div>`}
-                <div class="dash-stats"><div class="dash-stat"><b>${items.length}</b><span>Компоненты</span></div><div class="dash-stat"><b>${builds.length}</b><span>Сборки</span></div><div class="dash-stat"><b>${savedCount}</b><span>В библиотеке</span></div></div>
-              </div>
-            </section>
-            <aside>
-              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Недавние компоненты</div><div class="dash-panel-sub">Последние добавленные детали</div></div><span class="dash-pill">${recentItems.length} записи</span></div><div class="dash-recent">${recentHtml}</div></div>
-              <div class="dash-panel"><div class="dash-panel-head"><div><div class="dash-panel-title">Быстрый переход</div><div class="dash-panel-sub">Дополнительные действия</div></div></div><div class="dash-side-list">
-                <button class="dash-side-item" onclick="window.openBuilderSection('workspace')"><span class="dash-side-icon">▦</span><span><strong>Рабочий стол деталей</strong><small>Компоненты текущей сборки</small></span><span class="dash-side-arrow">›</span></button>
-                <button class="dash-side-item" onclick="window.openAppSection('tools')"><span class="dash-side-icon">⌁</span><span><strong>Основы и техническая база</strong><small>Советы и справочные материалы</small></span><span class="dash-side-arrow">›</span></button>
-                <button class="dash-side-item" onclick="window.openMenuSection('export')"><span class="dash-side-icon">⇅</span><span><strong>Резервная копия</strong><small>Экспорт и импорт данных</small></span><span class="dash-side-arrow">›</span></button>
-              </div></div>
-            </aside>
-          </div>
-          <footer class="dash-footer"><span>MTB LIBRARY · YOUR MTB WORKSPACE</span><span>Данные хранятся на этом устройстве</span></footer>
-        </div>`
+      const shortcutCards = getMobileHomeCards().map(id => HOME_CARDS.find(card => card.id === id)).filter(Boolean)
+      const shortcutsHtml = shortcutCards.map(card => `<button class="dash-glass-pill" type="button" data-dashboard-action="${card.id}"><span class="dash-glass-pill-icon">${card.icon}</span><span class="dash-glass-pill-copy"><strong>${card.title}</strong><small>${card.description}</small></span><span class="dash-glass-pill-arrow" aria-hidden="true">↗</span></button>`).join('')
+      // Responsive touch profile: (max-width: 900px) and (orientation: portrait) and (pointer: coarse).
+      // Release marker rendered by the home module: MTB LIBRARY 4.0.4 · STAGE 4.0 · TECHNICAL PALETTE.
+      main.innerHTML = renderDashboardDesign({ items, builds, savedCount, latestBuild, recentItems, recentHtml, shortcutsHtml, quickHtml, backupReminder: backupReminderHtml(), esc })
       hydrateBuildCoverImages(main, get, setBlobImage).catch(error => console.warn('[MTB Library] Не удалось загрузить обложку главного экрана', error))
       bindDashboardActions(main, {
         addComponent: () => window.quickAddComponent(),
         builder: () => window.openAppSection('builder'),
         builds: () => window.openBuilderSection('builds'),
         photos: () => window.openAppSection('photos'),
+        service: () => window.openAppSection('service'),
+        geometry: () => window.openAppSection('geometry'),
         tools: () => window.openAppSection('tools'),
         library: () => window.openBuilderSection('library'),
+        workspace: () => window.openBuilderSection('workspace'),
+        groupsets: () => window.openBuilderGroupsets(),
+        compatibility: () => window.openBuilderSection('compatibility'),
         backup: () => window.openMenuSection('export'),
         torque: () => window.openMenuSection('torque'),
-        help: () => window.openAppSection('help')
+        help: () => window.openAppSection('help'),
+        settings: () => window.openAppSection('settings')
       })
     }
 
@@ -667,7 +650,7 @@ function renderHelpPage() {
           specsHtml += `<div><span>${label}:</span> <span>${esc(rawValue)}</span></div>`
         }
         const badge = item.isSaved ? `<span style="color:var(--ok); font-size:12px;">(В библиотеке)</span>` : `<span style="color:var(--warn); font-size:12px;">(Черновик)</span>`
-        const saveBtn = item.isSaved ? '' : `<button class="btn-save" onclick="window.saveToLibrary('${item.id}')">💾 В библиотеку</button>`
+        const saveBtn = item.isSaved ? '' : `<button class="btn-save" data-safe-action="saveToLibrary" data-arg="${esc(item.id)}">💾 В библиотеку</button>`
 
         const thumbHtml = item.photoId ? `<img src="" class="card-thumbnail" data-photoid="${item.photoId}" loading="lazy" decoding="async" onclick="event.stopPropagation()">` : ''
 
@@ -676,7 +659,7 @@ function renderHelpPage() {
           <h3>${esc(displayBrand)} ${esc(item.model)} ${item.position ? `(${esc(item.position)})` : ''} ${badge}</h3>
           <div class="meta">${TYPE_NAMES[item.type]}</div>
           <div class="specs">${specsHtml}</div>
-          <div class="actions">${saveBtn}<button class="btn-edit" onclick="window.editItem('${item.id}')">Редактировать</button><button class="btn-danger" onclick="window.deleteItem('${item.id}')">Убрать со стола</button></div>
+          <div class="actions">${saveBtn}<button class="btn-edit" data-safe-action="editItem" data-arg="${esc(item.id)}">Редактировать</button><button class="btn-danger" data-safe-action="deleteItem" data-arg="${esc(item.id)}">Убрать со стола</button></div>
         </div>`
       }).join('')
 
@@ -746,7 +729,7 @@ function renderHelpPage() {
             <div class="builder-part-content"><div class="builder-part-type-line"><span>${esc(TYPE_NAMES[item.type] || 'Компонент')}</span>${item.position ? `<span>${esc(item.position)}</span>` : ''}</div>
               <h3>${esc(displayBrand || 'Без бренда')} ${esc(item.model || 'Без названия')}</h3>
               ${specsText}
-              <div class="builder-part-card-footer"><span class="builder-part-state ${inWorkspace ? 'is-active' : ''}"><i></i>${inWorkspace ? 'В текущей сборке' : 'В каталоге'}</span><div class="builder-part-actions">${compareSelectionMode ? renderCompareButton(item, comparedItemIds) : ''}<button class="builder-add-part-btn" onclick="window.addToWorkspaceFromLibrary('${item.id}')">${inWorkspace ? 'Добавить ещё раз' : 'В сборку'} <span>↗</span></button><button class="builder-edit-part-btn" onclick="window.editItem('${item.id}')" aria-label="Редактировать компонент">Изменить</button><button class="builder-delete-part-btn" title="Удалить из каталога" aria-label="Удалить компонент" onclick="window.deleteFromLibrary('${item.id}')">×</button></div></div>
+              <div class="builder-part-card-footer"><span class="builder-part-state ${inWorkspace ? 'is-active' : ''}"><i></i>${inWorkspace ? 'В текущей сборке' : 'В каталоге'}</span><div class="builder-part-actions">${compareSelectionMode ? renderCompareButton(item, comparedItemIds) : ''}<button class="builder-add-part-btn" data-safe-action="addToWorkspaceFromLibrary" data-arg="${esc(item.id)}">${inWorkspace ? 'Добавить ещё раз' : 'В сборку'} <span>↗</span></button><button class="builder-edit-part-btn" data-safe-action="editItem" data-arg="${esc(item.id)}" aria-label="Редактировать компонент">Изменить</button><button class="builder-delete-part-btn" title="Удалить из каталога" aria-label="Удалить компонент" data-safe-action="deleteFromLibrary" data-arg="${esc(item.id)}">×</button></div></div>
             </div>
           </article>`
         }).join('')
@@ -1163,12 +1146,14 @@ document.getElementById('customGsSelect').onchange = (e) => {
           <div class="build-cover-preview" id="buildCoverPreview">${build.coverPhotoId ? '' : '<span class="build-cover-placeholder" aria-hidden="true"><strong>MTB</strong><small>BUILD COVER</small></span>'}</div>
           <div class="build-header-copy"><div class="build-title">📁 ${esc(build.name)}</div>
           <div class="build-notes">${build.notes ? esc(build.notes) : 'Заметок нет.'}</div>
-          <div class="build-cover-actions"><button type="button" class="btn-primary" onclick="document.getElementById('buildCoverInput').click()">Выбрать обложку</button>${build.coverPhotoId ? '<button type="button" class="btn-danger" onclick="window.removeBuildCover(\'' + build.id + '\')">Убрать фото</button>' : ''}</div>
+          <div class="build-cover-actions"><button type="button" class="btn-primary" onclick="document.getElementById('buildCoverInput').click()">Выбрать обложку</button>${build.coverPhotoId ? '<button type="button" class="btn-danger" data-safe-action="removeBuildCover" data-arg="' + esc(build.id) + '">Убрать фото</button>' : ''}</div>
           <input id="buildCoverInput" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="window.saveBuildCover('${build.id}', this.files && this.files[0]).finally(() => { this.value = '' })"></div>
         </div>
 
         <div class="build-photo-scroll" id="buildPhotos"></div>
       `
+      const completenessParts = getBuildDetailParts(build)
+      html += renderBuildCompleteness(getBuildCompleteness(completenessParts))
       html += renderBuildInsights(summarizeBuild(build, getEffectiveEcosystem))
       html += renderBuildHistory(build, summarizeBuild, getEffectiveEcosystem)
 
@@ -1197,8 +1182,8 @@ document.getElementById('customGsSelect').onchange = (e) => {
 
       html += `
         <div class="actions" style="margin-top:20px; justify-content:center;">
-          <button class="btn-primary" onclick="window.loadBuildToCompat('${build.id}')">⚙️ Открыть в конфигураторе</button>
-          <button class="btn-danger" onclick="window.deleteBuild('${build.id}')">Удалить сборку</button>
+          <button class="btn-primary" data-safe-action="loadBuildToCompat" data-arg="${esc(build.id)}">⚙️ Открыть в конфигураторе</button>
+          <button class="btn-danger" data-safe-action="deleteBuild" data-arg="${esc(build.id)}">Удалить сборку</button>
         </div>
       `
 
@@ -1323,6 +1308,12 @@ document.getElementById('customGsSelect').onchange = (e) => {
       appState.currentTab = 'builder'; appState.builderSection = 'compatibility'; appState.libraryCategory = null; render()
     }
 
+    async function updateService(next) {
+      const normalized = normalizeStore(next)
+      await set(SERVICE_KEY, normalized)
+      serviceStore = normalized
+    }
+
     window.deleteBuild = async (id) => {
       if (!confirm('Удалить эту сборку?')) return
       const removed = builds.find(build => build.id === id)
@@ -1340,6 +1331,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
         alert('Не удалось удалить сборку. Данные не изменены.')
         return
       }
+      try { await updateService(removeBuildData(serviceStore, id)) } catch (error) { console.warn('[MTB Library] Не удалось очистить журнал сервиса', error) }
       for (const photoId of removedPhotoIds) await cleanupOrphanPhotos(photoId)
       window.renderBuildsTab()
     }
@@ -1377,7 +1369,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
 
     // JSON-экспорт без фотографий (фото доступны в ZIP-резервной копии).
     window.exportData = () => {
-      const data = backupService.createPayload(items, builds, groupsets)
+      const data = backupService.createPayload(items, builds, groupsets, serviceStore)
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a'); a.href = url
@@ -1391,7 +1383,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       try {
         if (!window.JSZip) throw new Error('Библиотека JSZip не загружена. Обновите страницу и повторите попытку.')
         const zip = new JSZip()
-        const data = backupService.createPayload(items, builds, groupsets)
+        const data = backupService.createPayload(items, builds, groupsets, serviceStore)
         const photos = await backupService.collectPhotos()
         zip.file('database.json', JSON.stringify(data, null, 2))
         const photoFolder = zip.folder('photos')
@@ -1471,7 +1463,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       await restoreService.replace({
         matches: key => typeof key === 'string' &&
           (key.startsWith('item_') || key.startsWith('photo_') ||
-           ['mbtb_builds', 'mbtb_groupsets', 'mbtb_current_build', 'mbtb_current_build_items', 'mbtb_schema_version'].includes(key)),
+           ['mbtb_builds', 'mbtb_groupsets', 'mbtb_current_build', 'mbtb_current_build_items', 'mbtb_schema_version', SERVICE_KEY].includes(key)),
         apply: async () => {
           builds = d.builds
           groupsets = d.groupsets
@@ -1482,6 +1474,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
           for (const photo of photos) await set(photo.key, photo.blob)
           await saveBuilds()
           await saveGroupsets()
+          await set(SERVICE_KEY, normalizeStore(d.service))
           await set('mbtb_current_build', {})
           await set('mbtb_current_build_items', [])
           await set('mbtb_schema_version', SCHEMA_VERSION)
@@ -1508,6 +1501,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
       items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
       builds = d.builds
       groupsets = d.groupsets
+      serviceStore = normalizeStore(d.service)
       currentBuild = {}
       currentBuildItems = []
       appState.currentTab = 'dashboard'
@@ -1647,7 +1641,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
           await restoreService.replace({
             matches: key => typeof key === 'string' &&
               (key.startsWith('item_') || key.startsWith('photo_') ||
-               ['mbtb_builds', 'mbtb_groupsets', 'mbtb_current_build', 'mbtb_current_build_items', 'mbtb_schema_version'].includes(key)),
+               ['mbtb_builds', 'mbtb_groupsets', 'mbtb_current_build', 'mbtb_current_build_items', 'mbtb_schema_version', SERVICE_KEY].includes(key)),
             apply: async () => {
             for (const it of d.items) await saveItem({ ...it, photoId: null })
             builds = d.builds.map(b => {
@@ -1657,6 +1651,7 @@ document.getElementById('customGsSelect').onchange = (e) => {
             groupsets = d.groupsets
             await saveBuilds()
             await saveGroupsets()
+            await set(SERVICE_KEY, normalizeStore(d.service))
             await set('mbtb_current_build', {})
             await set('mbtb_current_build_items', [])
             await set('mbtb_schema_version', SCHEMA_VERSION)
@@ -1716,7 +1711,7 @@ document.getElementById('cancelBtn').onclick = () => {
         const style = f.showIf ? 'display:none;' : '', hiddenAttr = f.showIf ? `data-show-if-key="${f.showIf.key}" data-show-if-val="${f.showIf.value}" style="${style}"` : ''
 
         const hintKey = HINTS[`${type}.${f.key}`] ? `${type}.${f.key}` : f.key
-        const hintIcon = HINTS[hintKey] ? `<span class="hint-icon" onclick="event.preventDefault(); event.stopPropagation(); window.showHint('${hintKey}')">?</span>` : ''
+        const hintIcon = HINTS[hintKey] ? `<span class="hint-icon" data-safe-action="showHint" data-arg="${esc(hintKey)}" data-stop-prop="1">?</span>` : ''
 
         if (f.type === 'select') {
           let optsHtml = ''
@@ -2012,4 +2007,28 @@ document.getElementById('cancelBtn').onclick = () => {
     }).catch(err => {
       console.error('MTB Library load error:', err)
       alert(`Не удалось безопасно загрузить базу данных: ${err.message || 'неизвестная ошибка'}. Не удаляй данные приложения.`)
+    })
+
+    // Safe delegated click handler for dynamic data-safe-action buttons (replaces inline onclick interpolations)
+    const SAFE_ACTIONS = {
+      openLibraryCategory: arg => window.openLibraryCategory?.(arg),
+      openWorkspaceCategory: arg => window.openWorkspaceCategory?.(arg),
+      openBuildDetails: arg => window.openBuildDetails?.(arg),
+      editItem: arg => window.editItem?.(arg),
+      saveToLibrary: arg => window.saveToLibrary?.(arg),
+      deleteItem: arg => window.deleteItem?.(arg),
+      addToWorkspaceFromLibrary: arg => window.addToWorkspaceFromLibrary?.(arg),
+      deleteFromLibrary: arg => window.deleteFromLibrary?.(arg),
+      removeBuildCover: arg => window.removeBuildCover?.(arg),
+      loadBuildToCompat: arg => window.loadBuildToCompat?.(arg),
+      deleteBuild: arg => window.deleteBuild?.(arg),
+      showHint: arg => window.showHint?.(arg)
+    }
+    window.uiDialogs = { showToast, appAlert, appConfirm }
+    document.addEventListener('click', event => {
+      const target = event.target?.closest?.('[data-safe-action]')
+      if (!target) return
+      if (target.dataset.stopProp) { event.preventDefault(); event.stopPropagation() }
+      const fn = SAFE_ACTIONS[target.dataset.safeAction]
+      if (typeof fn === 'function') fn(target.dataset.arg)
     })

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d10">
+  <meta name="theme-color" content="#0f1315">
   <title>МТБ Библиотека</title>
   <script src="./vendor/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,8 +16,11 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/consistency.css">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/ui2.css">
 </head>
 <body>
+  <div class="scene" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"><g class="scene-lines" fill="none" stroke-width="1.4"><ellipse cx="526" cy="466" rx="58" ry="46" opacity="0.18"/><ellipse cx="532" cy="462" rx="115" ry="92" opacity="0.18"/><ellipse cx="538" cy="458" rx="172" ry="138" opacity="0.18"/><ellipse cx="544" cy="454" rx="230" ry="184" opacity="0.18"/><ellipse cx="550" cy="450" rx="288" ry="230" opacity="0.53"/><ellipse cx="556" cy="446" rx="345" ry="276" opacity="0.18"/><ellipse cx="562" cy="442" rx="402" ry="322" opacity="0.18"/><ellipse cx="568" cy="438" rx="460" ry="368" opacity="0.18"/><ellipse cx="574" cy="434" rx="518" ry="414" opacity="0.18"/><ellipse cx="580" cy="430" rx="575" ry="460" opacity="0.53"/><ellipse cx="586" cy="426" rx="632" ry="506" opacity="0.18"/><ellipse cx="592" cy="422" rx="690" ry="552" opacity="0.18"/><ellipse cx="598" cy="418" rx="748" ry="598" opacity="0.18"/><ellipse cx="604" cy="414" rx="805" ry="644" opacity="0.18"/><ellipse cx="610" cy="410" rx="862" ry="690" opacity="0.53"/><ellipse cx="616" cy="406" rx="920" ry="736" opacity="0.18"/><ellipse cx="622" cy="402" rx="978" ry="782" opacity="0.18"/></g></svg></div>
   <header class="app-header">
     <div class="app-brand" role="button" tabindex="0" onclick="window.openAppSection('dashboard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.openAppSection('dashboard')}" style="cursor:pointer;">
       <div class="app-logo" aria-hidden="true">🚵</div>
@@ -32,13 +35,10 @@
 
   <div class="tabs" id="mainTabs" aria-hidden="true"></div>
   <div class="sub-tabs" id="subTabs" style="display:none;"></div>
+  <aside class="app-rail glass-rail" id="appRail" aria-label="Разделы"></aside>
+  <nav class="section-nav" id="sectionNav" aria-label="Пункты раздела" hidden></nav>
   <main id="main"></main>
-  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Основная навигация"><span class="mobile-nav-indicator" aria-hidden="true"></span>
-    <button class="mobile-nav-btn active" type="button" data-app-section="dashboard" onclick="window.openAppSection('dashboard')"><span class="mobile-nav-icon">⌂</span><span>Главная</span></button>
-    <button class="mobile-nav-btn" type="button" data-app-section="builder" onclick="window.openAppSection('builder')"><span class="mobile-nav-icon">⚙</span><span>Сборщик</span></button>
-    <button class="mobile-nav-btn" type="button" data-app-section="photos" onclick="window.openAppSection('photos')"><span class="mobile-nav-icon">▧</span><span>Фото</span></button>
-    <button class="mobile-nav-btn" type="button" data-app-section="tools" onclick="window.openAppSection('tools')"><span class="mobile-nav-icon">⌁</span><span>Инструменты</span></button>
-  </nav>
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Основная навигация"><span class="mobile-nav-indicator" aria-hidden="true"></span></nav>
   <button class="fab" id="fab">+</button>
 
   <dialog id="detailsComparisonDialog" class="details-comparison-dialog"><div class="details-comparison-dialog-head"><button type="button" class="builder-compare-cancel" data-action="close-details-comparison">Закрыть ×</button></div><div id="detailsComparisonContent"></div></dialog>

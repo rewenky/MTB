@@ -1,0 +1,140 @@
+/* MTB Library 3.5 — DESIGN SYSTEM / MOBILE-FIRST MONOCHROME
+   Visual direction: premium matte black + crisp white. “Liquid Glass” remains a future style note,
+   not a blanket blur/effect applied to every control. This layer is presentation-only. */
+:root {
+  color-scheme: dark;
+  --bg: #070707;
+  --card: #111111;
+  --surface: #151515;
+  --surface-1: #1b1b1b;
+  --surface-2: #222222;
+  --surface-3: #292929;
+  --surface-hover: #252525;
+  --text: #f7f7f7;
+  --text-soft: #d0d0d0;
+  --muted: #969696;
+  --text-faint: #707070;
+  --accent: #ffffff;
+  --ok: #b7e4c7;
+  --bad: #ff8585;
+  --warn: #f0d28b;
+  --unknown: #a4a4a4;
+  --border: #292929;
+  --line-soft: #202020;
+  --line-strong: #444444;
+  --radius-control: 12px;
+  --radius-card: 18px;
+  --shadow-card: 0 12px 28px rgba(0,0,0,.32);
+  --shadow-raised: 0 5px 0 #050505, 0 10px 24px rgba(0,0,0,.42);
+  --focus-ring: 0 0 0 3px rgba(255,255,255,.2);
+  --ui-heading: #f8f8f8;
+  --ui-copy: #c8c8c8;
+  --ui-muted: #929292;
+  --ui-divider: #292929;
+  --ui-surface-border: #292929;
+  --ui-hover: #1d1d1d;
+}
+html { background: var(--bg); scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+::selection { color: #000; background: #fff; }
+main#main { width: min(100%, 1440px); margin-inline:auto; padding-inline:clamp(14px,2.2vw,32px); }
+.app-header { position:sticky; top:0; z-index:30; background:rgba(7,7,7,.96); border-bottom:1px solid #242424; box-shadow:0 8px 22px rgba(0,0,0,.24); backdrop-filter:none; -webkit-backdrop-filter:none; }
+.app-header::after { display:none; }
+.app-logo { filter:grayscale(1); box-shadow:none!important; border:1px solid #333; border-radius:12px; background:#151515; }
+.app-brand h1 { color:#fff; font-weight:800; letter-spacing:-.7px; }
+.app-brand span,.header-status { color:#777; letter-spacing:1.1px; }
+.header-actions { gap:8px; }
+.header-glass-btn { border:1px solid #2b2b2b; border-radius:12px; background:#141414; color:#eee; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; min-height:42px; }
+.header-glass-btn:hover { background:#222; border-color:#555; box-shadow:none; transform:none; }
+.tabs { scrollbar-width:none; }
+.tab,.sub-tab { background:#131313; border:1px solid #292929; color:#aaa; border-radius:10px; min-height:42px; }
+.tab.active,.sub-tab.active { background:#fff; color:#050505; border-color:#fff; box-shadow:none; }
+.sub-tab { border-radius:9px; }
+#main :is(.card,.compat,.compat-group,.photo-card,.category-item,.build-header-box,.empty-state,.weight-box,.glass-surface,.dash-panel,.settings-panel,.tool-panel,.builder-current-config,.builder-system-card,.builder-recent-panel,.builder-garage-panel,.builder-project-card,.builder-part-card,.builder-library-group,.builder-library-hero,.photo-gallery-hero,.photo-gallery-empty,.settings-hero,.tools-hero,.technical-base,.tip-card,.calculator-card,.knowledge-card,.help-section,.build-compare-picker,.build-insights,.build-history-entry,.build-history-comparison,.dash-module-group,.dash-overview-panel,.dash-roadmap,.dash-custom-actions,.dash-quick-custom,.builder-overview-card,.builder-stat-card,.garage-stats>div) { background:#111; border:1px solid #262626; border-radius:var(--radius-card); box-shadow:var(--shadow-card); backdrop-filter:none; -webkit-backdrop-filter:none; color:var(--text); }
+#main :is(.card,.compat,.compat-group,.photo-card,.category-item,.build-header-box,.empty-state,.weight-box,.glass-surface,.dash-panel,.settings-panel,.tool-panel,.builder-current-config,.builder-system-card,.builder-recent-panel,.builder-garage-panel,.builder-project-card,.builder-part-card,.builder-library-group,.builder-library-hero,.photo-gallery-hero,.photo-gallery-empty,.settings-hero,.tools-hero,.technical-base,.tip-card,.calculator-card,.knowledge-card,.help-section,.build-compare-picker,.build-insights,.build-history-entry,.build-history-comparison,.dash-module-group,.dash-overview-panel,.dash-roadmap,.dash-custom-actions,.dash-quick-custom,.builder-overview-card,.builder-stat-card,.garage-stats>div):hover { border-color:#333; }
+#main :is(h1,h2,h3,h4,.card-title,.dash-panel-title,.settings-panel-head h3,.help-section h3,.tools-section-heading h3,.calculator-shell h2,.builder-system-card-head h4,.builder-section-heading h3,.builder-detail-heading h2,.photo-gallery-hero h2,.settings-hero h2,.tools-hero h2) { color:#f7f7f7; letter-spacing:-.35px; }
+#main :is(p,.meta,.empty-desc,.help-feature p,.help-faq p,.dash-panel-sub,.settings-panel-head p,.calculator-description,.builder-section-heading p,.builder-hero p,.tools-section-heading p,.tools-subheading p,.knowledge-note,.photo-gallery-hero p) { color:#a0a0a0; }
+#main :is(.btn-primary,.btn-edit,.btn-back,.btn-save,.builder-primary-action,.builder-secondary-action,.builder-config-button,.builder-add-from-detail,.builder-add-part-btn,.builder-edit-part-btn,.builder-delete-part-btn,.builder-text-link,.dash-module-button,.dash-glass-pill,.dash-quick-custom button,.dash-add-orb,.dash-planned-button,.dash-recent-open,.technical-tile,.groupset-add-choice,.help-nav-btn,.calculator-keypad button,.glass-select-trigger,.setting-check,.photo-viewer-close,.dash-project-link,.builder-garage-actions button) { min-height:44px; border-radius:12px; border:1px solid #303030; background:#171717; color:#eee; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; transition:background .15s ease,border-color .15s ease,transform .12s ease; }
+#main :is(button,.btn-primary,.btn-edit,.btn-back,.btn-save):hover:not(:disabled) { border-color:#555; background-color:#242424; box-shadow:none; transform:translateY(-1px); }
+#main :is(button,.btn-primary,.btn-edit,.btn-back,.btn-save):active:not(:disabled) { transform:translateY(0); box-shadow:none; }
+.btn-primary,.builder-primary-action { background:#f4f4f4!important; color:#050505!important; border-color:#f4f4f4!important; font-weight:750; }
+.btn-primary:hover:not(:disabled),.builder-primary-action:hover:not(:disabled) { background:#dcdcdc!important; color:#000!important; }
+.btn-edit,.builder-secondary-action { background:#171717!important; color:#eee!important; }
+.btn-danger { background:#190e0e; color:#ff9b9b; border:1px solid #482727; min-height:44px; border-radius:12px; }
+.btn-save { background:#111; color:#c7e8d2; border:1px solid #31513c; }
+.btn-back { background:#141414; color:#aaa; border:1px solid #292929; }
+#main :is(input,select,textarea,.preset-select,.calculator-field) { background:#0c0c0c; color:#f4f4f4; border:1px solid #303030; border-radius:11px; min-height:44px; box-shadow:none; }
+#main :is(input,select,textarea):focus { outline:none; border-color:#aaa; box-shadow:var(--focus-ring); }
+#main label { color:#aaa; }
+#main :is(.category-item,.builder-library-category,.menu-item,.builder-system-row,.builder-recent-item,.builder-project-card,.builder-part-card) { background:#121212; border-color:#292929; }
+#main :is(.category-item,.builder-library-category,.menu-item,.builder-system-row,.builder-recent-item,.builder-project-card,.builder-part-card):hover { background:#1c1c1c; border-color:#444; }
+#main :is(.category-count,.dash-pill,.builder-badge,.builder-stat-badge) { background:#eee; color:#080808; border-radius:7px; }
+#main :is(.summary-banner,.banner-ok,.banner-fail,.banner-warn) { border-radius:12px; background:#151515; }
+#main .banner-ok { color:var(--ok); border-color:#31513c; }
+#main .banner-fail { color:var(--bad); border-color:#482727; }
+#main .banner-warn { color:var(--warn); border-color:#514324; }
+#main .disclaimer { background:#1b1010; border-color:#4c2929; color:#ffaaaa; border-radius:12px; }
+#main .photo-card { overflow:hidden; }
+#main :is(.photo-grid-item,.card-thumbnail) { border-radius:10px; }
+#main .photo-filter-btn { min-height:40px; background:#141414; color:#aaa; border:1px solid #292929; border-radius:10px; }
+#main .photo-filter-btn.active { background:#fff; color:#000; border-color:#fff; }
+#main .photo-upload-area { background:#101010; border-color:#383838; border-radius:12px; }
+#main .empty-state { border-style:dashed; }
+#main .weight-box { background:#101010; }
+#main .torque-table th { color:#999; }
+#main .torque-table td,#main .torque-table th { border-color:#292929; }
+#main .builder-hero,#main .builder-studio-hero { background:#101010; border:1px solid #292929; box-shadow:var(--shadow-card); }
+#main :is(.builder-hero h2,.builder-studio-hero h2,.builder-hero-copy h2) { color:#fff; }
+#main :is(.builder-hero h2 em,.builder-hero-overline,.builder-hero-kicker,.builder-section-kicker,.builder-nav-label) { color:#bcbcbc; }
+#main :is(.builder-hero p,.builder-current-copy p,.builder-system-card-head p,.builder-detail-heading p) { color:#999; }
+/* Dashboard becomes a clean product home, not a wall of shiny controls. */
+.dashboard-redesign { gap:24px; }
+.dash-build-marker { color:#777!important; letter-spacing:1.5px!important; }
+.dash-command-stage { gap:16px; }
+.dash-hero-tile { border:1px solid #333!important; border-radius:24px!important; background:linear-gradient(135deg,#202020,#0d0d0d 65%)!important; box-shadow:var(--shadow-card)!important; }
+.dash-hero-tile:hover { border-color:#666!important; transform:translateY(-2px); }
+.dash-hero-orbit { background:#111!important; border:1px solid #3b3b3b!important; box-shadow:none!important; filter:grayscale(1); }
+.dash-hero-glint { display:none!important; }
+.dash-shortcut-column,.dash-module-group,.dash-roadmap,.dash-overview-panel { background:#101010!important; border:1px solid #252525!important; border-radius:20px!important; box-shadow:var(--shadow-card)!important; backdrop-filter:none!important; }
+.dash-glass-pill,.dash-module-button,.dash-quick-custom button,.dash-planned-button,.dash-add-orb { background:#171717!important; border:1px solid #292929!important; box-shadow:none!important; border-radius:12px!important; }
+.dash-glass-pill:hover,.dash-module-button:hover,.dash-quick-custom button:hover { background:#242424!important; border-color:#555!important; transform:translateY(-1px); }
+.dash-module-grid { gap:14px!important; }
+.dash-module-group-head { border-bottom:1px solid #252525; padding-bottom:12px; }
+.dash-group-number,.dash-section-kicker,.dash-shortcut-heading,.dash-custom-actions-head,.dash-directory-count,.dash-roadmap-status { color:#777!important; }
+.dash-planned-button { opacity:.58; }
+.dash-planned-tag { color:#888!important; }
+.dash-project-visual { background:#161616!important; border-color:#292929!important; }
+.dash-stats { border-top:1px solid #252525!important; }
+.dash-stat b { color:#fff!important; }
+.dash-stat span { color:#888!important; }
+.mobile-bottom-nav { background:rgba(10,10,10,.97)!important; border:1px solid #292929!important; box-shadow:0 10px 34px rgba(0,0,0,.55)!important; backdrop-filter:blur(14px)!important; -webkit-backdrop-filter:blur(14px)!important; border-radius:18px!important; }
+.mobile-nav-btn { color:#888!important; border-radius:12px!important; }
+.mobile-nav-btn.active { color:#fff!important; background:#242424!important; }
+.mobile-nav-icon { filter:grayscale(1); }
+.fab { background:#fff!important; color:#000!important; border:1px solid #fff!important; box-shadow:0 8px 24px rgba(0,0,0,.55)!important; }
+dialog { background:#111!important; border:1px solid #333!important; border-radius:20px!important; box-shadow:0 24px 80px rgba(0,0,0,.8)!important; }
+dialog::backdrop { background:rgba(0,0,0,.78)!important; backdrop-filter:blur(4px); }
+:focus-visible { outline:2px solid #eee!important; outline-offset:3px!important; }
+button:disabled { opacity:.48; cursor:not-allowed; }
+@media (max-width:760px) {
+  body { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+  .app-header { padding:12px 14px; }
+  .header-status { display:none; }
+  .header-glass-btn { min-height:40px; padding:7px 10px; font-size:12px; }
+  main#main { padding-inline:12px; }
+  #main :is(.card,.compat,.compat-group,.build-header-box,.settings-panel,.tool-panel) { padding:14px; }
+  #main :is(.actions,.form-actions) { gap:8px; }
+  #main :is(.actions,.form-actions) > button { flex:1 1 auto; }
+  .dash-command-stage { grid-template-columns:1fr!important; }
+  .dash-hero-tile { min-height:250px!important; }
+  .dash-module-grid,.dash-planned-grid { grid-template-columns:1fr!important; }
+  .dash-overview-bottom { grid-template-columns:1fr!important; }
+  .mobile-bottom-nav { bottom:calc(8px + env(safe-area-inset-bottom))!important; }
+  .fab { bottom:calc(86px + env(safe-area-inset-bottom))!important; right:16px!important; }
+}
+@media (min-width:761px) {
+  .mobile-bottom-nav { display:none!important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+}
