@@ -68,7 +68,10 @@ export function getOpenCall(sub) {
 
 export function openNavTarget(sub, target = globalThis.window) {
   const [fn, arg] = getOpenCall(sub)
-  if (target && typeof target[fn] === 'function') target[fn](arg)
+  if (target && typeof target[fn] === 'function') {
+    if (arg === undefined) target[fn]()
+    else target[fn](arg)
+  }
 }
 
 const esc = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
@@ -98,10 +101,12 @@ export function createShell({ doc = document, win = window } = {}) {
   const group = id => NAV_ITEMS.find(item => item.id === id)
 
   function onClick(event) {
-    const g = event.target.closest('[data-nav-group]')
-    if (g) { const item = group(g.dataset.navGroup); if (item) openNavTarget(item.home, win); return }
-    const s = event.target.closest('[data-nav-sub]')
-    if (s) openNavTarget(s.dataset.navSub, win)
+    const node = event.target && typeof event.target.closest === 'function' ? event.target : event.target?.parentElement
+    if (!node) return
+    const s = node.closest('[data-nav-sub]')
+    if (s) { event.preventDefault(); openNavTarget(s.dataset.navSub, win); return }
+    const g = node.closest('[data-nav-group]')
+    if (g) { event.preventDefault(); const item = group(g.dataset.navGroup); if (item) openNavTarget(item.home, win) }
   }
   for (const el of [rail, tabbar, sub]) if (el) el.addEventListener('click', onClick)
 

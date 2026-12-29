@@ -1,4 +1,4 @@
-const CACHE = 'mtb-library-stage4-0-4-palette'
+const CACHE = 'mtb-library-stage4-0-6-hornet'
 const FONT_CACHE = 'mtb-library-fonts-v1'
 const ASSETS = [
   './',

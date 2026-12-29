@@ -11,16 +11,108 @@ function save(storage, value) { try { storage.setItem(KEY, JSON.stringify(value)
 function schema(r) {
   const g = r.input, a = g.hta * Math.PI / 180, R = r.radius, sa = g.sta * Math.PI / 180
   const P = (x, y) => `${x.toFixed(1)},${(-y).toFixed(1)}`
-  const T = [g.reach, g.stack], HB = [T[0] + 125 * Math.cos(a), T[1] - 125 * Math.sin(a)]
-  const F = [r.frontX, g.drop], Rr = [-r.rearX, g.drop], S = [-480 * Math.cos(sa), 480 * Math.sin(sa)], BB = [0, 0]
-  const minX = -r.rearX - R - 30, maxX = r.frontX + R + 30, minY = -(g.stack + 120), h = g.stack + 120 + (R - g.drop) + 30
-  const line = (p, q, w = 4) => `<path d="M${P(...p)} L${P(...q)}" stroke-width="${w}" vector-effect="non-scaling-stroke"/>`
-  return `<svg class="geo-svg" viewBox="${minX} ${minY} ${maxX - minX} ${h}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Схема геометрии рамы">
-    <g stroke="rgba(255,255,255,.85)"><circle cx="${F[0]}" cy="${-F[1]}" r="${R}" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="${Rr[0]}" cy="${-Rr[1]}" r="${R}" stroke-width="3" vector-effect="non-scaling-stroke"/></g>
-    <g class="geo-frame">${line(BB, Rr)}${line(BB, S)}${line(S, T)}${line(T, HB)}${line(BB, HB)}${line(Rr, S, 3)}</g>
-    <path d="M${P(...HB)} L${P(...F)}" stroke="rgba(255,255,255,.85)" stroke-width="5" vector-effect="non-scaling-stroke"/>
-    <g class="geo-guides" stroke-dasharray="6 6" stroke-width="1.5" vector-effect="non-scaling-stroke"><path d="M${P(0, 0)} L${P(g.reach, 0)}"/><path d="M${P(g.reach, 0)} L${P(...T)}"/></g>
-    <circle cx="0" cy="0" r="14" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`
+  const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]
+
+  // Core geometry points (mm, Y up)
+  const BB = [0, 0]
+  const T = [g.reach, g.stack] // head tube top
+  const HT_LEN = 122
+  const HB = [T[0] + HT_LEN * Math.cos(a), T[1] - HT_LEN * Math.sin(a)] // head tube bottom
+  const F = [r.frontX, g.drop] // front axle
+  const Rr = [-r.rearX, g.drop] // rear axle
+
+  // Seat tube (aggressive low hardtail standover ~440mm like Dartmoor Hornet Pro)
+  const ST_LEN = 435
+  const ST_TOP = [-ST_LEN * Math.cos(sa), ST_LEN * Math.sin(sa)]
+  const ST_TT = lerp(BB, ST_TOP, 0.86) // top tube junction
+  const ST_GUSSET = lerp(BB, ST_TOP, 0.72) // seat-tube reinforcement gusset
+
+  // Fork split: crown -> stanchions -> lowers -> axle
+  const CROWN = lerp(HB, F, 0.08)
+  const LOWERS = lerp(HB, F, 0.44)
+  // Trail stem + slight riser handlebar
+  const STEM_TOP = [T[0] - 26 * Math.cos(a), T[1] + 26 * Math.sin(a)]
+  const BAR = [STEM_TOP[0] + 40, STEM_TOP[1] + 22]
+
+  // Dropper seatpost + trail saddle
+  const POST_LEN = 195
+  const SADDLE = [ST_TOP[0] - POST_LEN * Math.cos(sa), ST_TOP[1] + POST_LEN * Math.sin(sa)]
+
+  // Ground line & viewBox
+  const groundY = g.drop - R
+  const minX = -r.rearX - R - 40
+  const maxX = r.frontX + R + 40
+  const minY = -(Math.max(g.stack, SADDLE[1]) + 90)
+  const h = (Math.max(g.stack, SADDLE[1]) + 90) - groundY + 34
+
+  const wheel = (cx, cy, rotorR) => {
+    const tireOuter = R
+    const rimR = R - 56
+    const hubR = 16
+    const spokes = [0, 45, 90, 135, 180, 225, 270, 315].map(deg => {
+      const rad = deg * Math.PI / 180
+      return `<line x1="${(cx + Math.cos(rad) * hubR).toFixed(1)}" y1="${(-cy + Math.sin(rad) * hubR).toFixed(1)}" x2="${(cx + Math.cos(rad) * (rimR - 4)).toFixed(1)}" y2="${(-cy + Math.sin(rad) * (rimR - 4)).toFixed(1)}"/>`
+    }).join('')
+    return `<g class="geo-wheel">
+      <circle cx="${cx.toFixed(1)}" cy="${(-cy).toFixed(1)}" r="${tireOuter}" fill="none" stroke="rgba(18,22,25,.92)" stroke-width="46"/>
+      <circle cx="${cx.toFixed(1)}" cy="${(-cy).toFixed(1)}" r="${tireOuter}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="46" stroke-dasharray="18 22"/>
+      <circle cx="${cx.toFixed(1)}" cy="${(-cy).toFixed(1)}" r="${(rimR + 4).toFixed(1)}" fill="none" stroke="rgba(142,155,161,.65)" stroke-width="10"/>
+      <g stroke="rgba(255,255,255,.18)" stroke-width="2">${spokes}</g>
+      <circle cx="${cx.toFixed(1)}" cy="${(-cy).toFixed(1)}" r="${rotorR}" fill="none" stroke="rgba(220,232,236,.42)" stroke-width="4" stroke-dasharray="10 6"/>
+      <circle cx="${cx.toFixed(1)}" cy="${(-cy).toFixed(1)}" r="${hubR}" fill="rgba(23,29,32,.95)" stroke="rgba(220,232,236,.75)" stroke-width="3"/>
+    </g>`
+  }
+
+  // Hydroformed Dartmoor Hornet Pro–inspired gusset near head tube / down tube
+  const DT_TOP = lerp(T, HB, 0.78)
+  const TT_FRONT = lerp(T, HB, 0.24)
+  const GUSSET_A = lerp(TT_FRONT, ST_TT, 0.16)
+  const GUSSET_B = lerp(DT_TOP, BB, 0.12)
+  const STAY_JOIN = lerp(BB, ST_TOP, 0.80)
+
+  return `<svg class="geo-svg" viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${(maxX - minX).toFixed(1)} ${h.toFixed(1)}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Схема геометрии хардтейла (силуэт Hornet Pro)">
+    <line x1="${(minX + 18).toFixed(1)}" y1="${(-groundY).toFixed(1)}" x2="${(maxX - 18).toFixed(1)}" y2="${(-groundY).toFixed(1)}" stroke="rgba(220,232,236,.16)" stroke-width="3"/>
+    ${wheel(Rr[0], Rr[1], 88)}
+    ${wheel(F[0], F[1], 100)}
+    <!-- Drivetrain: cassette, chainring, crank -->
+    <circle cx="${Rr[0].toFixed(1)}" cy="${(-Rr[1]).toFixed(1)}" r="54" fill="rgba(23,29,32,.4)" stroke="rgba(196,205,209,.38)" stroke-width="8"/>
+    <path d="M${P(Rr[0], Rr[1] + 54)} L${P(0, 62)} M${P(Rr[0], Rr[1] - 54)} L${P(0, -62)}" stroke="rgba(196,205,209,.3)" stroke-width="4"/>
+    <!-- Fork: crown, stanchions, lowers -->
+    <path d="M${P(...CROWN)} L${P(...LOWERS)}" stroke="rgba(229,185,92,.85)" stroke-width="26"/>
+    <path d="M${P(...LOWERS)} L${P(...F)}" stroke="rgba(237,241,242,.92)" stroke-width="36"/>
+    <path d="M${P(HB[0], HB[1])} L${P(...CROWN)}" stroke="rgba(44,57,63,.98)" stroke-width="38"/>
+    <!-- Cockpit: stem & riser bar -->
+    <path d="M${P(...T)} L${P(...STEM_TOP)} L${P(...BAR)}" stroke="rgba(220,232,236,.85)" stroke-width="18"/>
+    <circle cx="${BAR[0].toFixed(1)}" cy="${(-BAR[1]).toFixed(1)}" r="13" fill="rgba(94,168,155,.9)"/>
+    <!-- Dropper post & aggressive trail saddle -->
+    <path d="M${P(...ST_TOP)} L${P(...SADDLE)}" stroke="rgba(23,29,32,.95)" stroke-width="20"/>
+    <path d="M${P(SADDLE[0] - 58, SADDLE[1] + 10)} Q${P(SADDLE[0], SADDLE[1] + 2)} ${P(SADDLE[0] + 68, SADDLE[1] + 6)}" stroke="rgba(237,241,242,.92)" stroke-width="18"/>
+    <!-- Frame silhouette (Hornet Pro–style aggressive hardtail) -->
+    <g class="geo-frame">
+      <!-- Hydroformed gusset -->
+      <path d="M${P(...ST_GUSSET)} L${P(...ST_TT)} L${P(...lerp(ST_TT, TT_FRONT, 0.14))} Z" fill="rgba(94,168,155,.32)" stroke="none"/>
+      <path d="M${P(...TT_FRONT)} L${P(...GUSSET_A)} L${P(...GUSSET_B)} L${P(...DT_TOP)} Z" fill="rgba(94,168,155,.28)" stroke="none"/>
+      <!-- Chainstays & seatstays -->
+      <path d="M${P(...BB)} L${P(...Rr)}" stroke="var(--accent, #5ea89b)" stroke-width="22"/>
+      <path d="M${P(...Rr)} L${P(...STAY_JOIN)}" stroke="var(--accent, #5ea89b)" stroke-width="17"/>
+      <!-- Seat tube -->
+      <path d="M${P(...BB)} L${P(...ST_TOP)}" stroke="var(--accent, #5ea89b)" stroke-width="26"/>
+      <!-- Aggressive sloping top tube & beefy down tube -->
+      <path d="M${P(...ST_TT)} L${P(...TT_FRONT)}" stroke="var(--accent, #5ea89b)" stroke-width="28"/>
+      <path d="M${P(...BB)} L${P(...DT_TOP)}" stroke="var(--accent, #5ea89b)" stroke-width="40"/>
+      <!-- Tapered head tube -->
+      <path d="M${P(...T)} L${P(...HB)}" stroke="rgba(94,168,155,1)" stroke-width="44"/>
+    </g>
+    <!-- Chainring & crank arm -->
+    <circle cx="0" cy="0" r="64" fill="rgba(23,29,32,.85)" stroke="rgba(237,241,242,.72)" stroke-width="8"/>
+    <path d="M0,0 L${P(58, -110)}" stroke="rgba(237,241,242,.9)" stroke-width="18"/>
+    <circle cx="0" cy="0" r="18" fill="rgba(237,241,242,.9)"/>
+    <!-- Reach & Stack guides -->
+    <g class="geo-guides" stroke="rgba(229,185,92,.45)" stroke-dasharray="10 10" stroke-width="3">
+      <path d="M${P(0, 0)} L${P(g.reach, 0)}"/>
+      <path d="M${P(g.reach, 0)} L${P(...T)}"/>
+    </g>
+  </svg>`
 }
 
 function outputs(r) {
