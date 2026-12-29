@@ -357,3 +357,70 @@ main#main.screen-enter > *:nth-child(n+5) { animation-delay: .16s; }
     bottom: 28px !important;
   }
 }
+
+/* ---------- 4.0.7: Comfortable inner padding & breathing room ---------- */
+#main :is(.card, .compat, .compat-group, .build-header-box, .settings-panel, .tool-panel, .help-section, .dash-custom-actions, .dash-module-group, .dash-roadmap, .builder-recent-panel, .builder-garage-panel, .builder-project-card) {
+  padding: 18px 20px !important;
+}
+#main .dash-overview-panel .dash-panel-head {
+  padding: 18px 20px 14px !important;
+}
+#main .dash-overview-panel .dash-stats {
+  padding: 0 20px 20px !important;
+  gap: 10px !important;
+}
+#main .dash-overview-panel .dash-recent {
+  padding: 0 20px 16px !important;
+}
+#main .dash-overview-panel .dash-recent-open {
+  width: calc(100% - 40px) !important;
+  margin: 0 20px 18px !important;
+}
+#main .dash-stat {
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+}
+#main .dash-project {
+  margin: 0 20px 16px !important;
+  padding: 14px 16px !important;
+  gap: 14px !important;
+}
+#main .dash-empty {
+  padding: 12px 20px 20px !important;
+}
+#main .geo-draw {
+  padding: 18px !important;
+}
+#main .geo-stat {
+  padding: 14px 16px !important;
+  gap: 4px !important;
+}
+#main .geo-calc,
+#main .geo-controls {
+  padding: 18px 20px !important;
+}
+#main .builder-overview-stat {
+  padding: 14px 16px !important;
+}
+#main .builder-part-card {
+  padding: 14px 16px !important;
+  gap: 14px !important;
+}
+#main .dash-module-button,
+#main .dash-planned-button {
+  padding: 12px 14px !important;
+}
+#main .dash-glass-pill {
+  padding: 12px 16px !important;
+}
+@media (max-width: 720px) {
+  #main :is(.card, .compat, .compat-group, .build-header-box, .settings-panel, .tool-panel, .help-section, .dash-custom-actions, .dash-module-group, .dash-roadmap, .builder-recent-panel, .builder-garage-panel, .builder-project-card) {
+    padding: 16px !important;
+  }
+  #main .dash-overview-panel .dash-panel-head { padding: 16px 16px 12px !important; }
+  #main .dash-overview-panel .dash-stats { padding: 0 16px 16px !important; }
+  #main .dash-overview-panel .dash-recent { padding: 0 16px 14px !important; }
+  #main .dash-overview-panel .dash-recent-open { width: calc(100% - 32px) !important; margin: 0 16px 16px !important; }
+  #main .dash-project { margin: 0 16px 14px !important; padding: 12px 14px !important; }
+  #main .dash-stat, #main .geo-stat, #main .builder-overview-stat { padding: 12px 14px !important; }
+}

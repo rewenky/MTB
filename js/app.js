@@ -540,7 +540,7 @@ function renderWorkspaceCategories() {
       const shortcutCards = getMobileHomeCards().map(id => HOME_CARDS.find(card => card.id === id)).filter(Boolean)
       const shortcutsHtml = shortcutCards.map(card => `<button class="dash-glass-pill" type="button" data-dashboard-action="${card.id}"><span class="dash-glass-pill-icon">${card.icon}</span><span class="dash-glass-pill-copy"><strong>${card.title}</strong><small>${card.description}</small></span><span class="dash-glass-pill-arrow" aria-hidden="true">↗</span></button>`).join('')
       // Responsive touch profile: (max-width: 900px) and (orientation: portrait) and (pointer: coarse).
-      // Release marker rendered by the home module: MTB LIBRARY 4.0.6 · STAGE 4.0 · FAB NAV & HORNET SILHOUETTE.
+      // Release marker rendered by the home module: MTB LIBRARY 4.0.7 · STAGE 4.0 · SCALE HORNET & SPACING.
       main.innerHTML = renderDashboardDesign({ items, builds, savedCount, latestBuild, recentItems, recentHtml, shortcutsHtml, quickHtml, backupReminder: backupReminderHtml(), esc })
       hydrateBuildCoverImages(main, get, setBlobImage).catch(error => console.warn('[MTB Library] Не удалось загрузить обложку главного экрана', error))
       bindDashboardActions(main, {
