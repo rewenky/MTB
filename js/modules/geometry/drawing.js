@@ -54,7 +54,7 @@ const disc = (c, r, fill, stroke = 'none', width = 0) =>
 const line = (pts, stroke, width, extra = '') => `<path d="M${pts.map(xy).join(' L')}" fill="none" stroke="${stroke}" stroke-width="${width}"${extra}/>`
 const shape = (pts, fill, stroke = 'rgba(6,10,12,.55)', width = 3) => `<path d="M${pts.map(xy).join(' L')} Z" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`
 
-const DARK = '#262e33', BLACK = '#14191c', SILVER = '#c3cdd1', STEEL = '#8d999e', GOLD = '#d4a64c'
+const DARK = '#262e33', BLACK = '#14191c', SILVER = '#c3cdd1', STEEL = '#8d999e'
 const FRAME = 'var(--accent, #5ea89b)'
 
 function wheel(c, R, rim) {
@@ -114,15 +114,22 @@ export function renderBike(r) {
 
   // --- трансмиссия: цепь стоит на средней звезде кассеты
   const cogR = Math.max(smallR, Math.min(largeR, cogRadius(21)))
-  const upper = [rear[0] + 14, rear[1] - cogR - 38]
-  const lower = [rear[0] + 58, upper[1] - 82]
-  const pulley = 24
+  const at = (x, y) => [rear[0] + x, rear[1] + y]
+  const upper = at(24, -104), lower = at(60, -204)
+  const upperR = 24, lowerR = 28
   const top = tangent(rear, cogR, BB, ringR, 1)
-  const bottom = tangent(BB, ringR, lower, pulley, -1)
-  const chainPath = `M${xy(top[0])} L${xy(top[1])} A${ringR.toFixed(1)} ${ringR.toFixed(1)} 0 0 1 ${xy(bottom[0])} L${xy(bottom[1])}` +
-    ` Q${xy([lower[0] - 40, lower[1] - 4])} ${xy([upper[0] + pulley, upper[1]])}` +
-    ` Q${xy([upper[0] - 4, upper[1] + pulley + 14])} ${xy([rear[0] - cogR * 0.7, rear[1] - cogR * 0.72])}` +
-    ` A${cogR.toFixed(1)} ${cogR.toFixed(1)} 0 0 1 ${xy(top[0])}`
+  const bottom = tangent(BB, ringR, lower, lowerR, 1)
+  const arc = (c, radius, from, to) => Array.from({ length: 13 }, (_, i) => polar(c, radius, (from + (to - from) * i / 12) * Math.PI / 180))
+  const deg = (p, c) => Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI
+  const ringOut = deg(bottom[0], BB)
+  const lowerIn = deg(bottom[1], lower)
+  const chainPath = 'M' + [
+    top[0],
+    ...arc(BB, ringR, deg(top[1], BB), ringOut > deg(top[1], BB) ? ringOut - 360 : ringOut),
+    ...arc(lower, lowerR, lowerIn, lowerIn > -160 ? lowerIn - (lowerIn + 160) : lowerIn),
+    ...arc(upper, upperR, -12, 100),
+    ...arc(rear, cogR, 222, deg(top[0], rear))
+  ].map(xy).join(' L')
 
   const cassette = [1, 0.86, 0.72, 0.6, 0.5, 0.41, 0.33, 0.25].map((k, i) => {
     const rad = smallR + (largeR - smallR) * k
@@ -160,14 +167,32 @@ export function renderBike(r) {
     disc(BB, 27, DARK, STEEL, 4) +
     disc(rear, 22, FRAME, 'rgba(6,10,12,.55)', 3)
 
-  // --- вилка: короны, 36 мм ноги, штаны
-  const legBottom = add(front, u, 22)
+  // --- вилка: t - вверх по ноге от оси, s - вперёд поперёк неё
+  const len = L.legLength, off = g.off
+  const f = (t, s) => add(add(front, u, -t), n, s)
+  const at2 = (t, s) => xy(f(t, s))
+  const lt = Math.min(335, len - 70) // верх штанов
+  const part = (d, fill, stroke = '#5d6970', width = 3) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`
   const fork =
-    shape([add(add(crown, n, -30), u, -22), add(add(legTop, n, 24), u, -24), add(add(legTop, n, 22), u, 22), add(add(crown, n, -26), u, 20)], DARK, STEEL, 3) +
-    tube(add(legTop, u, -26), lowersTop, 36, 36, GOLD) +
-    tube(lowersTop, legBottom, 52, 44, DARK) +
-    tube(add(lowersTop, u, -6), add(lowersTop, u, 10), 54, 54, BLACK, { shine: false }) +
-    disc(front, 14, SILVER, BLACK, 5)
+    // арка-усилитель перед ногой
+    part(`M${at2(lt - 112, 18)} Q${at2(lt - 70, 50)} ${at2(lt - 26, 46)} Q${at2(lt - 10, 44)} ${at2(lt - 10, 22)} Z`, '#1b2125') +
+    // верхние трубы: чёрное анодирование
+    tube(f(lt, 0), f(len - 8, 0), 36, 36, '#30383d') +
+    line([f(lt + 16, 9), f(len - 30, 9)], 'rgba(255,255,255,.4)', 4) +
+    // штаны: расширяются к пыльникам, внизу лапка под ось
+    part(`M${at2(lt, -28)} L${at2(lt, 28)} Q${at2(lt - 40, 27)} ${at2(lt - 90, 23)} L${at2(44, 21)} Q${at2(16, 27)} ${at2(-8, 22)} Q${at2(-30, 10)} ${at2(-22, -12)} Q${at2(-10, -26)} ${at2(22, -22)} L${at2(lt - 90, -22)} Q${at2(lt - 34, -24)} ${at2(lt, -28)} Z`, '#20272b') +
+    line([f(44, 11), f(lt - 24, 14)], 'rgba(255,255,255,.17)', 6) +
+    line([f(lt * 0.34, -3), f(lt * 0.76, -3)], FRAME, 9) +
+    // грязесъёмники
+    tube(f(lt - 2, 0), f(lt + 15, 0), 54, 48, '#0d1113', { shine: false }) +
+    line([f(lt + 3, -25), f(lt + 3, 25)], '#6b767d', 3) +
+    // корона: одна плавная деталь от штока к ноге
+    part(`M${at2(len + 20, -off - 31)} Q${at2(len + 25, -off / 2)} ${at2(len + 22, 16)} Q${at2(len + 20, 27)} ${at2(len + 4, 25)} L${at2(len - 22, 22)} Q${at2(len - 31, 2)} ${at2(len - 20, -20)} Q${at2(len - 13, -off / 2 - 8)} ${at2(len - 24, -off - 28)} Q${at2(len - 28, -off - 34)} ${at2(len + 20, -off - 31)} Z`, '#242c31') +
+    line([f(len + 12, -off - 20), f(len + 10, 12)], 'rgba(255,255,255,.18)', 5) +
+    tube(f(len + 21, 0), f(len + 33, 0), 27, 22, '#77848b', { shine: false }) +
+    // ось и рычаг
+    disc(front, 17, '#3a4349', SILVER, 4) + disc(front, 7, BLACK) +
+    line([front, f(-4, -34)], SILVER, 7)
 
   // --- кокпит
   const spacer = add(headTop, u, -31)
@@ -203,6 +228,29 @@ export function renderBike(r) {
     `<path d="M${xy(leverPivot)} Q${xy(add(clamp, n, 150))} ${xy(add(legTop, n, 30))} Q${xy(add(lowersTop, n, -34))} ${xy(frontCaliperAt)}" fill="none" stroke="#0b0f11" stroke-width="7"/>` +
     `<path d="M${xy(leverPivot)} Q${xy(add(headTop, n, 120))} ${xy(mix(dtTop, BB, 0.12))}" fill="none" stroke="#0b0f11" stroke-width="7"/>`
 
+  // --- переключатель: петух, верхний узел, параллелограмм и длинная лапка
+  const bolt = at(-14, -36), knuckle = at(-30, -62), pivot = at(8, -94)
+  const pulleyWheel = (c, radius) =>
+    disc(c, radius - 3, '#1b2124') +
+    disc(c, radius, 'none', SILVER, 7).replace('stroke-width="7"', `stroke-width="7" stroke-dasharray="${(radius * 0.26).toFixed(1)} ${(radius * 0.26).toFixed(1)}"`)
+  const pc = (x, y) => xy(at(x, y))
+  const derailleur =
+    shape([at(-9, 6), at(11, 2), at(-2, -40), at(-22, -44), at(-24, -30)], '#3a4349', STEEL) +
+    disc(bolt, 11, SILVER, BLACK, 3) +
+    // верхний узел и два звена параллелограмма
+    tube(bolt, knuckle, 28, 34, '#2b3338') +
+    tube([knuckle[0] - 2, knuckle[1] + 6], [pivot[0] - 4, pivot[1] + 16], 17, 17, '#49545a') +
+    tube([knuckle[0] - 6, knuckle[1] - 16], [pivot[0] - 16, pivot[1] - 6], 15, 15, '#30383e') +
+    disc(knuckle, 19, '#242b30', STEEL, 3) + disc(knuckle, 6, SILVER) +
+    pulleyWheel(upper, upperR) + pulleyWheel(lower, lowerR)
+  // наружная щека лапки рисуется поверх цепи
+  const cage =
+    `<path d="M${pc(-4, -82)} Q${pc(24, -82)} ${pc(36, -100)} Q${pc(42, -118)} ${pc(46, -140)} L${pc(72, -196)} Q${pc(78, -216)} ${pc(60, -219)} Q${pc(46, -220)} ${pc(43, -202)} L${pc(22, -140)} Q${pc(14, -120)} ${pc(0, -112)} Q${pc(-18, -100)} ${pc(-4, -82)} Z" fill="#232a2f" stroke="#6b767d" stroke-width="3"/>` +
+    line([at(22, -108), at(58, -196)], 'rgba(255,255,255,.16)', 5) +
+    // корпус муфты и болты роликов
+    disc(pivot, 19, '#2f383e', STEEL, 3) + disc(pivot, 7, SILVER) +
+    disc(upper, 7, SILVER, BLACK, 2) + disc(lower, 7, SILVER, BLACK, 2)
+
   const topY = Math.max(grip[1], saddle[1] + 12) + 60
   const minX = rear[0] - R - 40
   const maxX = front[0] + R + 40
@@ -222,12 +270,10 @@ export function renderBike(r) {
     ${frame}
     ${cassette}
     ${chainring}
+    ${derailleur}
     <path d="${chainPath}" fill="none" stroke="${STEEL}" stroke-width="10"/>
     <path d="${chainPath}" fill="none" stroke="${BLACK}" stroke-width="3.5" stroke-dasharray="6 6.7"/>
-    ${line([rear, [rear[0] - 6, rear[1] - 44], upper], DARK, 30)}
-    ${tube(upper, lower, 24, 18, DARK)}
-    ${disc(upper, pulley, BLACK, SILVER, 4)}${disc(upper, 7, SILVER)}
-    ${disc(lower, pulley, BLACK, SILVER, 4)}${disc(lower, 7, SILVER)}
+    ${cage}
     ${crankArm(-Math.PI * 0.4, SILVER)}
     ${disc(BB, 15, DARK, SILVER, 4)}
     ${cockpit}
