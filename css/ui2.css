@@ -56,7 +56,7 @@ body { color: var(--text); position: relative; min-height: 100vh; }
 .app-header, main#main, .section-nav, .tabs { position: relative; z-index: 1; }
 
 /* ---------- Каркас ---------- */
-.app-header { position: sticky; z-index: 30; background: rgba(15, 19, 21, .78)!important; -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); border-bottom: 1px solid var(--border)!important; box-shadow: none!important; }
+.app-header { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); background: rgba(15, 19, 21, .78)!important; -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); border-bottom: 1px solid var(--border)!important; box-shadow: none!important; }
 .app-logo { filter: none!important; background: var(--glass-fill)!important; border: 1px solid var(--line-strong)!important; }
 .app-brand h1 { color: var(--ui-heading)!important; }
 .app-brand span, .header-status { color: var(--text-faint)!important; }
