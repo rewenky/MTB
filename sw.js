@@ -1,4 +1,4 @@
-const CACHE = 'mtb-library-stage4-0-8-geometry'
+const CACHE = 'mtb-library-stage4-0-10-pwa'
 const FONT_CACHE = 'mtb-library-fonts-v1'
 const ASSETS = [
   './',
@@ -13,6 +13,8 @@ const ASSETS = [
   './js/storage/photo-thumbnails.js',
   './manifest.json',
   './icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './assets/enduro-bike.webp',
   './vendor/jszip.min.js',
   './css/themes.css',
