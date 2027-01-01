@@ -1,4 +1,4 @@
-const CACHE = 'mtb-library-stage4-0-7-spacing'
+const CACHE = 'mtb-library-stage4-0-8-geometry'
 const FONT_CACHE = 'mtb-library-fonts-v1'
 const ASSETS = [
   './',
@@ -7,6 +7,7 @@ const ASSETS = [
   './js/modules/shell/nav.js',
   './js/modules/geometry/calc.js',
   './js/modules/geometry/screen.js',
+  './js/modules/geometry/drawing.js',
   './js/modules/service/logic.js',
   './js/modules/service/screen.js',
   './js/storage/photo-thumbnails.js',
