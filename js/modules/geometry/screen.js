@@ -32,7 +32,7 @@ export function renderGeometryLab({ main, storage = globalThis.localStorage }) {
     <section class="tool-screen geo-screen">
       <header class="screen-head"><div><h2>Geometry Lab</h2><p>Меняйте числа и сразу смотрите схему рамы и расчётные параметры. Значения сохраняются на этом устройстве.</p></div><button type="button" class="btn-edit" id="geoReset">Сбросить</button></header>
       <div class="geo-layout">
-        <div class="geo-left"><div class="geo-draw glass-surface" id="geoDraw">${renderBike(r0)}</div><div class="geo-stats" id="geoStats">${outputs(r0)}</div></div>
+        <div class="geo-draw glass-surface" id="geoDraw">${renderBike(r0)}</div>
         <div class="geo-controls glass-surface">
           <h3>Рама и вилка</h3>${SLIDERS.map(([key, label, unit]) => slider(key, label, unit, state[key])).join('')}
           <label class="geo-field">Размер колеса<select id="geoWheel"><option value="26">26"</option><option value="27.5">27,5"</option><option value="29">29"</option></select></label>
@@ -40,6 +40,7 @@ export function renderGeometryLab({ main, storage = globalThis.localStorage }) {
           <label class="geo-field">Кассета<select id="geoCogs">${['10-52', '11-51', '10-50', '11-46'].map(c => `<option value="${c}">${c.replace('-', '–')}T</option>`).join('')}</select></label>
           ${slider('rpm', 'Каденс', ' об/мин', state.rpm)}
         </div>
+        <div class="geo-stats" id="geoStats">${outputs(r0)}</div>
       </div>
       <div class="geo-calcs">
         <section class="geo-calc glass-surface"><h3>Sag подвески</h3><label>Ход, мм<input id="sagTravel" inputmode="decimal" value="160"></label><label>Проседание под вами, мм<input id="sagValue" inputmode="decimal" value="44"></label>
