@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calculateGeometry, calculateSag, estimateChainLinks, normalizeGeometry, GEO_DEFAULTS } from './calc.js'
+import { calculateGeometry, calculateSag, estimateChainLinks, evenLinks, normalizeGeometry, GEO_DEFAULTS } from './calc.js'
 
 test('расчёт геометрии даёт правдоподобные значения для эндуро-рамы', () => {
   const r = calculateGeometry(GEO_DEFAULTS)
@@ -41,4 +41,5 @@ test('sag и длина цепи', () => {
   const links = estimateChainLinks(437, 32, 52)
   assert.ok(links > 100 && links < 130, `звеньев ${links}`)
   assert.equal(estimateChainLinks(0, 32, 52), null)
+  assert.equal(evenLinks(links), 114)
 })

@@ -54,8 +54,12 @@ export function calculateSag(travel, sag) {
 }
 
 /** Приближённая длина цепи в звеньях по формуле для шага 12,7 мм. */
+export const evenLinks = links => Math.ceil(links / 2) * 2
+
+/** Расчётная (нецелая) длина цепи. */
 export function estimateChainLinks(chainstay, front, rear) {
   const C = Number(chainstay), a = Number(front), b = Number(rear), pitch = 12.7
   if (!(C > 0) || !(a > 0) || !(b > 0)) return null
-  return 2 * C / pitch + (a + b) / 2 + (pitch / C) * ((b - a) / (2 * Math.PI)) ** 2
+  // +2 звена - запас на замок, иначе цепь выйдет короткой
+  return 2 * C / pitch + (a + b) / 2 + 2 + (pitch / C) * ((b - a) / (2 * Math.PI)) ** 2
 }
