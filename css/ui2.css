@@ -424,3 +424,8 @@ main#main.screen-enter > *:nth-child(n+5) { animation-delay: .16s; }
   #main .dash-project { margin: 0 16px 14px !important; padding: 12px 14px !important; }
   #main .dash-stat, #main .geo-stat, #main .builder-overview-stat { padding: 12px 14px !important; }
 }
+
+/* 4.0.8: обложка проекта во всю ширину карточки (общее правило значка 39px её сжимало) */
+#main .builder-project-card-top:has([data-build-cover]) { flex-wrap: wrap; }
+#main .builder-project-icon[data-build-cover] { flex: 1 1 100%; width: 100%; height: 128px; min-height: 0; padding: 0; overflow: hidden; font-size: inherit; }
+#main .builder-project-icon[data-build-cover] > * { width: 100%; height: 100%; min-height: 0; max-height: none; }
